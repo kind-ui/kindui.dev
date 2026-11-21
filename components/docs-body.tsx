@@ -1,12 +1,11 @@
 "use client";
-import { useParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { getSection } from "@/lib/sections";
+import { docsRoute } from "@/lib/shared";
 
 export function SectionBody({ children }: { children: ReactNode }) {
-  const { slug } = useParams<{ slug?: string[] }>();
+  const section = getSection(usePathname().slice(`${docsRoute}/`.length));
 
-  return (
-    <body className={`${getSection(slug?.[0]) ?? ""} relative flex min-h-screen flex-col`}>{children}</body>
-  );
+  return <body className={`${section ?? ""} relative flex min-h-screen flex-col`}>{children}</body>;
 }

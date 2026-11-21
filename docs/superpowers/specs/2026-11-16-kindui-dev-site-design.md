@@ -29,15 +29,16 @@ No one uses the libraries yet, so URLs move in one cut with no redirects or shim
 ```
 app/(home)/layout.tsx, page.tsx, globals.css   homepage (own <html>, nav, theme)
 app/(docs)/layout.tsx, global.css              docs root layout and theme (own <html>)
-app/(docs)/docs/layout.tsx                     Fumadocs Spacious DocsLayout with library tabs
-app/(docs)/docs/[[...slug]]/page.tsx           renders content/docs
+app/(docs)/docs/[[...slug]]/                   the overview root: content/docs
+app/(docs)/docs/<lib>/                         a library root: its layout and [[...slug]] page
 app/api/search/route.ts                        static search index
 app/llms.txt, llms-full.txt, llms.mdx/         llms.txt and per-page Markdown
 app/og/docs/                                   Open Graph images
 components/ examples/ lib/ public/ vendor/     homepage, as imported
 components/docs-*.tsx, mdx.tsx                 docs provider, search dialog, section body, MDX components
 content/docs/                                  docs content (below)
-lib/source.ts, shared.ts, sections.ts          loader, site constants, library sections
+lib/source.ts, *-source.ts, source-options.ts  loaders: every root (search, llms), one per root (routes)
+lib/shared.ts, sections.ts                     site constants, library sections
 wrangler.jsonc
 .github/workflows/ci.yml, deploy.yml
 ```
@@ -131,7 +132,7 @@ Each library's docs render in this repo's Fumadocs shell, from the library's own
   - fails, naming the library and version, when the tag or asset is missing, the hash differs, or the installed `@kind-ui/<lib>` npm version differs from the pin.
 
   `.libraries/` is gitignored. `KINDUI_LIBRARY_<NAME>=<checkout>` copies a local checkout and its built registry instead, so a library author can preview unreleased docs.
-- **Render:** each library's docs folder (`.libraries/<lib>/source/<docs>`) is a [Fumadocs MDX workspace](https://www.fumadocs.dev/docs/mdx/workspace) with its own collection and the library's own `source.config.ts` options (Agent UI's `fumadocs-typescript` type tables). `lib/source.ts` combines the root collection and each workspace with a multi-source `loader()`, mounting each library under `/docs/<lib>/`. Every workspace and the root share one `docs` collection, defined in `docs.collection.ts`, because the generated workspace types come from the root config's collection of the same name; a workspace that imported it from `source.config.ts` would wait on the config that awaits it. The library's `meta.json` gives the sidebar order; this repo sets the root-folder title, description and icon, so the library needs no kindui.dev-specific metadata.
+- **Render:** each library's docs folder (`.libraries/<lib>/source/<docs>`) is a [Fumadocs MDX workspace](https://www.fumadocs.dev/docs/mdx/workspace) with its own collection and the library's own `source.config.ts` options (Agent UI's `fumadocs-typescript` type tables). `lib/source.ts` combines the root collection and each workspace with a multi-source `loader()`, mounting each library under `/docs/<lib>/`, for search, `llms.txt` and Open Graph images. The pages use one loader per root (`lib/<root>-source.ts`) and one route and layout per root, because Next.js bundles a route's client components together: a shared route would load the Charts examples, and their chart library, on every page. Every workspace and the root share one `docs` collection, defined in `docs.collection.ts`, because the generated workspace types come from the root config's collection of the same name; a workspace that imported it from `source.config.ts` would wait on the config that awaits it. The library's `meta.json` gives the sidebar order; this repo sets the root-folder title, description and icon, so the library needs no kindui.dev-specific metadata.
 - **Components:** examples import `@/components/ui/<name>`, as a shadcn user's code does. `npm run components` installs every React item from the pinned `r/` with `npx shadcn add` into `components/ui/`, then restores the exact `@kind-ui/<lib>` and `@ui-sdk/*` pins that shadcn loosens. `components/ui/` is committed: shadcn edits `package.json` as it installs, so it can't run in every build. CI reinstalls and fails when the result differs, so a bump PR stays red until someone runs `npm run components` and commits. The homepage uses the same installed components, which replaces its copied `components/ui/` and `vendor/`.
 - **MDX components:** this repo provides the components the library pages use (`Example`, `ExampleCode`, `Install`, `FrameworkNames`, `Caption`, `Tab`, `Tabs`, `TypeTable`) in `components/mdx.tsx`. `ExampleCode`, `Install` and `FrameworkNames` read Agent UI's examples and layers through its `apps/docs/lib/frameworks.ts` (`libraries/agent-ui.frameworks.ts`). Both libraries' docs apps keep their own copy; only `Example`'s preview differs, which takes the library's section class (Agent UI's surface at a message's width, Charts at full width).
 - **Edit on GitHub** links point at the library's repo and tag, not this repo.

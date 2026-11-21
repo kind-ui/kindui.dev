@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   icons: { icon: "/cherry-blossom.png", apple: "/cherry-blossom.png" },
 };
 
-export default function Layout({ children }: LayoutProps<"/docs">) {
+export default function Layout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"

@@ -31,7 +31,7 @@ const owners = {
     /^content\//,
     /^source\.config\.ts$/,
     /^libraries\//,
-    /^lib\/source\.ts$/,
+    /^lib\/([\w-]+-)?source(-options)?\.ts$/,
     /^cli\.json$/,
     docsComponents,
   ],
