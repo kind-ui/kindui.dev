@@ -25,6 +25,8 @@ Last reviewed: `923ad54e721913df2fb424b37e271f2856c25865` (homepage phase 2: Lis
 - **The install picker reads both libraries' items from their pinned registries** (`lib/registry-items.ts`): Agent UI's `react` layer and Charts' `registry:component` items.
 - **The ⌘K search in `components/search.tsx` is a hand-written list,** not the Fumadocs static index: it misses most docs pages and some Charts results 404. The error pages don't advertise it for that reason.
 - **Agent UI's stylesheet covers all 56 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows 19. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
+- **Reveal ships a 12px offset in the server HTML,** so reduced-motion users see each section jump 12px once on hydration. Moving the offset into CSS under `prefers-reduced-motion: no-preference` would remove it.
+- **The hero's pills and links, the stage and the stickers still ship `opacity:0` in the server HTML** (`hero.tsx`, `agent/stage/stage.tsx`, `stickers.tsx`). None is the LCP element now; recheck if one becomes it.
 - **Replay does nothing visible under reduced motion**, the same as the stage's Replay, since both already show the finished state.
 
 ## Resolved

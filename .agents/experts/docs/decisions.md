@@ -21,6 +21,7 @@ Last reviewed: `923ad54e721913df2fb424b37e271f2856c25865` (homepage phase 2)
 
 ## Resolved
 
+- **Every docs page loaded the Charts examples and their chart library.** Each root has its own route, layout and loader (`lib/<root>-source.ts`); the tabs are listed in `components/docs-layout.tsx`.
 - **"Edit on GitHub" pointed at this repo.** `sourceUrl` (`lib/shared.ts`) links library pages to the library's repo at its pinned tag.
 
 ## Revisit
