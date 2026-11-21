@@ -27,6 +27,8 @@ Last reviewed: `fc441c054dc4a1af4690caa2fc323d723fe9cdbc` (LCP: hero rise withou
 - **Agent UI's stylesheet covers all 56 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows 19. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
 - **Reveal ships a 12px offset in the server HTML,** so reduced-motion users see each section jump 12px once on hydration. Moving the offset into CSS under `prefers-reduced-motion: no-preference` would remove it.
 - **The library sections' "more" pills (`MoreRow` in `hero.tsx`), the stage and the stickers still ship `opacity:0` in the server HTML.** None is the LCP element; recheck if one becomes it. Headings and the hero (`rise`, Reveal) animate only transform.
+- **The homepage tagline is written three times**: the layout's `description`, its `openGraph.description` and the `/og/image.png` route. One constant would stop them drifting.
+- **The homepage OG image uses Fumadocs' default template,** like the docs pages, not the homepage's look.
 - **Replay does nothing visible under reduced motion**, the same as the stage's Replay, since both already show the finished state.
 
 ## Resolved

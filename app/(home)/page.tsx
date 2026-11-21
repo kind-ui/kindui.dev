@@ -19,7 +19,8 @@ const structuredData = {
       name: "Kind UI",
       url: `${origin}/`,
       logo: `${origin}/cherry-blossom.png`,
-      sameAs: [links.org, links.npmAgentUi, links.npmCharts, links.creator],
+      sameAs: [links.org, links.npmAgentUi, links.npmCharts],
+      founder: { "@type": "Person", url: links.creator },
     },
     {
       "@type": "WebSite",

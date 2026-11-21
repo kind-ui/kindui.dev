@@ -2,10 +2,11 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/theme-switcher";
+import { origin } from "@/lib/shared";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://kindui.dev"),
+  metadataBase: new URL(origin),
   title: "Kind UI — Components for AI interfaces and charts",
   description:
     "Open-source, accessible components for AI chat interfaces, in React and Web Components, and charts.",

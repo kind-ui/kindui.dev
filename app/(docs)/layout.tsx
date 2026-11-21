@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: { template: `%s | ${appName}`, default: appName },
   description:
-    "Docs for Kind UI: Agent UI, components for AI chat interfaces in React and Web Components, and Charts, React chart components.",
+    "Docs for Agent UI and Charts, Kind UI's open-source components for AI chat interfaces and React charts.",
   icons: { icon: "/cherry-blossom.png", apple: "/cherry-blossom.png" },
 };
 

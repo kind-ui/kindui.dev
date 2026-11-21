@@ -28,6 +28,7 @@ export const docsLlms = llms(source, {
   section: (folder) => (folder.root && folder.index?.url !== "/docs" ? { collapse: true } : false),
   renderDescription: (node) => {
     if (node.type === "root") return llmsIntro;
+    // Fumadocs' default for every other node.
     const data = node.type === "page" ? source.getNodePage(node)?.data : source.getNodeMeta(node)?.data;
     return data?.description ?? "";
   },
