@@ -8,7 +8,7 @@ Last reviewed: `923ad54e721913df2fb424b37e271f2856c25865` (homepage phase 2)
 
 - The wordmark lives in `components/brand/` and both layouts import it, so the docs logo matches the homepage's exactly (user's request). Neither imports anything else of the other's.
 - Everything in the spec's "Decisions" section.
-- `/llms.txt` starts with `# Docs`, as fumadocs.dev's does.
+- `/llms.txt` follows llmstxt.org: `# Kind UI`, a `>` summary and install guidance (from `llmsIntro` in `lib/source.ts`), then a `## Docs` list of each section's `llms.txt`.
 - **Agent UI previews sit at a message's width** (`components/example.tsx`), so a narrow control like a Picker button starts at that box's left edge rather than the preview's centre.
 - **`inWorkspace` wraps every Agent UI remark plugin, not just the one that reads `process.cwd()`** (`libraries/agent-ui.source.config.ts`). Matching a plugin by name or position is more fragile than the swap, which only lasts a transformer's synchronous part, and the whole wrapper goes once kind-ui/agent-ui#177 ships.
 - **Agent prompts link Agent UI's Get Started page as HTML with an anchor**, like the prompts' other `https://kindui.dev` links.

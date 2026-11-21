@@ -9,6 +9,8 @@ import "./global.css";
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: { template: `%s | ${appName}`, default: appName },
+  description:
+    "Docs for Kind UI: Agent UI, components for AI chat interfaces in React and Web Components, and Charts, React chart components.",
   icons: { icon: "/cherry-blossom.png", apple: "/cherry-blossom.png" },
 };
 

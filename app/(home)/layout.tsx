@@ -7,14 +7,18 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://kindui.dev"),
   title: "Kind UI — Components for AI interfaces and charts",
-  description: "Open-source, accessible components for AI interfaces and charts.",
+  description:
+    "Open-source, accessible components for AI chat interfaces, in React and Web Components, and charts.",
   icons: { icon: "/cherry-blossom.png", apple: "/cherry-blossom.png" },
+  alternates: { canonical: "/" },
   openGraph: {
     title: "Kind UI",
-    description: "Open-source components for AI interfaces and charts.",
-    url: "https://kindui.dev",
+    description: "Open-source components for AI chat interfaces and charts.",
+    url: "/",
     siteName: "Kind UI",
+    images: "/og/image.png",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
