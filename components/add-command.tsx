@@ -1,35 +1,21 @@
 "use client";
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { frameworkSuffix } from "@/lib/framework";
 import { useCopy } from "@/lib/use-copy";
-import { useFramework } from "@/lib/use-framework";
 import { addCommandPrefix, ComponentSelect } from "./component-select";
 
-export function AddCommand({
-  items,
-  initial,
-  label,
-  frameworks,
-}: {
-  items: string[];
-  initial: string;
-  label: string;
-  frameworks?: boolean;
-}) {
-  const [framework] = useFramework();
+export function AddCommand({ items, initial, label }: { items: string[]; initial: string; label: string }) {
   const { copied, copy, reset } = useCopy();
   const [pickedItem, setPickedItem] = useState<string | null>(null);
   const item = pickedItem ?? initial;
-  const suffix = frameworks ? frameworkSuffix(framework) : "";
-  const command = `${addCommandPrefix}${item}${suffix}`;
+  const command = `${addCommandPrefix}${item}`;
   const commandRow = useRef<HTMLElement>(null);
 
   // Long item names overflow the row, so keep its end, and the picker, in view.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the item and the suffix change the row's width.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each item changes the row's width.
   useEffect(() => {
     commandRow.current?.scrollTo({ left: commandRow.current.scrollWidth });
-  }, [item, suffix]);
+  }, [item]);
 
   return (
     <div className="group flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 font-mono text-[13px]">
@@ -54,7 +40,6 @@ export function AddCommand({
             reset();
           }}
         />
-        {suffix}
       </code>
       <button
         type="button"

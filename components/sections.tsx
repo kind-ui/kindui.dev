@@ -29,7 +29,6 @@ export function AgentSection({ items }: { items: InstallItems["agent"] }) {
       items={items}
       initialItem="conversation"
       docs={links.agentUiDocs}
-      frameworks
       belowBody={<WorksIn />}
     >
       <Stage />

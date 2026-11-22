@@ -2,12 +2,9 @@
 import { Check, Copy } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
-import { frameworkSuffix, frameworks } from "@/lib/framework";
 import type { InstallItems } from "@/lib/registry-items";
 import { useCopy } from "@/lib/use-copy";
-import { useFramework } from "@/lib/use-framework";
 import { addCommandPrefix, ComponentSelect } from "./component-select";
-import { FrameworkLogo } from "./framework-logo";
 import { ease } from "./reveal";
 
 type Library = "agent" | "charts";
@@ -26,8 +23,8 @@ const verbs: Record<Exclude<Manager, "shadcn">, string> = {
   bun: "bun add",
 };
 
-function command(lib: (typeof libraries)[number], manager: Manager, item: string, suffix: string) {
-  return manager === "shadcn" ? `${addCommandPrefix}${item}${suffix}` : `${verbs[manager]} ${lib.pkg}`;
+function command(lib: (typeof libraries)[number], manager: Manager, item: string) {
+  return manager === "shadcn" ? `${addCommandPrefix}${item}` : `${verbs[manager]} ${lib.pkg}`;
 }
 
 const spring = { type: "spring", stiffness: 420, damping: 34 } as const;
@@ -36,7 +33,6 @@ export function Install({ items }: { items: InstallItems }) {
   const reduced = useReducedMotion();
   const id = useId();
   const [library, setLibrary] = useState<Library>("agent");
-  const [storedFramework, setFramework] = useFramework();
   const [manager, setManager] = useState<Manager>("npm");
   const { copied, copy, reset } = useCopy(1800);
   const [itemIndex, setItemIndex] = useState(0);
@@ -44,22 +40,18 @@ export function Install({ items }: { items: InstallItems }) {
   const lib = libraries.find((l) => l.key === library) ?? libraries[0];
   const libraryItems = items[library];
   const item = pickedItem ?? libraryItems[itemIndex % libraryItems.length];
-  const isCharts = library === "charts";
-  const framework = isCharts ? "React" : storedFramework;
-  const suffix = frameworkSuffix(framework);
-  const text = command(lib, manager, item, suffix);
+  const text = command(lib, manager, item);
   const isShadcn = manager === "shadcn";
   const cycling = isShadcn && pickedItem === null;
 
   const panel = useRef<HTMLDivElement>(null);
   const commandRow = useRef<HTMLDivElement>(null);
-  const pickedFramework = useRef(false);
 
   // Long item names overflow the row, so keep its end, and the picker, in view.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the item and the suffix change the row's width.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each item changes the row's width.
   useEffect(() => {
     if (isShadcn) commandRow.current?.scrollTo({ left: commandRow.current.scrollWidth });
-  }, [isShadcn, item, suffix]);
+  }, [isShadcn, item]);
 
   // Pauses while the panel is hovered, keyboard-focused or its list is open, so the command doesn't change under
   // the reader.
@@ -108,47 +100,6 @@ export function Install({ items }: { items: InstallItems }) {
           </label>
         ))}
       </fieldset>
-
-      <fieldset
-        aria-describedby={isCharts ? `${id}-framework-note` : undefined}
-        className="mx-auto mb-3 flex w-fit gap-1 rounded-full border border-border bg-background/70 p-1 text-[13px]"
-      >
-        <legend className="sr-only">Framework</legend>
-        {frameworks.map(({ name }) => (
-          <label
-            key={name}
-            className="relative flex h-7 min-w-7 cursor-pointer items-center justify-center gap-1.5 rounded-full text-muted-foreground transition-colors has-checked:px-2.5 has-checked:text-foreground has-disabled:cursor-not-allowed has-disabled:opacity-40 has-focus-visible:outline has-focus-visible:outline-foreground"
-          >
-            <input
-              type="radio"
-              name={`${id}-framework`}
-              value={name}
-              checked={framework === name}
-              disabled={isCharts && name !== "React"}
-              onChange={() => {
-                pickedFramework.current = true;
-                setFramework(name);
-                reset();
-              }}
-              className="sr-only"
-            />
-            {framework === name && (
-              <motion.span
-                layoutId={`${id}-framework`}
-                className="install-tab-active absolute inset-0 rounded-full border border-border"
-                transition={reduced || !pickedFramework.current ? { duration: 0 } : spring}
-              />
-            )}
-            <FrameworkLogo name={name} className="relative size-3.5 shrink-0" />
-            <span className={framework === name ? "relative whitespace-nowrap" : "sr-only"}>{name}</span>
-          </label>
-        ))}
-      </fieldset>
-      {isCharts && (
-        <p id={`${id}-framework-note`} className="-mt-1 mb-3 text-center text-xs text-muted-foreground">
-          Charts is for React.
-        </p>
-      )}
 
       <div ref={panel} className="install-panel rounded-[18px] border border-border px-4 pt-2.5 pb-4">
         <div className="flex items-center justify-between">
@@ -202,7 +153,7 @@ export function Install({ items }: { items: InstallItems }) {
           <span className="sr-only">{isShadcn ? addCommandPrefix : text}</span>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.code
-              key={isShadcn ? `${library}-shadcn${suffix}` : text}
+              key={isShadcn ? `${library}-shadcn` : text}
               initial={reduced ? false : { opacity: 0, y: 6, filter: "blur(3px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               exit={reduced ? undefined : { opacity: 0, y: -6, filter: "blur(3px)" }}
@@ -223,7 +174,6 @@ export function Install({ items }: { items: InstallItems }) {
                   }}
                 />
               )}
-              {isShadcn && suffix && <span>{suffix}</span>}
             </motion.code>
           </AnimatePresence>
         </div>

@@ -7,11 +7,10 @@ import {
 } from "fumadocs-ui/components/codeblock";
 import { ServerCodeBlock } from "fumadocs-ui/components/codeblock.rsc";
 import type { ReactNode } from "react";
-import { frameworkStorageKey } from "@/lib/framework";
 import { exampleFiles } from "@/libraries/agent-ui.frameworks";
 
 /** One tab group for the whole site, kept across pages and visits. */
-export const frameworkGroup = { groupId: frameworkStorageKey, persist: true } as const;
+export const frameworkGroup = { groupId: "framework", persist: true } as const;
 
 const transformers = [...(rehypeCodeDefaultOptions.transformers ?? []), transformerIcon()];
 

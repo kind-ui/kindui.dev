@@ -13,11 +13,9 @@ export function Chapter({
   docs,
   children,
   first,
-  frameworks,
   belowBody,
 }: {
   first?: boolean;
-  frameworks?: boolean;
   belowBody?: React.ReactNode;
   id: string;
   index: string;
@@ -53,12 +51,7 @@ export function Chapter({
             {belowBody}
           </div>
           <div className="space-y-3">
-            <AddCommand
-              items={items}
-              initial={initialItem}
-              label={`${name} install command`}
-              frameworks={frameworks}
-            />
+            <AddCommand items={items} initial={initialItem} label={`${name} install command`} />
             <a
               href={docs}
               className="group inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"

@@ -36,6 +36,8 @@
 
 ## Phase 1: Frameworks (PR 1)
 
+> **Changed after review (user's request):** the homepage has no framework switcher. The shared choice (`useFramework`, the `framework` storage key), the command suffixes (1b, 1c) and the per-framework prompt (1e) were dropped. What shipped: the 1a hero title and subline, and a static "Works in" row (1d) with no highlight.
+
 **Order:** Task 1 first. Then Tasks 2, 3, 4 and 5 are **independent** (each owns different files and only consumes Task 1) and can run as parallel subagents. Task 6 runs last.
 
 ### Task 1: Framework store and logo

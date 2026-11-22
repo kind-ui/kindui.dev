@@ -52,6 +52,8 @@ The new `lib/framework.ts` holds the choice for the whole homepage:
 
 ## Phase 1: Frameworks
 
+> **Changed after review (user's request):** the homepage has no framework switcher. The shared choice (`useFramework`, the `framework` storage key), the command suffixes (1b, 1c) and the per-framework prompt (1e) were dropped. What shipped: the 1a hero title and subline, and a static "Works in" row (1d) with no highlight.
+
 ### 1a. Hero title (`components/hero.tsx`, `app/(home)/globals.css`)
 
 The title becomes **"Ship [agent interfaces] in [Solid ↻] that [Gemini ↻] can operate."** It uses the existing pill pattern (`.hero-sentence`, `.pill-slot`, `.pill`, `RotatingPill`):
