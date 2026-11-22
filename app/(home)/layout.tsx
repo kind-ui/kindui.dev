@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     description: "Open-source components for AI chat interfaces and charts.",
     url: "/",
     siteName: "Kind UI",
-    images: "/og/image.png",
+    images: { url: "/og/image.png", width: 1200, height: 630, alt: "Kind UI" },
   },
   twitter: { card: "summary_large_image" },
 };

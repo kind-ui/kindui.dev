@@ -28,7 +28,7 @@ export function libraryTitle(type: string) {
 
 /** Every hub page is titled "Get Started", so its <title> says what the docs cover instead. */
 export function hubTitle(url: string) {
-  if (url === docsRoute) return `${appName} docs`;
+  if (url === docsRoute) return `${appName} Docs`;
   return libraries[url.slice(docsRoute.length + 1) as keyof typeof libraries]?.hubTitle;
 }
 

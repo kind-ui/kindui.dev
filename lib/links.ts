@@ -9,7 +9,7 @@ export const links = {
   creator: "https://x.com/BhaveshChow",
   org: "https://github.com/kind-ui",
   llms: "/docs/charts/llms.txt",
-  npmAgentUi: "https://www.npmjs.com/package/@kind-ui/agent-ui",
+  npmOrg: "https://www.npmjs.com/org/kind-ui",
   npmCharts: "https://www.npmjs.com/package/@kind-ui/charts",
   uiSdk: "https://ui-sdk.dev/",
 };

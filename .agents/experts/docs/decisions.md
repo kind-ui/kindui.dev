@@ -17,6 +17,8 @@ Last reviewed: `923ad54e721913df2fb424b37e271f2856c25865` (homepage phase 2)
 
 - **`libraries/from-directory.ts` swaps `process.cwd()` for Agent UI 0.7.0**, which reads its examples from it. Once a release has kind-ui/agent-ui#177, pass the docs app to `exampleFiles` and delete the shim and `inWorkspace`.
 
+- **Agent UI's frameworks and both package names are written out** in `hubTitle` (`libraries.json`) and `llmsIntro` (`lib/source.ts`); check both on a library bump.
+- **The overview's `/llms.mdx/docs/llms.txt` exists only because `(overview)/meta.json` lists `index`**, so the `section` check `folder.index?.url !== "/docs"` never matches; its comment says the opposite. The overview pages' `describedby` links to that file.
 - **Relative `.mdx` links in the `/llms.mdx/**.md` output don't resolve there.** Library pages link `./components/line.mdx`; the processed Markdown keeps it. Affects Agent UI and Charts alike.
 
 ## Resolved
