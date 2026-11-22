@@ -15,6 +15,7 @@ Last reviewed: `923ad54e721913df2fb424b37e271f2856c25865` (homepage phase 2: Lis
 - **No Conversation Search tile.** Its upstream example opens the bar with `defaultOpen` and no `shortcut`, so once closed it can't reopen. Revisit when the example can reopen its bar.
 - **The stage's three source URLs live in `components/agent/stage/script.ts`**, not `components/agent/data.ts`. They are part of the scripted answer, as spec 2a places them, not site links.
 - **No Sidebar tile** (user's request): it repeated Thread List, and its example carries its own instructions. Document is narrow so the 18 tiles still fill every row.
+- **Uploader, Transcript and Chain of Thought replace Share Dialog, Generated Image and Inline Citation in the grid** (user's request), each in the same width. Share Dialog moves to the "and more" chips in Chain of Thought's place.
 - **No "what to try" line under the grid tiles** (user's request), though spec 2b adds one. The examples carry their own cues.
 - **The Sources and Suggestion callouts sit on the left**, not the right as spec 2a lists: the Sources trigger sits at the content's left edge, and Suggestion points at the first chip, which the carousel never clips. Model Control and Approval Mode leaders come from beneath the composer so they don't cross Attach or Send.
 

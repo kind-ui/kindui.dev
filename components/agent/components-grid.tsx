@@ -72,9 +72,9 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     Example: dynamic(() => import("@/examples/attachments/basic")),
   },
   {
-    name: "Share Dialog",
-    slug: "share-dialog",
-    Example: dynamic(() => import("@/examples/share-dialog/basic")),
+    name: "Uploader",
+    slug: "uploader",
+    Example: dynamic(() => import("@/examples/uploader/basic")),
     wide: true,
   },
   {
@@ -83,15 +83,15 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     Example: dynamic(() => import("@/examples/question/basic")),
   },
   {
-    name: "Generated Image",
-    slug: "generated-image",
-    Example: dynamic(() => import("@/examples/generated-image/basic")),
+    name: "Transcript",
+    slug: "transcript",
+    Example: dynamic(() => import("@/examples/transcript/basic")),
     wide: true,
   },
   {
-    name: "Inline Citation",
-    slug: "inline-citation",
-    Example: dynamic(() => import("@/examples/inline-citation/basic")),
+    name: "Chain of Thought",
+    slug: "chain-of-thought",
+    Example: dynamic(() => import("@/examples/chain-of-thought/basic")),
   },
   {
     name: "Dictation",

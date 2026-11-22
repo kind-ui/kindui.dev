@@ -194,7 +194,7 @@ const more = {
       { name: "Conversation Search", slug: "conversation-search" },
       { name: "Typing Indicator", slug: "typing-indicator" },
       { name: "Confirmation", slug: "confirmation" },
-      { name: "Chain of Thought", slug: "chain-of-thought" },
+      { name: "Share Dialog", slug: "share-dialog" },
       { name: "Subagent", slug: "subagent" },
       { name: "Tool", slug: "tool" },
       { name: "Checkpoint", slug: "checkpoint" },
