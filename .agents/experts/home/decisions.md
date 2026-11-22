@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `27cbab9089030549a0b8c3f99b2c256ba033bb0d` (Agent UI 0.7.0)
+Last reviewed: `3a33b28a4203d40b6aaed605d1ee2b135df3ccfc` (Agent UI 0.7.0, homepage frameworks)
 
 ## Settled
 
