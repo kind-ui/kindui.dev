@@ -1,50 +1,64 @@
 import type { StepStatus } from "@kind-ui/agent-ui";
 
-export const question = "The nightly billing export keeps failing. Can you fix it?";
-export const attachment = { id: "log", name: "export-log.txt", size: 18_400, mediaType: "text/plain" };
+export const question = "Plan a quiet weekend in Lisbon for two in May, under €800.";
+export const attachment = {
+  id: "places",
+  name: "saved-places.pdf",
+  size: 96_000,
+  mediaType: "application/pdf",
+};
 
-export const answer = `Every failed run stopped after 30 seconds waiting on the reports service, which slowed from 4 to 41 seconds. I added a retry with backoff:
+export const answer = `A quiet weekend in Alfama fits your budget, with about €46 to spare. Alfama is Lisbon's oldest neighbourhood, and it is calm in the evenings. May is sunny, so most of the plan is outdoors.
 
-\`\`\`ts
-for (let attempt = 1; attempt <= 5; attempt++) {
-  try {
-    return await fetchPage(cursor);
-  } catch {
-    await sleep(2 ** attempt * 250);
-  }
-}
-\`\`\`
+| Item | Cost |
+| :--- | ---: |
+| Return flights for two | about €280 |
+| Two nights in Alfama | about €300 |
+| Food and trams | about €174 |
+| **Total** | **about €754** |
 
-| Attempt | Wait |
-| ------: | ---: |
-| 1 | 500 ms |
-| 2 | 1 s |
-| 3 | 2 s |
+**Saturday:** Walk Alfama's lanes, then ride tram 28 and hear fado over dinner.
 
-The pull request also alerts when a run takes longer than an hour.
+**Sunday:** Take a slow morning at Miradouro da Graça, then a pastel de nata before your flight.
 `;
+
+export const sources = [
+  { id: "alfama", title: "Alfama, Visit Lisboa", url: "https://www.visitlisboa.com/en/places/alfama" },
+  {
+    id: "forecast",
+    title: "10-day forecast, IPMA",
+    url: "https://www.ipma.pt/en/otempo/prev.localidade.hora/",
+  },
+  { id: "trams", title: "Trams, Carris", url: "https://www.carris.pt/en/discover/fleet/trams/" },
+];
+
+export const suggestions = [
+  { id: "hotel", label: "Book the Alfama hotel" },
+  { id: "flights", label: "Find cheaper flights" },
+  { id: "sintra", label: "Add a day in Sintra" },
+];
 
 const steps = [
   {
-    id: "read",
-    title: "Read export-log.txt",
-    body: "Three runs timed out after 30 seconds.",
+    id: "flights",
+    title: "Search flights for May 16–18",
+    body: "Return flights from about €140 each.",
     start: 1400,
     end: 2300,
     meta: "1s",
   },
   {
-    id: "find",
-    title: "Find the slow call",
-    body: "The reports service p50 went from 4 s to 41 s.",
+    id: "hotels",
+    title: "Compare hotels in Alfama",
+    body: "Read 6 listings. 2 fit the budget.",
     start: 2300,
     end: 3300,
     meta: "1s",
   },
   {
-    id: "fix",
-    title: "Add a retry with backoff",
-    body: "Edited src/export.ts and its test.",
+    id: "forecast",
+    title: "Check the forecast",
+    body: "Sunny, around 22°C both days.",
     start: 3300,
     end: 4300,
     meta: "1s",
@@ -64,6 +78,8 @@ export type Frame = {
   steps: StageStep[];
   text: string;
   streaming: boolean;
+  sources: boolean;
+  followUps: boolean;
 };
 
 /** What the stage shows `t` milliseconds into the script. */
@@ -78,5 +94,7 @@ export function frameAt(t: number): Frame {
       ),
     text: answer.slice(0, chars),
     streaming: t >= streamFrom && chars < answer.length,
+    sources: t >= scriptEnd - 300,
+    followUps: t >= scriptEnd - 300,
   };
 }

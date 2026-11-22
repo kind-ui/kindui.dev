@@ -14,6 +14,12 @@ const targets = [
   { name: "Markdown", slug: "markdown", selector: '[data-slot="kind-markdown"]', side: "left" },
   { name: "Composer", slug: "composer", selector: '[data-slot="kind-composer"]', side: "left" },
   {
+    name: "Model Control",
+    slug: "model-control",
+    selector: '[data-slot="kind-model-control"]',
+    side: "left",
+  },
+  {
     name: "Attachments",
     slug: "attachments",
     selector: '[data-slot="kind-message"] [data-slot="kind-attachments"]',
@@ -25,11 +31,19 @@ const targets = [
     selector: '[data-slot="kind-message-content"][data-role="user"]',
     side: "right",
   },
-  { name: "Code Block", slug: "code-block", selector: '[data-slot="kind-code-block"]', side: "right" },
   {
     name: "Markdown Table",
     slug: "markdown-table",
     selector: '[data-slot="kind-markdown-table"]',
+    side: "right",
+  },
+  { name: "Sources", slug: "sources", selector: '[data-slot="kind-sources"]', side: "right" },
+  { name: "Suggestion", slug: "suggestion", selector: '[data-slot="kind-suggestion"]', side: "right" },
+  { name: "Feedback", slug: "feedback", selector: '[data-slot="kind-feedback"]', side: "right" },
+  {
+    name: "Approval Mode",
+    slug: "approval-mode",
+    selector: '[data-slot="kind-approval-mode"]',
     side: "right",
   },
 ] as const;
