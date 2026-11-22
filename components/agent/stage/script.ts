@@ -69,7 +69,9 @@ const thinkingFrom = 400;
 const streamFrom = 4500;
 const charsPerMs = 0.14;
 
-export const scriptEnd = streamFrom + Math.ceil(answer.length / charsPerMs) + 300;
+const streamEnd = streamFrom + Math.ceil(answer.length / charsPerMs);
+
+export const scriptEnd = streamEnd + 300;
 
 export type StageStep = { id: string; title: string; body: string; status: StepStatus; meta?: string };
 
@@ -94,7 +96,7 @@ export function frameAt(t: number): Frame {
       ),
     text: answer.slice(0, chars),
     streaming: t >= streamFrom && chars < answer.length,
-    sources: t >= scriptEnd - 300,
-    followUps: t >= scriptEnd - 300,
+    sources: t >= streamEnd,
+    followUps: t >= streamEnd,
   };
 }

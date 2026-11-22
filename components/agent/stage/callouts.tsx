@@ -42,8 +42,9 @@ const targets = [
   {
     name: "Suggestion",
     slug: "suggestion",
-    selector: '[data-slot="kind-suggestion"] [aria-label="3 of 3"] [data-slot="kind-suggestion-item"]',
-    side: "right",
+    selector:
+      '[data-slot="kind-suggestion"] [data-slot="carousel-item"]:first-child [data-slot="kind-suggestion-item"]',
+    side: "left",
   },
   { name: "Feedback", slug: "feedback", selector: '[data-slot="kind-feedback"]', side: "right" },
   {
