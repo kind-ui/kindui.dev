@@ -6,13 +6,14 @@ Agent UI 0.7.0 ships every component in React, Web Components, Vue, Svelte and S
 
 Success:
 
+- The hero says it in one line: agent interfaces, in your framework, that your agent can operate.
 - A visitor picks their framework once, and every command, snippet and prompt on the page follows it. The docs open on the same framework.
 - The live stage and the grid show components from 0.4–0.7.
 - A visitor can watch an agent use the stage's real components through UI SDK's agent bridge, the feature that sets Agent UI apart.
 
 ## What stays
 
-The hero headline and pills, the Agent UI live stage and grid layout, Charts, "Use them together", Features and the FAQ stay as they are, in the same visual language and motion. Every addition reuses existing pieces: the radio-pill fieldsets and `install-tab-active` from `components/install.tsx`, the chip style of `MoreRow`, `Reveal`, `ease`, and the `--home-*` tokens. There are no sparkle icons. Focus outlines show only on keyboard focus (`has-focus-visible:` and `focus-visible:`, as the existing controls do).
+The hero's layout, stickers, buttons and install switcher, the Agent UI live stage and grid layout, Charts, "Use them together", Features and the FAQ stay as they are, in the same visual language and motion. Every addition reuses existing pieces: the radio-pill fieldsets and `install-tab-active` from `components/install.tsx`, the chip style of `MoreRow`, `Reveal`, `ease`, and the `--home-*` tokens. There are no sparkle icons. Focus outlines show only on keyboard focus (`has-focus-visible:` and `focus-visible:`, as the existing controls do).
 
 ## What we take from other sites, without copying them
 
@@ -51,7 +52,34 @@ The new `lib/framework.ts` holds the choice for the whole homepage:
 
 ## Phase 1: Frameworks
 
-### 1a. Hero install switcher (`components/install.tsx`)
+### 1a. Hero title (`components/hero.tsx`, `app/(home)/globals.css`)
+
+The title becomes **"Ship [agent interfaces] in [Solid ↻] that [Gemini ↻] can operate."** It uses the existing pill pattern (`.hero-sentence`, `.pill-slot`, `.pill`, `RotatingPill`):
+
+- **[agent interfaces]** is a `LibraryPill` with `ChatGlyph` linking to `#agent-ui`, as "AI interfaces" does today.
+- **[Solid ↻]** is a new `RotatingPill` over the frameworks from `lib/framework.ts`, in their order, starting at React. Its face is the framework's colored `simple-icons` logo and name, sized like `BrandIcon`. `label` is "your framework" and `hint` is "Shows the next framework". It rotates on its own, like the agent pill, and isn't tied to the visitor's framework choice, so it never changes the page's commands.
+- **[Gemini ↻]** is the existing `AgentPill`, unchanged.
+- A screen reader reads "Ship agent interfaces in your framework that your agents can operate."
+- The title no longer mentions Charts. Charts keeps its chapter. `ChartsGlyph` loses its only use and is deleted. The page metadata, the footer and the FAQ don't change.
+
+**Subline.** One new sentence goes under the title and above the buttons, in the chapter body style (`mt-5 mx-auto max-w-[640px] text-lg leading-snug tracking-[-0.01em] text-muted-foreground`): "Components for every part of an agent's interface, from the chat to its steps, approvals and output, built on UI SDK behaviors." "UI SDK" links to `links.uiSdk`. The hero mentions UI SDK only here.
+
+**Reflow, verified.** Each line holds at most one rotating pill and doesn't wrap, so a pill changing width only re-centers its own line, as "ready for [agent]." does today. Widths were measured from Geist Medium at the title's letter-spacing and the `.pill` sizing, with the widest faces "Web Components" and "your agents". The same model puts today's "ready for [your agents]." line at 330px at 32px.
+
+| Line | At 32px | At 58px |
+| --- | --- | --- |
+| Ship [agent interfaces] | 318px | 577px |
+| in [Web Components ↻] | 303px | 549px |
+| that [your agents ↻] can operate. | 428px | 777px |
+| that [your agents ↻] | 259px | 470px |
+| can operate. | 163px | 296px |
+| Ship [agent interfaces] in [Web Components ↻] | 627px | 1137px |
+
+- **768px and wider:** three `.hero-sentence` lines: "Ship [agent interfaces]", "in [framework ↻]" and "that [agent ↻] can operate." The widest is 13.4em, 777px at 58px, inside the 1100px title. Two lines don't fit, because "Ship [agent interfaces] in [Web Components]" is 1137px at 58px.
+- **Below 768px** (32px): the first line wraps normally, as the first sentence does today, since its pill doesn't rotate. "in [framework ↻]" stays on one line (303px). The third line puts "can operate." on its own block line, so it never jumps lines when the agent pill grows. That makes four lines, and the widest no-wrap line (303px) is narrower than today's (330px), so it fits wherever today's does.
+- On desktop the title is one line taller than today (about 87px at 58px). The hero's `xl:min-h` and centering stay, so the install switcher may sit lower on short screens. Check it at 1440×900.
+
+### 1b. Hero install switcher (`components/install.tsx`)
 
 - A framework fieldset goes between the library pill and the panel: five radio chips, each a 28px circle with its colored logo. The checked chip widens to show its name beside the logo, using the existing `layoutId` spring, or no animation with reduced motion. Each radio has its name as its label, visually hidden while unchecked. The legend is "Framework" (`sr-only`). It follows `useFramework()`.
 - With **Agent UI**:
@@ -60,13 +88,13 @@ The new `lib/framework.ts` holds the choice for the whole homepage:
 - With **Charts**, every radio except React is `disabled`, and React shows as checked. The stored choice doesn't change, so switching back to Agent UI restores it. A muted line under the fieldset says "Charts is for React." and is linked by `aria-describedby`. The commands stay as they are today.
 - The command keys on library, manager, framework and item, so the existing blur and slide plays on every change.
 
-### 1b. Chapter install command (`components/chapter.tsx`, `components/add-command.tsx`)
+### 1c. Chapter install command (`components/chapter.tsx`, `components/add-command.tsx`)
 
 - `AddCommand` takes a new prop, `frameworks?: boolean`. When it's set, the command appends the chosen suffix after the picker, and the copy button and `onCopy` include it. The suffix is visually part of the command, not a control.
 - `Chapter` passes `frameworks` through. `AgentSection` sets it and `ChartsSection` doesn't, so the Charts command stays React.
 - `ComponentSelect` doesn't change.
 
-### 1c. Framework pills and snippet in the Agent UI chapter
+### 1d. Framework pills and snippet in the Agent UI chapter
 
 - The chapter `body` drops its last sentence, "Works in React, Vue, Svelte, Solid and Web Components." The sentence comes back as a row under the intro: "Works in" followed by five pills, each a logo and a name, in the `MoreRow` chip style (`rounded-full border border-border bg-background/70 px-3 py-1.5 text-xs`).
 - The pills are the tab list of a UI SDK `Tabs` (`@ui-sdk/react/tabs`) that is bound to `useFramework()`. A tab's panel is a compact code snippet, so the pills and the code are one control with arrow-key navigation and no second picker. The selected pill uses the `install-tab-active` surface.
@@ -96,7 +124,7 @@ The new `lib/framework.ts` holds the choice for the whole homepage:
 - Above the code, the panel shows the item's install command as one plain mono line: `npx shadcn@latest add @kind-ui/approval-mode-vue`.
 - `AgentSection` is a server component. It reads the four files and passes plain strings to a client `FrameworkSnippet` (`components/agent/framework-snippet.tsx`).
 
-### 1d. Copy prompt follows the framework (`components/copy-prompt.tsx`)
+### 1e. Copy prompt follows the framework (`components/copy-prompt.tsx`)
 
 The Agent UI prompt becomes a function of the framework:
 
@@ -226,13 +254,14 @@ After each `act`, the driver checks `result.ok`. On `false`, the run stops and t
 | `components/agent/stage/{script.ts,react-stage.tsx,callouts.tsx,stage.tsx}` | New script content, drive button and caption |
 | `components/agent/stage/drive.ts` | New: the bridge, the steps and the driver |
 | `components/agent/components-grid.tsx`, `examples/*` | Three swaps and hints |
-| `components/hero.tsx` | `MoreRow` entries become links |
+| `components/hero.tsx` | New title and subline, framework `RotatingPill`, `ChartsGlyph` removed, `MoreRow` entries become links |
+| `app/(home)/globals.css` | Below 768px, the third title line breaks before "can operate." |
 
 ## Testing
 
 - Each phase passes `npm run lint`, `npm run typecheck` and `npm run build` with exit code 0.
 - In the browser, with light and dark themes, a 375px and a 1440px width, and reduced motion on and off:
-  - Phase 1: picking each framework updates the hero command, the chapter command, the snippet tab and the copy prompt. The choice survives a reload, and `/docs/agent-ui/components/approval-mode/` opens on the same tab. Charts disables every option but React and shows its note, and switching back restores the choice. Copying gives the full command with its suffix. The tabs work with the arrow keys.
+  - Phase 1: at 360px, 375px, 768px, 1280px and 1440px, each title line stays on one line while both pills rotate through every face, including "Web Components" and "your agents", and nothing below the title moves. Picking each framework updates the hero command, the chapter command, the snippet tab and the copy prompt. The choice survives a reload, and `/docs/agent-ui/components/approval-mode/` opens on the same tab. Charts disables every option but React and shows its note, and switching back restores the choice. Copying gives the full command with its suffix. The tabs work with the arrow keys.
   - Phase 2: the script plays from start to end, the new callouts point at their components, every grid tile renders, and every chip links to a live docs page.
   - Phase 3: a run with Allow and a run with Deny each end with the right caption, Stop mid-run ends cleanly, and Replay resets every component. With VoiceOver, every caption is announced once.
 - Expert review runs before each push, as `AGENTS.md` requires.
@@ -242,4 +271,4 @@ After each `act`, the driver checks `result.ok`. On `false`, the run stops and t
 - Framework variants of Charts. Charts is React only.
 - Live Vue, Svelte, Solid or Web Components renders on the homepage. The live examples stay React, as in the docs.
 - A real model behind "Let the agent drive", and WebMCP registration.
-- Any change to the hero headline, Charts, "Use them together", Features or the FAQ.
+- Any change to the hero beyond its title and subline, or to Charts, "Use them together", Features or the FAQ. The page metadata and the footer's tagline also stay.
