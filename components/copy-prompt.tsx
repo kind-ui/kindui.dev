@@ -20,7 +20,7 @@ const projects: Record<Framework, string> = {
 const agentPrompt = (framework: Framework) => `Set up Kind UI's Agent UI in this ${projects[framework]}.
 
 1. ${
-  framework === "React"
+  framework === "React" || framework === "Web Components"
     ? "If the project has no components.json, run npx shadcn@latest init."
     : "If the project has no components.json, write it by hand as https://kindui.dev/docs/agent-ui/#install-with-the-shadcn-cli shows."
 }

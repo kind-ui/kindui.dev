@@ -53,12 +53,13 @@ export function Install({ items }: { items: InstallItems }) {
 
   const panel = useRef<HTMLDivElement>(null);
   const commandRow = useRef<HTMLDivElement>(null);
+  const pickedFramework = useRef(false);
 
   // Long item names overflow the row, so keep its end, and the picker, in view.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each item changes the row's width.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the item and the suffix change the row's width.
   useEffect(() => {
     if (isShadcn) commandRow.current?.scrollTo({ left: commandRow.current.scrollWidth });
-  }, [isShadcn, item]);
+  }, [isShadcn, item, suffix]);
 
   // Pauses while the panel is hovered, keyboard-focused or its list is open, so the command doesn't change under
   // the reader.
@@ -125,6 +126,7 @@ export function Install({ items }: { items: InstallItems }) {
               checked={framework === name}
               disabled={isCharts && name !== "React"}
               onChange={() => {
+                pickedFramework.current = true;
                 setFramework(name);
                 reset();
               }}
@@ -134,7 +136,7 @@ export function Install({ items }: { items: InstallItems }) {
               <motion.span
                 layoutId={`${id}-framework`}
                 className="install-tab-active absolute inset-0 rounded-full border border-border"
-                transition={reduced ? { duration: 0 } : spring}
+                transition={reduced || !pickedFramework.current ? { duration: 0 } : spring}
               />
             )}
             <FrameworkLogo name={name} className="relative size-3.5 shrink-0" />

@@ -1,7 +1,7 @@
 "use client";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { type Framework, frameworkNames } from "@/lib/framework";
+import { frameworkNames } from "@/lib/framework";
 import { links } from "@/lib/links";
 import type { InstallItems } from "@/lib/registry-items";
 import { agentNames, BrandIcon } from "./brand-icon";
@@ -101,7 +101,7 @@ function FrameworkPill() {
       hint="Shows the next framework"
       face={(name) => (
         <>
-          <FrameworkLogo name={name as Framework} />
+          <FrameworkLogo name={name} />
           {name}
         </>
       )}

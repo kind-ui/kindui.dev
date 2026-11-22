@@ -17,7 +17,9 @@ function read(): Framework {
   for (const store of ["sessionStorage", "localStorage"] as const) {
     try {
       const value = window[store].getItem(frameworkStorageKey);
-      const match = frameworkNames.find((name) => name === value);
+      const match = frameworkNames.find(
+        (name) => name === value || name.toLowerCase().replace(/\s+/g, "-") === value,
+      );
       if (match) return match;
     } catch {}
   }

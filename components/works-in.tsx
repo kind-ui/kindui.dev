@@ -11,7 +11,7 @@ export function WorksIn() {
       {frameworks.map(({ name }) => (
         <span
           key={name}
-          className={`inline-flex items-center whitespace-nowrap gap-1.5 rounded-full border border-border bg-background/70 px-3 py-1.5 text-xs ${name === framework ? "install-tab-active text-foreground" : ""}`}
+          className={`inline-flex items-center whitespace-nowrap gap-1.5 rounded-full border border-border bg-background/70 px-3 py-1.5 text-xs ${name === framework ? "border-foreground/22 bg-accent text-foreground" : ""}`}
         >
           <FrameworkLogo name={name} className="size-3.5 shrink-0" />
           {name}

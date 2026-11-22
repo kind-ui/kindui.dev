@@ -1,20 +1,20 @@
 "use client";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ease } from "./reveal";
 
-export function RotatingPill({
+export function RotatingPill<T extends string>({
   items,
   label,
   hint,
   face = (item) => item,
 }: {
-  items: readonly string[];
+  items: readonly T[];
   /** What a screen reader reads in place of the rotating face. */
   label: string;
   /** Describes what a click does. */
   hint: string;
-  face?: (item: string) => React.ReactNode;
+  face?: (item: T) => ReactNode;
 }) {
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
