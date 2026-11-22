@@ -2,6 +2,7 @@
   "agent-ui": {
     "repo": "kind-ui/agent-ui",
     "title": "Agent UI",
+    "hubTitle": "Agent UI: AI chat components for React, Vue, Svelte, Solid and Web Components",
     "tag": "v{version}",
     "version": "0.7.0",
     "package": "@kind-ui/agent-ui",
@@ -19,6 +20,7 @@
   "charts": {
     "repo": "kind-ui/charts",
     "title": "Charts",
+    "hubTitle": "Charts: React chart components",
     "tag": "@kind-ui/charts@{version}",
     "version": "0.5.1",
     "package": "@kind-ui/charts",

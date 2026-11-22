@@ -17,9 +17,9 @@ export const source = loader(
 );
 
 // The root's description opens `/llms.txt`: its first paragraph is the `>` summary, the rest plain Markdown.
-const llmsIntro = `Open-source, accessible UI components: Agent UI for AI chat interfaces, in React and Web Components, and Charts for React.
+const llmsIntro = `Open-source, accessible UI components: Agent UI for AI chat interfaces, in React, Vue, Svelte, Solid and Web Components, and Charts for React.
 
-Agent UI has the parts of an AI chat interface, like the conversation, messages, composer, tool calls and reasoning steps. Charts are interactive, accessible React charts. Both publish to the \`@kind-ui\` shadcn registry: add \`"@kind-ui": "${origin}/r/{name}.json"\` to \`registries\` in \`components.json\`, then run \`npx shadcn@latest add @kind-ui/conversation\` (Agent UI, or \`@kind-ui/conversation-web\` for Web Components) or \`npx shadcn@latest add @kind-ui/line-chart\` (Charts). The npm packages are \`@kind-ui/agent-ui\` and \`@kind-ui/charts\`. Each library's \`llms.txt\` below lists its pages.
+Agent UI has the parts of an AI chat interface, like the conversation, messages, composer, tool calls and reasoning steps. Charts are interactive, accessible React charts. Both publish to the \`@kind-ui\` shadcn registry: add \`"@kind-ui": "${origin}/r/{name}.json"\` to \`registries\` in \`components.json\`, then run \`npx shadcn@latest add @kind-ui/conversation\` (Agent UI; add \`-web\`, \`-vue\`, \`-svelte\` or \`-solid\` for the other frameworks, like \`@kind-ui/conversation-vue\`) or \`npx shadcn@latest add @kind-ui/line-chart\` (Charts). The npm packages are \`@kind-ui/agent-ui\` and \`@kind-ui/charts\`. Each library's \`llms.txt\` below lists its pages.
 
 ## Docs`;
 

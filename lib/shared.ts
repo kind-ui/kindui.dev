@@ -26,6 +26,12 @@ export function libraryTitle(type: string) {
   return libraries[type as keyof typeof libraries]?.title;
 }
 
+/** Every hub page is titled "Get Started", so its <title> says what the docs cover instead. */
+export function hubTitle(url: string) {
+  if (url === docsRoute) return `${appName} docs`;
+  return libraries[url.slice(docsRoute.length + 1) as keyof typeof libraries]?.hubTitle;
+}
+
 const getImageUrl = createGetUrl(docsImageRoute);
 
 export function getPageImageUrl(page: { slugs: string[]; locale?: string }) {

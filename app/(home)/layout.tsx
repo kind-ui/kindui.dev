@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: "Kind UI — Components for AI interfaces and charts",
   description:
-    "Open-source, accessible components for AI chat interfaces, in React and Web Components, and charts.",
+    "Open-source, accessible components for AI chat interfaces, in React, Vue, Svelte, Solid and Web Components, and charts.",
   icons: { icon: "/cherry-blossom.png", apple: "/cherry-blossom.png" },
   alternates: { canonical: "/" },
   openGraph: {
