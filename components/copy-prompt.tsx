@@ -9,8 +9,8 @@ type Choice = "agent" | "charts";
 
 const agentPrompt = `Set up Kind UI's Agent UI in this project.
 
-1. If the project has no components.json, run: npx shadcn@latest init
-   In a Vue, Svelte or Solid app, write it by hand as https://kindui.dev/docs/agent-ui/#install-with-the-shadcn-cli shows.
+1. If the project has no components.json, run npx shadcn@latest init in a React app.
+   In a Vue, Svelte or Solid 2 app, write it by hand as https://kindui.dev/docs/agent-ui/#install-with-the-shadcn-cli shows.
 2. Add the @kind-ui registry to components.json:
    "registries": { "@kind-ui": "https://kindui.dev/r/{name}.json" }
 3. Add a component with: npx shadcn@latest add @kind-ui/conversation

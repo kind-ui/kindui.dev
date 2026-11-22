@@ -9,6 +9,7 @@ Last reviewed: `5836dedbc9e58cde9e2408084c6ed59a249f2207` (Agent UI 0.6.0)
 - The wordmark lives in `components/brand/` and both layouts import it, so the docs logo matches the homepage's exactly (user's request). Neither imports anything else of the other's.
 - Everything in the spec's "Decisions" section.
 - **The install picker lists items in registry order**, which is the library's docs sidebar order, so the first command shown is `step`. It follows the source rather than a hand-picked order.
+- **The Agent UI prompt sends Web Components apps through `shadcn init`**, as before 0.7.0; the library's docs only name React for `init`.
 - **The header GitHub icon (homepage and docs nav) links to `kind-ui/agent-ui`; the footer's links to the org** (user's request). The footer lists the org on purpose.
 - **No Conversation Search tile.** Its upstream example opens the bar with `defaultOpen` and no `shortcut`, so once closed it can't reopen; the Sidebar tile shows Wave 6 instead. Revisit when the example can reopen its bar.
 

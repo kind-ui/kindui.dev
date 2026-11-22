@@ -10,8 +10,12 @@ Last reviewed: `5836dedbc9e58cde9e2408084c6ed59a249f2207` (Agent UI 0.6.0)
 - Everything in the spec's "Decisions" section.
 - `/llms.txt` starts with `# Docs`, as fumadocs.dev's does.
 - **Agent UI previews sit at a message's width** (`components/example.tsx`), so a narrow control like a Picker button starts at that box's left edge rather than the preview's centre.
+- **`inWorkspace` wraps every Agent UI remark plugin, not just the one that reads `process.cwd()`** (`libraries/agent-ui.source.config.ts`). Matching a plugin by name or position is more fragile than the swap, which only lasts a transformer's synchronous part, and the whole wrapper goes once kind-ui/agent-ui#177 ships.
+- **Agent prompts link Agent UI's Get Started page as HTML with an anchor**, like the prompts' other `https://kindui.dev` links.
 
 ## Known and open (don't report again, check whether fixed)
+
+- **`libraries/from-directory.ts` swaps `process.cwd()` for Agent UI 0.7.0**, which reads its examples from it. Once a release has kind-ui/agent-ui#177, pass the docs app to `exampleFiles` and delete the shim and `inWorkspace`.
 
 - **Relative `.mdx` links in the `/llms.mdx/**.md` output don't resolve there.** Library pages link `./components/line.mdx`; the processed Markdown keeps it. Affects Agent UI and Charts alike.
 
