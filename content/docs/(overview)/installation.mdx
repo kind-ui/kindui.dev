@@ -8,11 +8,12 @@ Use the shadcn CLI to copy components into your project, or npm to use a library
 ## Requirements
 
 - [Tailwind CSS](https://tailwindcss.com/docs/installation) 4, set up in your app. With Vite, that's the `@tailwindcss/vite` plugin; with Next.js, `@tailwindcss/postcss`.
-- React 19 for the React components. Agent UI's Web Components don't need React.
+- For Agent UI, React 19, Vue 3.5, Svelte 5.33 with runes or Solid 2. Its Web Components need none of them.
+- For Charts, React 19.
 
 ## Add the Registry
 
-Both libraries publish to the `@kind-ui` registry. If your project has no `components.json`, run `npx shadcn@latest init` first. Then add the registry to it:
+Both libraries publish to the `@kind-ui` registry. If your project has no `components.json`, run `npx shadcn@latest init` first. `init` sets up React, so in a Vue, Svelte or Solid app, write the file as [Agent UI's Get Started](/docs/agent-ui#install-with-the-shadcn-cli) shows. Then add the registry to it:
 
 ```json title="components.json"
 {
@@ -34,7 +35,7 @@ npx shadcn@latest add @kind-ui/conversation
 npx shadcn@latest add @kind-ui/line-chart
 ```
 
-The first Agent UI component also installs `@kind-ui/agent-ui`, imports its styles into your stylesheet and writes an `AGENTS.md` for coding agents. Each item has a `-web` version for Web Components, like `@kind-ui/conversation-web`. See [Agent UI's Get Started](/docs/agent-ui).
+The first Agent UI component also installs `@kind-ui/agent-ui`, imports its styles into your stylesheet and writes an `AGENTS.md` for coding agents. Each item also comes in `-web`, `-vue`, `-svelte` and `-solid` versions, like `@kind-ui/conversation-vue`. See [Agent UI's Get Started](/docs/agent-ui#choose-a-framework).
 
 A Charts item copies an editable chart into your components, installs `@kind-ui/charts` and adds an `@source` for the package to your stylesheet. See [Charts' Get Started](/docs/charts).
 
