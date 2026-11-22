@@ -9,9 +9,9 @@ Copy a prompt from [Get Started](../index.mdx#quick-start) or the **Copy prompt*
 
 **Agent UI:**
 
-1. Runs `npx shadcn@latest init` if the project has no `components.json`.
+1. Runs `npx shadcn@latest init` if the project has no `components.json`, or writes the file by hand in a Vue, Svelte or Solid app.
 2. Adds the `@kind-ui` registry to `components.json`.
-3. Adds a first component, `@kind-ui/conversation`, or `@kind-ui/conversation-web` for Web Components.
+3. Adds a first component, `@kind-ui/conversation`, or its `-web`, `-vue`, `-svelte` or `-solid` version, like `@kind-ui/conversation-vue`.
 4. Tells the agent to follow the `AGENTS.md` the registry writes, and to read [`/docs/agent-ui/llms.txt`](/docs/agent-ui/llms.txt) before it uses a component.
 
 **Charts:**
@@ -27,7 +27,7 @@ Every Agent UI component depends on the `agent-ui-setup` registry item, so the f
 
 1. The `@kind-ui/agent-ui` README, for the package's entries, theme tokens and styles.
 2. The UI SDK skill, at `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`.
-3. UI SDK's `llms.txt` for React or Web Components, then the page of every UI SDK component they use.
+3. UI SDK's `llms.txt` for the layer the components use (React, Web Components, Vue, Svelte or Solid), then the page of every UI SDK component they use.
 
 It also tells them to leave focus, keyboard, popups, announcements and ARIA to UI SDK instead of writing them by hand.
 

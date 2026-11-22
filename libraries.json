@@ -3,13 +3,15 @@
     "repo": "kind-ui/agent-ui",
     "title": "Agent UI",
     "tag": "v{version}",
-    "version": "0.6.1",
+    "version": "0.7.0",
     "package": "@kind-ui/agent-ui",
     "docs": "apps/docs",
     "paths": [
       "apps/docs/content",
       "apps/docs/examples",
+      "apps/docs/lib/frameworks.ts",
       "apps/docs/source.config.ts",
+      "registry/layers",
       "packages/agent-ui/src",
       "packages/agent-ui/CHANGELOG.md"
     ]
