@@ -1,11 +1,13 @@
 "use client";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { type Framework, frameworkNames } from "@/lib/framework";
 import { links } from "@/lib/links";
 import type { InstallItems } from "@/lib/registry-items";
 import { agentNames, BrandIcon } from "./brand-icon";
 import { LeadsDonutChart, OrdersBarChart, RingsTile, TrialsLineChart } from "./charts";
 import { CopyPrompt } from "./copy-prompt";
+import { FrameworkLogo } from "./framework-logo";
 import { Install } from "./install";
 import { ease } from "./reveal";
 import { RotatingPill } from "./rotating-pill";
@@ -25,20 +27,29 @@ export function Hero({ installItems }: { installItems: InstallItems }) {
           id="hero-title"
           className="mx-auto max-w-[1100px] text-[clamp(32px,4.2vw,58px)] leading-[1.5] font-medium tracking-[-0.055em]"
         >
-          {/* Each sentence lays out on its own, so the agent pill changing width never reflows the other line. */}
+          {/* Each sentence lays out on its own, so a rotating pill changing width never reflows another line. */}
           <span className="hero-sentence">
-            Delightful <LibraryPill label="AI interfaces" icon={<ChatGlyph />} href="#agent-ui" /> and{" "}
-            <span className="pill-slot">
-              <LibraryPill label="charts" icon={<ChartsGlyph />} href="#charts" />,
-            </span>
+            Ship <LibraryPill label="agent interfaces" icon={<ChatGlyph />} href="#agent-ui" />
           </span>
           <span className="hero-sentence">
-            ready for{" "}
+            in <FrameworkPill />
+          </span>
+          <span className="hero-sentence">
+            that{" "}
             <span className="pill-slot">
-              <AgentPill />.
-            </span>
+              <AgentPill />
+            </span>{" "}
+            <span className="hero-tail">can operate.</span>
           </span>
         </h1>
+        <p className="mx-auto mt-5 max-w-[640px] text-lg leading-snug tracking-[-0.01em] text-muted-foreground">
+          Components for every part of an agent's interface, from the chat to its steps, approvals and output,
+          built on{" "}
+          <a href={links.uiSdk} className="underline underline-offset-4 hover:text-foreground">
+            UI SDK
+          </a>{" "}
+          behaviors.
+        </p>
         <div className="mt-8 flex flex-wrap justify-center gap-2 text-sm">
           <a
             href="#agent-ui"
@@ -82,13 +93,19 @@ function AgentPill() {
   );
 }
 
-function ChartsGlyph() {
+function FrameworkPill() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden className="pill-icon">
-      <rect x="2.5" y="11" width="5" height="10.5" rx="2.2" fill="#1686ff" />
-      <rect x="9.5" y="3" width="5" height="18.5" rx="2.2" fill="#9a63f6" />
-      <rect x="16.5" y="7.5" width="5" height="14" rx="2.2" fill="#ff659e" />
-    </svg>
+    <RotatingPill
+      items={frameworkNames}
+      label="your framework"
+      hint="Shows the next framework"
+      face={(name) => (
+        <>
+          <FrameworkLogo name={name as Framework} />
+          {name}
+        </>
+      )}
+    />
   );
 }
 
