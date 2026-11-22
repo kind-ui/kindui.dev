@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `3a33b28a4203d40b6aaed605d1ee2b135df3ccfc` (Agent UI 0.7.0, homepage frameworks)
+Last reviewed: `923ad54e721913df2fb424b37e271f2856c25865` (homepage phase 2: Lisbon stage, grid swaps, linked chips)
 
 ## Settled
 
@@ -13,17 +13,22 @@ Last reviewed: `3a33b28a4203d40b6aaed605d1ee2b135df3ccfc` (Agent UI 0.7.0, homep
 - **The header GitHub icon (homepage and docs nav) links to `kind-ui/agent-ui`; the footer's links to the org** (user's request). The footer lists the org on purpose.
 - **No framework switcher on the homepage** (user's request). Commands and the copy prompt stay as before; the hero pill and the "Works in" row only show the five frameworks, and the docs' code tabs carry the choice.
 - **No Conversation Search tile.** Its upstream example opens the bar with `defaultOpen` and no `shortcut`, so once closed it can't reopen; the Sidebar tile shows Wave 6 instead. Revisit when the example can reopen its bar.
+- **The stage's three source URLs live in `components/agent/stage/script.ts`**, not `components/agent/data.ts`. They are part of the scripted answer, as spec 2a places them, not site links.
+- **Two grid hints differ from spec 2b** so they work as written: Sidebar says "Hide Chats" (its example has no search), and Share Dialog names the "Anyone with the link" step before "Create link".
+- **The Sources and Suggestion callouts sit on the left**, not the right as spec 2a lists: the Sources trigger sits at the content's left edge, and Suggestion points at the first chip, which the carousel never clips. Model Control and Approval Mode leaders come from beneath the composer so they don't cross Attach or Send.
 
 ## Known and open (don't report again, check whether fixed)
 
 - **The install picker reads both libraries' items from their pinned registries** (`lib/registry-items.ts`): Agent UI's `react` layer and Charts' `registry:component` items.
 - **The ⌘K search in `components/search.tsx` is a hand-written list,** not the Fumadocs static index: it misses most docs pages and some Charts results 404. The error pages don't advertise it for that reason.
 - **Agent UI's stylesheet covers all 56 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows 19. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
+- **Document's download revokes its object URL right after `click()`** (`examples/document/basic.tsx`), which can cancel the download in older Safari. The example is upstream's, copied verbatim; the fix belongs in agent-ui.
 - **Replay does nothing visible under reduced motion**, the same as the stage's Replay, since both already show the finished state.
 
 ## Resolved
 
 - **Every grid tile's example loaded up front.** Each tile now loads its example with `next/dynamic` once it nears the viewport (`components/agent/components-grid.tsx`), so the grid's examples aren't in `/`'s HTML or first-load JavaScript: about 669 KB gzip at 0.6.0 with 19 tiles, down from about 721 KB at 0.4.0 with 17.
+- **The stage loaded up front.** `ReactStage` now loads with `next/dynamic` once the stage nears the viewport (`components/agent/stage/stage.tsx`), so first-load JavaScript on `/` is about 636 KB gzip at 0.7.0, down from about 705 KB.
 
 ## Revisit
 

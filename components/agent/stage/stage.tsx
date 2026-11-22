@@ -1,11 +1,13 @@
 "use client";
 import { RotateCcw } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "motion/react";
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ease } from "@/components/reveal";
 import { Callouts } from "./callouts";
-import { ReactStage } from "./react-stage";
 import { frameAt, scriptEnd } from "./script";
+
+const ReactStage = dynamic(() => import("./react-stage").then((m) => m.ReactStage));
 
 const tick = 40;
 
@@ -47,6 +49,8 @@ export function Stage() {
   const container = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const inView = useInView(frameRef, { once: true, amount: 0.4 });
+  const near = useInView(frameRef, { once: true, margin: "600px 0px" });
+  const [run, setRun] = useState(0);
   const { t, replay } = useScript(inView);
   const frame = useMemo(() => frameAt(t), [t]);
 
@@ -59,7 +63,10 @@ export function Stage() {
         <div className="mb-3 flex justify-end px-2 text-[13px] text-[var(--home-muted-fg)]">
           <button
             type="button"
-            onClick={replay}
+            onClick={() => {
+              setRun((run) => run + 1);
+              replay();
+            }}
             className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 transition-colors hover:bg-[var(--home-muted)] hover:text-[var(--home-fg)]"
           >
             <RotateCcw className="size-3.5" aria-hidden />
@@ -77,7 +84,7 @@ export function Stage() {
             ref={frameRef}
             className="relative h-[600px] overflow-hidden rounded-[22px] border border-[var(--home-border)] bg-[var(--home-bg)] shadow-[var(--home-tile-shadow)]"
           >
-            <ReactStage frame={frame} />
+            {near && <ReactStage key={run} frame={frame} />}
           </div>
         </motion.div>
         <Callouts container={container} frame={frameRef} tick={t} />

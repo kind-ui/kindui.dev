@@ -14,6 +14,13 @@ const targets = [
   { name: "Markdown", slug: "markdown", selector: '[data-slot="kind-markdown"]', side: "left" },
   { name: "Composer", slug: "composer", selector: '[data-slot="kind-composer"]', side: "left" },
   {
+    name: "Model Control",
+    slug: "model-control",
+    selector: '[data-slot="kind-model-control"]',
+    side: "left",
+    below: true,
+  },
+  {
     name: "Attachments",
     slug: "attachments",
     selector: '[data-slot="kind-message"] [data-slot="kind-attachments"]',
@@ -25,12 +32,27 @@ const targets = [
     selector: '[data-slot="kind-message-content"][data-role="user"]',
     side: "right",
   },
-  { name: "Code Block", slug: "code-block", selector: '[data-slot="kind-code-block"]', side: "right" },
   {
     name: "Markdown Table",
     slug: "markdown-table",
     selector: '[data-slot="kind-markdown-table"]',
     side: "right",
+  },
+  { name: "Sources", slug: "sources", selector: '[data-slot="kind-sources-trigger"]', side: "left" },
+  {
+    name: "Suggestion",
+    slug: "suggestion",
+    selector:
+      '[data-slot="kind-suggestion"] [data-slot="carousel-item"]:first-child [data-slot="kind-suggestion-item"]',
+    side: "left",
+  },
+  { name: "Feedback", slug: "feedback", selector: '[data-slot="kind-feedback"]', side: "right" },
+  {
+    name: "Approval Mode",
+    slug: "approval-mode",
+    selector: '[data-slot="kind-approval-mode"]',
+    side: "right",
+    below: true,
   },
 ] as const;
 
@@ -52,17 +74,21 @@ function measure(container: HTMLElement, frame: HTMLElement): Layout {
     const bottom = Math.min(rect.bottom, bounds.bottom - 12);
     if (bottom - top < 8) continue;
     const y = top + Math.min((bottom - top) / 2, 18);
+    // Controls sharing a row with others are reached from beneath, so the leader doesn't cross their neighbours.
+    const below = "below" in target;
+    const x = below ? rect.left + rect.width / 2 : target.side === "left" ? rect.left : rect.right;
+    const pointY = below ? rect.bottom - 4 : y;
     callouts.push({
       ...target,
-      x: (target.side === "left" ? rect.left : rect.right) - box.left,
-      y: y - box.top,
-      labelY: y - box.top,
+      x: x - box.left,
+      y: pointY - box.top,
+      labelY: (below ? rect.bottom + 30 : y) - box.top,
     });
   }
   for (const side of ["left", "right"]) {
     let last = Number.NEGATIVE_INFINITY;
-    for (const callout of callouts.filter((c) => c.side === side).sort((a, b) => a.y - b.y)) {
-      callout.labelY = Math.max(callout.y, last + gap);
+    for (const callout of callouts.filter((c) => c.side === side).sort((a, b) => a.labelY - b.labelY)) {
+      callout.labelY = Math.max(callout.labelY, last + gap);
       last = callout.labelY;
     }
   }
@@ -109,10 +135,13 @@ export function Callouts({
     update();
     const observer = new ResizeObserver(update);
     observer.observe(inner);
+    const mutations = new MutationObserver(update);
+    mutations.observe(inner, { childList: true });
     inner.addEventListener("scroll", update, { capture: true, passive: true });
     return () => {
       cancelAnimationFrame(request);
       observer.disconnect();
+      mutations.disconnect();
       inner.removeEventListener("scroll", update, { capture: true });
     };
   }, [tick, container, frame]);
