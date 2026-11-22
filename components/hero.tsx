@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { frameworkNames } from "@/lib/framework";
 import { links } from "@/lib/links";
 import type { InstallItems } from "@/lib/registry-items";
+import { docsHref } from "./agent/data";
 import { agentNames, BrandIcon } from "./brand-icon";
 import { LeadsDonutChart, OrdersBarChart, RingsTile, TrialsLineChart } from "./charts";
 import { CopyPrompt } from "./copy-prompt";
@@ -171,7 +172,7 @@ export function ChartsGrid() {
   );
 }
 
-const more: Record<Library, { names: string[]; href: string }> = {
+const more = {
   charts: {
     names: [
       "Area",
@@ -188,19 +189,19 @@ const more: Record<Library, { names: string[]; href: string }> = {
     href: links.chartsDocs,
   },
   agent: {
-    names: [
-      "Reasoning",
-      "Tool",
-      "Plan",
-      "Task",
-      "Subagent",
-      "Confirmation",
-      "Question",
-      "Model Selector",
-      "Sources",
-      "Inline Citation",
-      "Terminal",
-      "File Tree",
+    items: [
+      { name: "Thread Search", slug: "thread-search" },
+      { name: "Conversation Search", slug: "conversation-search" },
+      { name: "Typing Indicator", slug: "typing-indicator" },
+      { name: "Confirmation", slug: "confirmation" },
+      { name: "Chain of Thought", slug: "chain-of-thought" },
+      { name: "Subagent", slug: "subagent" },
+      { name: "Tool", slug: "tool" },
+      { name: "Checkpoint", slug: "checkpoint" },
+      { name: "Code Block", slug: "code-block" },
+      { name: "Terminal", slug: "terminal" },
+      { name: "Test Results", slug: "test-results" },
+      { name: "File Tree", slug: "file-tree" },
     ],
     href: links.agentUiDocs,
   },
@@ -208,25 +209,39 @@ const more: Record<Library, { names: string[]; href: string }> = {
 
 export function MoreRow({ library }: { library: Library }) {
   const reduced = useReducedMotion();
-  const { names, href } = more[library];
+  const { href } = more[library];
+  const count = library === "agent" ? more.agent.items.length : more.charts.names.length;
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 px-2 pt-5 pb-2 text-xs">
-      {names.map((n, i) => (
-        <motion.span
-          key={n}
-          initial={reduced ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease, delay: 0.1 + i * 0.03 }}
-          className="rounded-full border border-border bg-background/70 px-3 py-1.5 text-muted-foreground"
-        >
-          {n}
-        </motion.span>
-      ))}
+      {library === "agent"
+        ? more.agent.items.map(({ name, slug }, i) => (
+            <motion.a
+              key={slug}
+              href={docsHref(slug)}
+              initial={reduced ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease, delay: 0.1 + i * 0.03 }}
+              className="rounded-full border border-border bg-background/70 px-3 py-1.5 text-muted-foreground transition-colors hover:text-[var(--home-fg)]"
+            >
+              {name}
+            </motion.a>
+          ))
+        : more.charts.names.map((n, i) => (
+            <motion.span
+              key={n}
+              initial={reduced ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease, delay: 0.1 + i * 0.03 }}
+              className="rounded-full border border-border bg-background/70 px-3 py-1.5 text-muted-foreground"
+            >
+              {n}
+            </motion.span>
+          ))}
       <motion.a
         href={href}
         initial={reduced ? false : { opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease, delay: 0.1 + names.length * 0.03 }}
+        transition={{ duration: 0.4, ease, delay: 0.1 + count * 0.03 }}
         className="group inline-flex items-center gap-1 rounded-full bg-foreground px-3 py-1.5 font-medium text-background"
       >
         and more
