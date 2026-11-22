@@ -153,7 +153,7 @@ export function Search() {
             <li className="px-3 py-6 text-center text-sm text-muted-foreground">No results</li>
           )}
           {results.map((r, i) => (
-            <li key={r.href}>
+            <li key={`${r.group}/${r.title}`}>
               <a
                 href={r.href}
                 onMouseEnter={() => setActive(i)}

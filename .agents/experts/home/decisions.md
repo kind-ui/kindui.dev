@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `27cbab9089030549a0b8c3f99b2c256ba033bb0d` (Agent UI 0.7.0)
+Last reviewed: `3a33b28a4203d40b6aaed605d1ee2b135df3ccfc` (Agent UI 0.7.0, homepage frameworks)
 
 ## Settled
 
@@ -11,6 +11,7 @@ Last reviewed: `27cbab9089030549a0b8c3f99b2c256ba033bb0d` (Agent UI 0.7.0)
 - **The install picker lists items in registry order**, which is the library's docs sidebar order, so the first command shown is `step`. It follows the source rather than a hand-picked order.
 - **The Agent UI prompt sends Web Components apps through `shadcn init`**, as before 0.7.0; the library's docs only name React for `init`.
 - **The header GitHub icon (homepage and docs nav) links to `kind-ui/agent-ui`; the footer's links to the org** (user's request). The footer lists the org on purpose.
+- **No framework switcher on the homepage** (user's request). Commands and the copy prompt stay as before; the hero pill and the "Works in" row only show the five frameworks, and the docs' code tabs carry the choice.
 - **No Conversation Search tile.** Its upstream example opens the bar with `defaultOpen` and no `shortcut`, so once closed it can't reopen; the Sidebar tile shows Wave 6 instead. Revisit when the example can reopen its bar.
 
 ## Known and open (don't report again, check whether fixed)

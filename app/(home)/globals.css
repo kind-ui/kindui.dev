@@ -86,6 +86,9 @@ body {
   .hero-sentence:first-child {
     white-space: normal;
   }
+  .hero-tail {
+    display: block;
+  }
 }
 .pill-slot {
   display: inline-flex;

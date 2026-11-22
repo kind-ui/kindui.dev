@@ -13,8 +13,10 @@ export function Chapter({
   docs,
   children,
   first,
+  belowBody,
 }: {
   first?: boolean;
+  belowBody?: React.ReactNode;
   id: string;
   index: string;
   name: string;
@@ -46,6 +48,7 @@ export function Chapter({
             <p className="mt-4 max-w-[560px] text-lg leading-snug tracking-[-0.01em] text-muted-foreground">
               {body}
             </p>
+            {belowBody}
           </div>
           <div className="space-y-3">
             <AddCommand items={items} initial={initialItem} label={`${name} install command`} />
