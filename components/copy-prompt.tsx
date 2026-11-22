@@ -2,19 +2,31 @@
 import { Check, Copy, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
+import { type Framework, frameworkSuffix } from "@/lib/framework";
 import { useCopy } from "@/lib/use-copy";
+import { useFramework } from "@/lib/use-framework";
 import { ease } from "./reveal";
 
 type Choice = "agent" | "charts";
 
-const agentPrompt = `Set up Kind UI's Agent UI in this project.
+const projects: Record<Framework, string> = {
+  React: "React project",
+  "Web Components": "project, using Web Components",
+  Vue: "Vue project",
+  Svelte: "Svelte project",
+  Solid: "Solid 2 project",
+};
 
-1. If the project has no components.json, run npx shadcn@latest init in a React app.
-   In a Vue, Svelte or Solid 2 app, write it by hand as https://kindui.dev/docs/agent-ui/#install-with-the-shadcn-cli shows.
+const agentPrompt = (framework: Framework) => `Set up Kind UI's Agent UI in this ${projects[framework]}.
+
+1. ${
+  framework === "React"
+    ? "If the project has no components.json, run npx shadcn@latest init."
+    : "If the project has no components.json, write it by hand as https://kindui.dev/docs/agent-ui/#install-with-the-shadcn-cli shows."
+}
 2. Add the @kind-ui registry to components.json:
    "registries": { "@kind-ui": "https://kindui.dev/r/{name}.json" }
-3. Add a component with: npx shadcn@latest add @kind-ui/conversation
-   For Web Components, Vue, Svelte or Solid, add its -web, -vue, -svelte or -solid version, like @kind-ui/conversation-vue.
+3. Add a component with: npx shadcn@latest add @kind-ui/conversation${frameworkSuffix(framework)}
 4. The CLI writes an AGENTS.md next to the components. Follow it, and read https://kindui.dev/docs/agent-ui/llms.txt before using a component.`;
 
 const chartsPrompt = `Set up Kind UI Charts in this React project. It uses Tailwind CSS v4.
@@ -25,10 +37,10 @@ const chartsPrompt = `Set up Kind UI Charts in this React project. It uses Tailw
 3. If you support skills, run: npx skills add kind-ui/charts --skill kind-ui-charts
 4. Add a note to AGENTS.md, creating it if needed: before using Kind UI Charts, follow the kind-ui-charts skill if it's installed, and read https://kindui.dev/docs/charts/llms.txt.`;
 
-const prompts: Record<Choice, string> = {
-  agent: `${agentPrompt}\n\nWhen you're done, ask me what I'd like to build.`,
+const prompts = (framework: Framework): Record<Choice, string> => ({
+  agent: `${agentPrompt(framework)}\n\nWhen you're done, ask me what I'd like to build.`,
   charts: `${chartsPrompt}\n\nWhen you're done, ask me what I'd like to build.`,
-};
+});
 
 const choices: { key: Choice; label: string }[] = [
   { key: "agent", label: "Agent UI" },
@@ -43,6 +55,8 @@ export function CopyPrompt() {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<Choice>("agent");
   const { copied, copy, reset } = useCopy();
+  const [framework] = useFramework();
+  const prompt = prompts(framework)[choice];
 
   useEffect(() => {
     const el = dialog.current;
@@ -74,7 +88,8 @@ export function CopyPrompt() {
                 Copy prompt
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Pick a library, then paste this prompt into your coding agent.
+                Pick a library, then paste this prompt into your coding agent. It's written for {framework}.
+                {choice === "charts" && framework !== "React" && " Charts is for React."}
               </p>
             </div>
             <button
@@ -118,20 +133,20 @@ export function CopyPrompt() {
           <div className="relative rounded-2xl border border-border bg-muted/60">
             <AnimatePresence mode="wait" initial={false}>
               <motion.pre
-                key={choice}
+                key={`${choice}-${framework}`}
                 initial={reduced ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduced ? undefined : { opacity: 0, y: -6 }}
                 transition={{ duration: 0.2, ease }}
                 className="max-h-[50vh] overflow-auto p-4 pr-12 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap"
               >
-                {prompts[choice]}
+                {prompt}
               </motion.pre>
             </AnimatePresence>
           </div>
           <button
             type="button"
-            onClick={() => copy(prompts[choice])}
+            onClick={() => copy(prompt)}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-85"
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
