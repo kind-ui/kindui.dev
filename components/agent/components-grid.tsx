@@ -31,7 +31,7 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     slug: "sidebar",
     Example: dynamic(() => import("@/examples/sidebar/basic")),
     wide: true,
-    hint: "Open a chat, or press Search chats.",
+    hint: "Open a chat, or press Hide Chats.",
   },
   {
     name: "Message",
@@ -95,7 +95,7 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     slug: "share-dialog",
     Example: dynamic(() => import("@/examples/share-dialog/basic")),
     wide: true,
-    hint: "Press Share, then Create link.",
+    hint: "Press Share, pick Anyone with the link, then Create link.",
   },
   {
     name: "Question",
