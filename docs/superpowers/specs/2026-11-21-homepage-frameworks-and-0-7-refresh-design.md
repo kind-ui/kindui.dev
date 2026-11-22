@@ -7,7 +7,7 @@ Agent UI 0.7.0 ships every component in React, Web Components, Vue, Svelte and S
 Success:
 
 - The hero says it in one line: agent interfaces, in your framework, that your agent can operate.
-- A visitor picks their framework once, and every command, snippet and prompt on the page follows it. The docs open on the same framework.
+- A visitor picks their framework once, and every command and prompt on the page follows it. The docs open on the same framework.
 - The live stage and the grid show components from 0.4–0.7.
 - A visitor can watch an agent use the stage's real components through UI SDK's agent bridge, the feature that sets Agent UI apart.
 
@@ -17,9 +17,10 @@ The hero's layout, stickers, buttons and install switcher, the Agent UI live sta
 
 ## What we take from other sites, without copying them
 
-- **One source, every framework.** Some component libraries run one site per framework, each with that framework's syntax in its hero. We show the opposite: one page, one registry and one set of components, and a single framework choice switches the commands, the snippet and the prompt. The point of the page is that one primitive serves all five frameworks.
+- **One source, every framework.** Some component libraries run one site per framework, each with that framework's syntax in its hero. We show the opposite: one page, one registry and one set of components, and a single framework choice switches the commands and the prompt. The point of the page is that one primitive serves all five frameworks.
 - **Say what to try.** UI SDK's site gives each component tile a one-line instruction. Our grid tiles get the same kind of line (phase 2), taken from the caption under the same example in the Agent UI docs, so the homepage and the docs say the same thing.
 - **Show the agent, not only the UI.** No other component site lets an agent drive its own demo. Phase 3 does.
+- **Speak to people who use chat apps.** The stage and the grid show what someone who uses an AI chat app recognizes: chats, sources, images, documents, suggestions, feedback, dictation, the model picker and approvals. Developer output (Terminal, Test Results and File Tree) moves to the "and more" chips.
 
 The spec, code and copy never name those other sites.
 
@@ -29,24 +30,23 @@ Checked against `.libraries/` (from `libraries.json`) and `node_modules`:
 
 - **Components:** 56, listed in agent-ui `apps/docs/content/docs/components/meta.json` at `v0.7.0`. The registry's `react` layer has the same 56 public items, plus `internal-*` items.
 - **Registry items:** `<name>` for React, plus `<name>-web`, `<name>-vue`, `<name>-svelte` and `<name>-solid`. Every public component ships in every layer. The only gap is `internal-slider` in Svelte, which isn't public. Each item depends on `@kind-ui/agent-ui@0.7.0`, `@ui-sdk/core@0.1.0-beta.1` and the layer's package: `@ui-sdk/react`, `@ui-sdk/web`, `@ui-sdk/vue`, `@ui-sdk/svelte` or `@ui-sdk/solid`.
-- **Install with npm** (agent-ui docs, "Install with npm"): `npm install @kind-ui/agent-ui @ui-sdk/core`, plus the layer's UI SDK package (Quick Start prompt, step 1).
-- **Framework idioms** (agent-ui docs, "Choose a Framework"): `v-model:open` in Vue, `bind:open` in Svelte, and `open` with `onOpenChange` in React and Solid. Solid means Solid 2.
 - **The docs' framework choice** is Fumadocs `Tabs` with `groupId: "framework"` and `persist: true` (`components/example-code.tsx`). Fumadocs reads `sessionStorage`, then `localStorage`, under the key `framework`, and writes both (`fumadocs-ui/dist/components/ui/tabs.js`). The values are the tab labels: `React`, `Web Components`, `Vue`, `Svelte` and `Solid` (`layerLabels` in agent-ui `apps/docs/lib/frameworks.ts`).
 - **Charts is React only.** `@kind-ui/charts` has peer dependencies on `react` and `react-dom` ^19.3.0, its docs say "Build React charts" and "needs React 19", and its registry has 14 `registry:component` items with no framework variants.
 - **UI SDK agent bridge** (`node_modules/@ui-sdk/react/docs/agents.md`, "Reference"): `createAgent({ allow?, timeout? })` from `@ui-sdk/react/agent` returns `snapshot()`, `act({ steps })`, `query()` and `subscribe()`. A step is `{ ref, action, args? }`, and `ref` is a snapshot ref, a label, row text or a kind. A name that matches more than one component fails the step. `allow(step, { signal })` gets `step.confirm` from a `data-agent-confirm` mark and may return a `Promise<boolean>`. Without `allow`, a step with `confirm` fails with "Needs a person". The bridge finds components already on the page when it's created and registers new ones after that. It has no `destroy`.
 - **Agent actions** (each component page, "Agent"; primitive names in `packages/agent-ui/src/core`):
-  - `kind-terminal`: `expand`, `collapse`, `copy`. It's named by its command unless it gets a `label`.
-  - `kind-test-results`: `setFilter("all" | "fail" | "pass" | "skip")`, and `expand` or `collapse` a suite by its value or name. It's named by `label`, "Tests" by default.
+  - `kind-feedback`: `rate("up" | "down" | null)`, and `submitComment(text)` while **Add a comment** shows. Neither needs a person. It's named by `label`, "Feedback" by default.
+  - `kind-suggestion`: `pick(id or label)`, offered only while `onPick` is set. It's named by its label.
+  - `kind-model-control`: `setModel`, `setEffort`, `setValue`, `toggle`, `run`, `open`, `close`. None needs a person. It's named "`label`, model, effort", with `label` "Model" by default.
   - `kind-sources`: `expand`, `collapse`. It's named by its trigger text, "Used N sources" by default.
   - `kind-approval-mode`: `open`, `close`, `setValue(value)`. It's named "`label`, mode", with `label` "Approvals" by default. With `agentConfirm` (on by default) its root carries `data-agent-confirm="Changes what the agent may do without asking"`.
   - `kind-composer` confirms every action by default ("Writes and sends a message as you"). Phase 3 doesn't use it.
-- **Markdown has no inline citations.** Inline Citation is its own component, so the stage cites with Sources only.
+- **Markdown has no inline citations.** Inline Citation is its own component, so the stage cites with Sources, and Inline Citation keeps its grid tile.
 
 ## Shared framework choice
 
 The new `lib/framework.ts` holds the choice for the whole homepage:
 
-- The frameworks, in this order and spelled like the docs' tab labels: `React`, `Web Components`, `Vue`, `Svelte`, `Solid`. Each has a registry suffix (`""`, `-web`, `-vue`, `-svelte`, `-solid`), a UI SDK package (`@ui-sdk/react`, `@ui-sdk/web`, `@ui-sdk/vue`, `@ui-sdk/svelte`, `@ui-sdk/solid`) and a `simple-icons` logo (`siReact`, `siWebcomponentsdotorg`, `siVuedotjs`, `siSvelte`, `siSolid`, all present in the installed `simple-icons`).
+- The frameworks, in this order and spelled like the docs' tab labels: `React`, `Web Components`, `Vue`, `Svelte`, `Solid`. Each has a registry suffix (`""`, `-web`, `-vue`, `-svelte`, `-solid`) and a `simple-icons` logo (`siReact`, `siWebcomponentsdotorg`, `siVuedotjs`, `siSvelte`, `siSolid`, all present in the installed `simple-icons`).
 - `useFramework()` uses `useSyncExternalStore`. The server snapshot is `React`, so the static HTML always renders React. After hydration it reads `sessionStorage`, then `localStorage`, under the key `framework`, and ignores any value that isn't one of the five. `setFramework` writes both stores and notifies every subscriber on the page. Using the docs' key and values means a choice made on the homepage opens the docs on that tab, and a choice made in the docs carries back.
 - The docs keep their own copy of the key in `frameworkGroup`. Both import one exported constant, `frameworkStorageKey = "framework"`, from `lib/framework.ts`. `lib/` is outside both route groups, so neither layout imports the other's code.
 
@@ -83,10 +83,10 @@ The title becomes **"Ship [agent interfaces] in [Solid ↻] that [Gemini ↻] ca
 
 - A framework fieldset goes between the library pill and the panel: five radio chips, each a 28px circle with its colored logo. The checked chip widens to show its name beside the logo, using the existing `layoutId` spring, or no animation with reduced motion. Each radio has its name as its label, visually hidden while unchecked. The legend is "Framework" (`sr-only`). It follows `useFramework()`.
 - With **Agent UI**:
-  - npm, pnpm, yarn and bun show `<verb> @kind-ui/agent-ui @ui-sdk/core <layer package>`, like `pnpm add @kind-ui/agent-ui @ui-sdk/core @ui-sdk/vue`. The React command gains `@ui-sdk/core @ui-sdk/react` too, so it matches the docs.
+  - npm, pnpm, yarn and bun keep today's commands, like `npm install @kind-ui/agent-ui`. The package is the same for every framework, and the registry items add the framework's UI SDK package.
   - shadcn shows `npx shadcn@latest add @kind-ui/` + picker + suffix, like `…/composer-vue`. The suffix is plain text after `ComponentSelect`, so the picker keeps listing base names. The copied text and the `onCopy` text include the suffix.
 - With **Charts**, every radio except React is `disabled`, and React shows as checked. The stored choice doesn't change, so switching back to Agent UI restores it. A muted line under the fieldset says "Charts is for React." and is linked by `aria-describedby`. The commands stay as they are today.
-- The command keys on library, manager, framework and item, so the existing blur and slide plays on every change.
+- The command keys on its full text, so the existing blur and slide plays whenever the text changes.
 
 ### 1c. Chapter install command (`components/chapter.tsx`, `components/add-command.tsx`)
 
@@ -94,35 +94,11 @@ The title becomes **"Ship [agent interfaces] in [Solid ↻] that [Gemini ↻] ca
 - `Chapter` passes `frameworks` through. `AgentSection` sets it and `ChartsSection` doesn't, so the Charts command stays React.
 - `ComponentSelect` doesn't change.
 
-### 1d. Framework pills and snippet in the Agent UI chapter
+### 1d. "Works in" row in the Agent UI chapter (`components/sections.tsx`)
 
 - The chapter `body` drops its last sentence, "Works in React, Vue, Svelte, Solid and Web Components." The sentence comes back as a row under the intro: "Works in" followed by five pills, each a logo and a name, in the `MoreRow` chip style (`rounded-full border border-border bg-background/70 px-3 py-1.5 text-xs`).
-- The pills are the tab list of a UI SDK `Tabs` (`@ui-sdk/react/tabs`) that is bound to `useFramework()`. A tab's panel is a compact code snippet, so the pills and the code are one control with arrow-key navigation and no second picker. The selected pill uses the `install-tab-active` surface.
-- **The snippet is Approval Mode.** It's small, it's controlled, and it shows each framework's binding: `value`/`onValueChange` in React, `v-model:value` in Vue, `bind:value` in Svelte, and `value={value()}` with `onValueChange={setValue}` in Solid.
-  - React, Vue, Svelte and Solid come from agent-ui's own `examples/approval-mode/basic.{tsx,vue,svelte,solid.tsx}` at the pinned tag. They're read at build time with `exampleFiles("approval-mode/basic")` from `libraries/agent-ui.frameworks.ts`, the same helper the docs use, so the snippet can't drift from the library. The React file's `"use client";` line is removed for display.
-  - Web Components has no example file upstream. Its snippet lives in `components/agent/frameworks.ts` and uses only the documented API: the `defineApprovalMode()` export of the `-web` item (target `@/components/ui/web/approval-mode`), `modes` and `value` as properties, `learn-more-href` as an attribute, and a `modechange` listener reading `event.detail.value`:
-
-    ```html
-    <kind-approval-mode learn-more-href="#agent"></kind-approval-mode>
-
-    <script type="module">
-      import { defineApprovalMode } from "@/components/ui/web/approval-mode";
-
-      defineApprovalMode();
-      const approvals = document.querySelector("kind-approval-mode");
-      approvals.modes = [
-        { value: "ask", label: "Ask every time", description: "Approve each tool call" },
-        { value: "edits", label: "Allow edits", description: "Edit files without asking" },
-        { value: "full", label: "Full access", description: "Run anything without asking", danger: true },
-      ];
-      approvals.value = "ask";
-      approvals.addEventListener("modechange", (event) => (approvals.value = event.detail.value));
-    </script>
-    ```
-
-- The code renders with Agent UI's own `CodeBlock` (`components/ui/code-block.tsx`) and the stage's `highlight` from `components/agent/stage/highlight.ts`, which already loads `vue` and `svelte`. Add `@shikijs/langs/html` for the Web Components tab. The block's copy and wrap buttons come with `CodeBlock`. The block keeps a fixed max height (`max-h-[320px]`) and scrolls, so switching tabs doesn't move the page.
-- Above the code, the panel shows the item's install command as one plain mono line: `npx shadcn@latest add @kind-ui/approval-mode-vue`.
-- `AgentSection` is a server component. It reads the four files and passes plain strings to a client `FrameworkSnippet` (`components/agent/framework-snippet.tsx`).
+- The row is plain text, not a control. The pill for the chosen framework uses the `install-tab-active` surface, which explains the suffix on the chapter's command. The choice itself is made in the hero switcher.
+- The homepage shows no framework-specific code. The live examples stay React, and the docs have a code tab for every framework.
 
 ### 1e. Copy prompt follows the framework (`components/copy-prompt.tsx`)
 
@@ -147,31 +123,47 @@ Set up Kind UI's Agent UI in this {project}.
 
 ### 2a. The stage script (`components/agent/stage/*`)
 
-It's the same story (the nightly billing export fails) with the same timing model (`frameAt(t)` and `scriptEnd`), the same 600px frame and the same callouts. It now shows 0.4–0.7 components in the 0.6 design system:
+The stage keeps its timing model (`frameAt(t)` and `scriptEnd`), its 600px frame and its callouts. The story changes from a failing billing export to something anyone who uses a chat app does: planning a weekend away. It shows the newer components in the 0.6 design system.
 
-1. The user's message with `export-log.txt`, as today.
-2. A Thinking Indicator, then a Step List: "Read export-log.txt", "Find the slow call" and "Add a retry with backoff", as today.
-3. **New, Terminal:** `command="npm test -- export"` with `output` growing in chunks as `t` advances. It uses ANSI color for PASS lines and gets `exitCode={0}` and `durationSeconds` at the end, so it closes to its header as documented.
-4. **New, Test Results:** `label="Export tests"`, one suite `export.test.ts` with five passing tests, `status="running"` while rows arrive, then `complete`.
-5. The Markdown answer streams as today, with the same code block and table.
-6. **New, Sources** after the answer: two sources, the reports service runbook and the pull request, with the default "Used 2 sources" trigger.
-7. **New, Composer controls:** the composer gains an Approval Mode (`label="Access"`, starting at `ask`, with the same three modes as the docs example) and a Model Control (one model, three effort levels). Both are laid out as in `examples/composer/full.tsx`.
+1. **Message and Attachments:** the user asks, "Plan a quiet weekend in Lisbon for two in May, under €800." It's sent with `saved-places.pdf` (`application/pdf`).
+2. **Thinking Indicator**, then a **Step List**, each step completing in turn:
+   - "Search flights for May 16–18": "Return flights from about €140 each."
+   - "Compare hotels in Alfama": "Read 6 listings. 2 fit the budget."
+   - "Check the forecast": "Sunny, around 22°C both days."
+3. **Markdown** streams the answer: one short paragraph, a **Markdown Table** of the costs (flights for two, two nights in Alfama, food and trams, and the total, €754), and a two-line plan for Saturday and Sunday. It has no code block. Every price is an illustration, written as "about".
+4. **New, Sources** after the answer, once streaming ends, with the default "Used 3 sources" trigger. Each source is a real public page that supports a claim in the answer, and none is a booking site: the official Lisbon tourism site (`visitlisboa.com`), Portugal's weather service (`ipma.pt`), and the city's tram operator (`carris.pt`). The implementer checks that each URL loads.
+5. **New, Feedback** in the answer's message toolbar, as in `examples/feedback/basic.tsx`, with `label="Rate this answer"`.
+6. **New, Suggestion** under the answer: "Book the Alfama hotel", "Find cheaper flights" and "Add a day in Sintra". `onPick` puts the suggestion in the composer's prompt.
+7. **New, composer controls:** the composer gains an **Approval Mode** and a **Model Control**, laid out as in `examples/composer/full.tsx`.
+   - Approval Mode has `label="Access"`, starts at `ask`, and has modes a traveller understands: `ask` ("Ask every time", "Check with me before each step"), `browse` ("Browse freely", "Search and read without asking") and `book` ("Book for me", "Book and pay without asking", `danger: true`).
+   - Model Control has one model and three effort levels.
 
-`Frame` gains `terminal: { output: string; done: boolean } | null`, `tests: TestSuite[] | null` and `sources: boolean`. Reduced motion still jumps to `scriptEnd`. The conversation keeps following the end, as `Conversation` does today.
+`Frame` gains `sources: boolean` and `followUps: boolean`, which is true once the answer has finished and turns on Feedback and Suggestion. Reduced motion still jumps to `scriptEnd`. The conversation keeps following the end, as `Conversation` does today.
 
-Callouts (`callouts.tsx`) gain Terminal (`[data-slot="kind-terminal"]`), Test Results (`[data-slot="kind-test-results"]`), Sources (`[data-slot="kind-sources"]`), Approval Mode (`[data-slot="kind-approval-mode"]`) and Model Control (`[data-slot="kind-model-control"]`). Code Block and Markdown Table are dropped so the gutters don't crowd. The implementer confirms each selector in the rendered DOM. Labels still stack with `gap`.
+**Callouts** (`callouts.tsx`):
+
+- Left: Conversation, Thinking Indicator, Step, Markdown, Composer and Model Control (`[data-slot="kind-model-control"]`).
+- Right: Attachments, Message, Markdown Table, Sources (`[data-slot="kind-sources"]`), Suggestion (`[data-slot="kind-suggestion"]`), Feedback (`[data-slot="kind-feedback"]`) and Approval Mode (`[data-slot="kind-approval-mode"]`).
+- Code Block is dropped.
+- The implementer confirms each new selector in the rendered DOM. Only components in view get a label, and labels still stack with `gap`.
 
 ### 2b. Grid tiles (`components/agent/components-grid.tsx`)
 
-The grid keeps 19 tiles with the same wide and narrow pattern. Three swaps take the same width, and the components they move out of the grid now live on the stage:
+The grid keeps 19 tiles with the same wide and narrow pattern. Six developer-flavored tiles swap for ones a chat-app user recognizes, each taking the same width. None of the new tiles repeats a component on the stage.
 
-| Out | In | Width | Added in |
-| --- | --- | --- | --- |
-| Terminal | Stack Trace (`stack-trace/basic`) | wide | 0.4 |
-| Test Results | Document (`document/basic`) | wide | 0.4 |
-| Loader | Connection Status (`connection-status/basic`) | narrow | 0.6 |
+| Out | In | Width |
+| --- | --- | --- |
+| Checkpoint | Connection Status (`connection-status/basic`) | narrow |
+| Code Block | Guardrail Notice (`guardrail-notice/basic`) | narrow |
+| Tool | Share Dialog (`share-dialog/basic`) | wide |
+| Terminal | Generated Image (`generated-image/basic`) | wide |
+| File Tree | Dictation (`dictation/basic`) | narrow |
+| Test Results | Document (`document/basic`) | wide |
 
-New example files are copied from the pinned tag into `examples/<slug>/basic.tsx` with `"use client";` added, as the existing ones are. `examples/terminal`, `examples/test-results` and `examples/loader` are deleted once nothing imports them. None of the three new examples loads an image or calls the network.
+- New example files are copied from the pinned tag into `examples/<slug>/basic.tsx` with `"use client";` added, as the existing ones are.
+- Generated Image also copies `lighthouse.png` and `lighthouse-preview.png` beside its example, which imports them as static images.
+- None of the six new examples calls the network. Dictation plays back a recording and never opens the microphone.
+- The six replaced examples are deleted from `examples/` once nothing imports them.
 
 **What to try.** Each tile gets a `hint`, one muted line (`text-xs text-[var(--home-muted-fg)]`) under its example. It's a shortened version of the caption under the same example in the Agent UI docs:
 
@@ -179,38 +171,44 @@ New example files are copied from the pinned tag into `examples/<slug>/basic.tsx
 | --- | --- |
 | Conversation | Scroll up, then press Jump to latest. |
 | Plan | Press Accept plan. |
-| Thread List | Press a chat's More button, or focus one and press F2. |
+| Thread List | Press a chat's More button to rename, pin or delete it. |
 | Sidebar | Open a chat, or press Search chats. |
 | Message | Press Edit on the question, or Regenerate on the reply. |
 | Streaming Text | Words fade in as the reply streams. |
-| Connection Status | Press Offline, then Retry. |
+| Loader | The dots flow while the conversation loads. |
 | Reasoning | Press Thought for 4 s. |
-| Checkpoint | Press Restore checkpoint, then Restore. |
+| Connection Status | Press Offline, then Retry. |
 | Markdown | Press copy or wrap above the code or the table. |
-| Code Block | Press wrap, or copy. |
+| Guardrail Notice | Press Why? to read the policy. |
 | Composer | Try the model, approval and dictation controls. |
 | Attachments | Tab to the chips, then press Delete. |
-| Tool | Press search_docs, or approve delete_branch. |
+| Share Dialog | Press Share, then Create link. |
 | Question | Answer, then press Submit. |
-| Stack Trace | Press 2 library frames. |
+| Generated Image | Watch it sharpen, then press it to view it full size. |
 | Inline Citation | Rest the pointer on 1 or 2. |
-| File Tree | Press a folder, or use the arrow keys. |
+| Dictation | Press the mic, then Stop. |
 | Document | Press Show more, or Copy. |
 
 ### 2c. "And more" chips (`components/hero.tsx`, `MoreRow`)
 
-The Agent UI chips list 12 released components that the stage and the grid don't show: Chain of Thought, Task, Subagent, Queue, Confirmation, Suggestion, Feedback, Generated Image, Transcript, Dictation, Thread Search and Share Dialog. Each chip becomes a link to its docs page (`docsHref(slug)`) in the same style, with a hover color like the tile titles. The `more.agent` entries become `{ name, slug }`. The Charts chips don't change.
+The Agent UI chips list 12 released components that the stage and the grid don't show. Chat-app ones come first, and developer ones after: Thread Search, Conversation Search, Typing Indicator, Confirmation, Chain of Thought, Subagent, Tool, Checkpoint, Code Block, Terminal, Test Results and File Tree.
+
+Each chip becomes a link to its docs page (`docsHref(slug)`) in the same style, with a hover color like the tile titles. The `more.agent` entries become `{ name, slug }`. The Charts chips don't change.
 
 ## Phase 3: Let the agent drive
 
 ### Control
 
-A "Let the agent drive" button sits next to Replay in the same style, with lucide's `Bot` icon. It's enabled once the script has reached `scriptEnd`, and it's disabled while the script plays. While the agent drives, it reads "Stop". Replay is disabled while the agent drives. Stop ends the run, and Replay remounts the stage (keyed by a run counter), so every component's state resets.
+A "Let the agent drive" button sits next to Replay in the same style, with lucide's `Bot` icon.
+
+- It's enabled once the script has reached `scriptEnd`, and it's disabled while the script plays.
+- While the agent drives, it reads "Stop", and Replay is disabled.
+- Stop ends the run. Replay remounts the stage (keyed by a run counter), so every component's state resets.
 
 ### Bridge
 
 - On the first press, the button runs `const { createAgent } = await import("@ui-sdk/react/agent")` and creates one bridge for the page, kept in a module-level variable. It's never created at load, so it adds nothing to the first load.
-- `allow: ({ confirm }) => (confirm ? askVisitor(confirm) : true)`. `askVisitor` shows the confirm text with **Allow** and **Deny** buttons in the action caption and resolves with the visitor's answer, or `false` on Stop.
+- `allow: ({ confirm }) => (confirm ? askVisitor(confirm) : true)`. `askVisitor` shows the approval prompt (below) and resolves with the visitor's answer, or `false` on Stop.
 
 ### Script
 
@@ -218,42 +216,51 @@ Every step is fixed: no model and no network. The driver runs them one at a time
 
 1. `agent.snapshot()`. Caption: "Reads the page: {n} components and their actions."
 2. Resolve each target to a snapshot `ref`. A target matches one entry by `component` and by `label`, compared exactly or by prefix:
-   - `kind-terminal` with label "npm test -- export"
-   - `kind-test-results` with label "Export tests"
-   - `kind-sources` with label "Used 2 sources"
+   - `kind-sources` with label "Used 3 sources"
+   - `kind-feedback` with label "Rate this answer"
    - `kind-approval-mode` with a label starting "Access,"
 
    If a target matches no entry or several, the run stops and the caption says which one. This guards against the grid's Composer tile, whose Approval Mode is named "Approvals, …".
-3. `act({ steps: [{ ref: terminal, action: "expand" }] })`. Caption: "Opens the test run."
-4. `act({ steps: [{ ref: tests, action: "expand" }, { ref: tests, action: "expand", args: ["export.test.ts"] }] })`, which opens the closed run and then its suite. Caption: "Opens the export.test.ts suite."
-5. `act({ steps: [{ ref: sources, action: "expand" }] })`. Caption: "Shows the sources."
-6. `act({ steps: [{ ref: approvals, action: "setValue", args: ["edits"] }] })`. The mark makes the bridge call `allow` with its confirm text, and the caption asks: "Changes what the agent may do without asking. Allow?" On **Allow**, the button reads "Access, Allow edits". On **Deny**, it doesn't change, and the caption says so.
-7. Caption: "Done. Every step went through the components' own APIs, and the risky one waited for you."
+3. `act({ steps: [{ ref: sources, action: "expand" }] })`. Caption: "Shows where the answer came from."
+4. `act({ steps: [{ ref: feedback, action: "rate", args: ["up"] }] })`. Caption: "Rates the answer."
+5. `act({ steps: [{ ref: approvals, action: "setValue", args: ["browse"] }] })`. Approval Mode's `data-agent-confirm` makes the bridge call `allow` with "Changes what the agent may do without asking". The run waits for the visitor (see **Approval prompt**). On **Allow**, the button reads "Access, Browse freely". On **Deny**, it doesn't change, and the caption says so.
+6. Caption: "Done. Every step went through the components' own APIs, and the one that changes what the agent may do waited for you."
 
 After each `act`, the driver checks `result.ok`. On `false`, the run stops and the caption shows `result.error.message`.
 
-### Caption and accessibility
+### Caption
 
-- The caption is one line above the stage frame. On the left it shows the call in mono, like `act({ ref: "c7", action: "expand" })`, and on the right its plain sentence, along with **Allow** and **Deny** at step 6. The plain sentence is in an `aria-live="polite"` region. The call is `aria-hidden` because it repeats the sentence.
-- The driver doesn't move focus. Allow and Deny are the next stops in the tab order after the button, and step 6 announces "The agent asks: … Allow or Deny."
-- With reduced motion, the steps keep their pacing, because pacing isn't motion. Every transition the driver adds is off, and the components keep their own reduced-motion behavior.
-- The caption, its buttons and the drive button follow the focus rule above.
+One line above the stage frame. On the left it shows the call in mono, like `act({ ref: "c7", action: "expand" })`, and on the right its plain sentence. The plain sentence is in an `aria-live="polite"` region. The call is `aria-hidden` because it repeats the sentence.
+
+### Approval prompt
+
+The approval step has to be obvious, so it reuses the stage's hairline callouts.
+
+- While `allow` waits, the caption's right side becomes a prompt group (`data-drive-prompt`): the confirm text, "Changes what the agent may do without asking.", then **Allow** and **Deny** buttons. The group has `role="group"` and an accessible name, "The agent asks".
+- `Callouts` gets a `prompt` prop. While it's true, `measure` also finds `[data-drive-prompt]` in the container (the caption sits outside the frame, so this one target is measured against the container) and adds a callout in the right gutter. Its pill reads "Your turn: allow or deny" and uses the "and more" chip style (`bg-foreground text-background`), so it stands out from the muted labels. Its dashed hairline points at the group. It's a `span`, not a link, and stays `aria-hidden` with the other callouts.
+- The existing Approval Mode callout already points at the control that changes, so the visitor sees both what's asked and where.
+- The prompt callout fades and slides in (opacity and 6px of `y`, 0.2s, `ease`), and leaves the same way once the visitor answers or presses Stop. With reduced motion, it appears and leaves without a transition. The hairline follows the layout as the other callouts do.
+- Callouts show only at `lg` and up. Below `lg`, the prompt group itself carries the cue: it gets the `bg-foreground text-background` treatment and starts with "Your turn:".
+- **Keyboard and screen readers:**
+  - The driver never moves focus. Allow and Deny are the next stops in the tab order after the drive button.
+  - When the prompt appears, the live region says "The agent asks: changes what the agent may do without asking. Allow or Deny."
+  - Each answer is announced once: "Allowed. Access is now Browse freely." or "Denied. Access stays Ask every time."
+  - Allow and Deny follow the page's focus rule (outlines only for keyboard focus).
+- With reduced motion, the steps keep their 900ms pacing, because pacing isn't motion. Every transition the driver adds is off, and the components keep their own reduced-motion behavior.
 
 ## Files
 
 | File | Change |
 | --- | --- |
 | `lib/framework.ts` | New: frameworks, storage key and `useFramework` |
-| `components/install.tsx` | Framework fieldset, commands per framework, Charts note |
+| `components/install.tsx` | Framework fieldset, shadcn suffix, Charts note |
 | `components/add-command.tsx`, `components/chapter.tsx` | `frameworks` prop and suffix |
-| `components/sections.tsx` | Pills and snippet row, body sentence dropped, `frameworks` on Agent UI |
-| `components/agent/framework-snippet.tsx`, `components/agent/frameworks.ts` | New: tabbed snippet and the Web Components code |
-| `components/agent/stage/highlight.ts`, `package.json` | `@shikijs/langs/html` |
+| `components/sections.tsx` | "Works in" row, body sentence dropped, `frameworks` on Agent UI |
 | `components/copy-prompt.tsx` | Prompt per framework |
 | `components/example-code.tsx` | Imports `frameworkStorageKey` |
-| `components/agent/stage/{script.ts,react-stage.tsx,callouts.tsx,stage.tsx}` | New script content, drive button and caption |
+| `components/agent/stage/{script.ts,react-stage.tsx,callouts.tsx,stage.tsx}` | Trip story, new callouts, the approval prompt callout, drive button and caption |
 | `components/agent/stage/drive.ts` | New: the bridge, the steps and the driver |
-| `components/agent/components-grid.tsx`, `examples/*` | Three swaps and hints |
+| `components/agent/components-grid.tsx`, `examples/*` | Six swaps, hints, and Generated Image's two images |
 | `components/hero.tsx` | New title and subline, framework `RotatingPill`, `ChartsGlyph` removed, `MoreRow` entries become links |
 | `app/(home)/globals.css` | Below 768px, the third title line breaks before "can operate." |
 
@@ -261,14 +268,14 @@ After each `act`, the driver checks `result.ok`. On `false`, the run stops and t
 
 - Each phase passes `npm run lint`, `npm run typecheck` and `npm run build` with exit code 0.
 - In the browser, with light and dark themes, a 375px and a 1440px width, and reduced motion on and off:
-  - Phase 1: at 360px, 375px, 768px, 1280px and 1440px, each title line stays on one line while both pills rotate through every face, including "Web Components" and "your agents", and nothing below the title moves. Picking each framework updates the hero command, the chapter command, the snippet tab and the copy prompt. The choice survives a reload, and `/docs/agent-ui/components/approval-mode/` opens on the same tab. Charts disables every option but React and shows its note, and switching back restores the choice. Copying gives the full command with its suffix. The tabs work with the arrow keys.
+  - Phase 1: at 360px, 375px, 768px, 1280px and 1440px, each title line stays on one line while both pills rotate through every face, including "Web Components" and "your agents", and nothing below the title moves. Picking each framework updates the hero command, the chapter command, the highlighted "Works in" pill and the copy prompt. The choice survives a reload, and `/docs/agent-ui/components/approval-mode/` opens on the same tab. Charts disables every option but React and shows its note, and switching back restores the choice. Copying gives the full command with its suffix. The framework radios work with the arrow keys.
   - Phase 2: the script plays from start to end, the new callouts point at their components, every grid tile renders, and every chip links to a live docs page.
-  - Phase 3: a run with Allow and a run with Deny each end with the right caption, Stop mid-run ends cleanly, and Replay resets every component. With VoiceOver, every caption is announced once.
+  - Phase 3: a run with Allow and a run with Deny each end with the right caption. The "Your turn: allow or deny" callout points at Allow and Deny while the run waits and leaves on answer or Stop, and below `lg` the prompt carries the cue itself. Stop mid-run ends cleanly, and Replay resets every component. Allow and Deny can be reached with Tab without focus moving on its own. With VoiceOver, every caption is announced once.
 - Expert review runs before each push, as `AGENTS.md` requires.
 
 ## Out of scope
 
 - Framework variants of Charts. Charts is React only.
-- Live Vue, Svelte, Solid or Web Components renders on the homepage. The live examples stay React, as in the docs.
+- Framework-specific code or examples on the homepage. The live examples stay React, and the docs show every framework's code.
 - A real model behind "Let the agent drive", and WebMCP registration.
 - Any change to the hero beyond its title and subline, or to Charts, "Use them together", Features or the FAQ. The page metadata and the footer's tagline also stay.
