@@ -26,7 +26,7 @@ export function AddCommand({
   const commandRow = useRef<HTMLElement>(null);
 
   // Long item names overflow the row, so keep its end, and the picker, in view.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each item changes the row's width.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the item and the suffix change the row's width.
   useEffect(() => {
     commandRow.current?.scrollTo({ left: commandRow.current.scrollWidth });
   }, [item, suffix]);
