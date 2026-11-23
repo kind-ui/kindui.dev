@@ -14,25 +14,20 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     wide: true,
   },
   {
-    name: "Plan",
-    slug: "plan",
-    Example: dynamic(() => import("@/examples/plan/basic")),
-  },
-  {
-    name: "Thread List",
-    slug: "thread-list",
-    Example: dynamic(() => import("@/examples/thread-list/basic")),
-  },
-  {
-    name: "Terminal",
-    slug: "terminal",
-    Example: dynamic(() => import("@/examples/terminal/basic")),
-    wide: true,
+    name: "Attachments",
+    slug: "attachments",
+    Example: dynamic(() => import("@/examples/attachments/basic")),
   },
   {
     name: "Streaming Text",
     slug: "streaming-text",
     Example: dynamic(() => import("@/examples/streaming-text/basic")),
+  },
+  {
+    name: "Composer",
+    slug: "composer",
+    Example: dynamic(() => import("@/examples/composer/full")),
+    wide: true,
   },
   {
     name: "Loader",
@@ -45,41 +40,25 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     Example: dynamic(() => import("@/examples/reasoning/basic")),
   },
   {
+    name: "Plan",
+    slug: "plan",
+    Example: dynamic(() => import("@/examples/plan/basic")),
+  },
+  {
     name: "Markdown",
     slug: "markdown",
     Example: dynamic(() => import("@/examples/markdown/basic")),
     wide: true,
   },
   {
-    name: "Connection Status",
-    slug: "connection-status",
-    Example: dynamic(() => import("@/examples/connection-status/basic")),
-  },
-  {
-    name: "Guardrail Notice",
-    slug: "guardrail-notice",
-    Example: dynamic(() => import("@/examples/guardrail-notice/basic")),
-  },
-  {
-    name: "Composer",
-    slug: "composer",
-    Example: dynamic(() => import("@/examples/composer/full")),
-    wide: true,
+    name: "Thread List",
+    slug: "thread-list",
+    Example: dynamic(() => import("@/examples/thread-list/basic")),
   },
   {
     name: "Question",
     slug: "question",
     Example: dynamic(() => import("@/examples/question/basic")),
-  },
-  {
-    name: "Chain of Thought",
-    slug: "chain-of-thought",
-    Example: dynamic(() => import("@/examples/chain-of-thought/basic")),
-  },
-  {
-    name: "Dictation",
-    slug: "dictation",
-    Example: dynamic(() => import("@/examples/dictation/basic")),
   },
   {
     name: "Uploader",
@@ -88,9 +67,30 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     wide: true,
   },
   {
-    name: "Attachments",
-    slug: "attachments",
-    Example: dynamic(() => import("@/examples/attachments/basic")),
+    name: "Guardrail Notice",
+    slug: "guardrail-notice",
+    Example: dynamic(() => import("@/examples/guardrail-notice/basic")),
+  },
+  {
+    name: "Connection Status",
+    slug: "connection-status",
+    Example: dynamic(() => import("@/examples/connection-status/basic")),
+  },
+  {
+    name: "Dictation",
+    slug: "dictation",
+    Example: dynamic(() => import("@/examples/dictation/basic")),
+  },
+  {
+    name: "Transcript",
+    slug: "transcript",
+    Example: dynamic(() => import("@/examples/transcript/basic")),
+    wide: true,
+  },
+  {
+    name: "Chain of Thought",
+    slug: "chain-of-thought",
+    Example: dynamic(() => import("@/examples/chain-of-thought/basic")),
   },
   {
     name: "Document",
@@ -98,9 +98,9 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     Example: dynamic(() => import("@/examples/document/basic")),
   },
   {
-    name: "Transcript",
-    slug: "transcript",
-    Example: dynamic(() => import("@/examples/transcript/basic")),
+    name: "Terminal",
+    slug: "terminal",
+    Example: dynamic(() => import("@/examples/terminal/basic")),
     wide: true,
   },
 ];
