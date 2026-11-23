@@ -213,7 +213,7 @@ export function MoreRow({ library }: { library: Library }) {
   const { href } = more[library];
   const count = library === "agent" ? more.agent.items.length : more.charts.names.length;
   return (
-    <div className="flex items-center justify-center gap-2 px-2 pt-5 pb-2 text-xs">
+    <div className="flex items-center justify-center gap-2 p-2 text-xs">
       <div className="flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none] *:shrink-0 *:whitespace-nowrap">
         {library === "agent"
           ? more.agent.items.map(({ name, slug }, i) => (
