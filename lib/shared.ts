@@ -6,6 +6,10 @@ export const origin = "https://kindui.dev";
 export const docsRoute = "/docs";
 export const docsImageRoute = "/og/docs";
 
+/** The homepage's description, matching its headline; also used for its OG image and JSON-LD. */
+export const homeDescription =
+  "Ship agent interfaces in React, Vue, Svelte, Solid or Web Components that your agents can operate. Open-source components for the chat, steps, approvals and output, plus React charts.";
+
 export const gitConfig = {
   user: "kind-ui",
   repo: "kindui.dev",

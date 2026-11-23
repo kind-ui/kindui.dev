@@ -8,7 +8,7 @@ import { Together } from "@/components/together";
 import { JsonLd } from "@/lib/json-ld";
 import { links } from "@/lib/links";
 import { installItems } from "@/lib/registry-items";
-import { origin } from "@/lib/shared";
+import { homeDescription, origin } from "@/lib/shared";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -17,6 +17,7 @@ const structuredData = {
       "@type": "Organization",
       "@id": `${origin}/#organization`,
       name: "Kind UI",
+      description: homeDescription,
       url: `${origin}/`,
       logo: `${origin}/cherry-blossom.png`,
       sameAs: [links.org, links.npmOrg],
@@ -26,6 +27,7 @@ const structuredData = {
       "@type": "WebSite",
       "@id": `${origin}/#website`,
       name: "Kind UI",
+      description: homeDescription,
       url: `${origin}/`,
       publisher: { "@id": `${origin}/#organization` },
     },
