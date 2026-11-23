@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `d54c1f6c8e5bbf1c4faff92fe4893239450ec1c9` (SEO metadata on the per-library docs routes)
+Last reviewed: `a56f7812ae77997f0bbd60e80bbcbf1925821f70` (hero stickers stay put on scroll mid-press)
 
 ## Settled
 
