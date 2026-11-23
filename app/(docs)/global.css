@@ -64,3 +64,20 @@ html > body[data-scroll-locked] {
 body {
   background-color: var(--color-fd-background);
 }
+
+/* Browsers match `:focus-visible` on a click into a text field, so text fields never get the ring, and Chrome
+   rings a clicked SVG on plain `:focus`. Kind components own their focus styles. */
+@layer base {
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-fd-muted-foreground);
+    outline-offset: 2px;
+  }
+  :is(input, textarea, [contenteditable], [role="textbox"]):focus-visible,
+  [data-slot^="kind-"] :focus-visible,
+  [data-slot^="kind-"]:focus-visible {
+    outline: none;
+  }
+}

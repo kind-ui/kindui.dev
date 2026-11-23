@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `a56f7812ae77997f0bbd60e80bbcbf1925821f70` (hero stickers stay put on scroll mid-press)
+Last reviewed: `aa6c2fe069860861bb08ebbc96f8f634c37a95f2` (no focus ring on click or tap)
 
 ## Settled
 
@@ -22,6 +22,7 @@ Last reviewed: `a56f7812ae77997f0bbd60e80bbcbf1925821f70` (hero stickers stay pu
 
 ## Known and open (don't report again, check whether fixed)
 
+- **Charts inside Kind messages (the Together section) have no keyboard ring.** The site never rings anything inside `[data-slot^="kind-"]` (user's request: the library owns focus there), and `@kind-ui/charts` draws none of its own. Fixed when the charts library rings its focusable parts.
 - **The install picker reads both libraries' items from their pinned registries** (`lib/registry-items.ts`): Agent UI's `react` layer and Charts' `registry:component` items.
 - **The ⌘K search in `components/search.tsx` is a hand-written list,** not the Fumadocs static index: it misses most docs pages and some Charts results 404. The error pages don't advertise it for that reason.
 - **Agent UI's stylesheet covers all 56 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows 19. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
