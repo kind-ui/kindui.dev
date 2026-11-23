@@ -1,8 +1,8 @@
 "use client";
 import { ActivityRings, BarChart } from "@kind-ui/charts";
 import { Check } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
-import { useRef, useState } from "react";
+import { motion, useDragControls, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 
 type Sticker = {
@@ -183,6 +183,13 @@ const stickers: Sticker[] = [
 export function Stickers() {
   const reduced = useReducedMotion();
   const bounds = useRef<HTMLDivElement>(null);
+  const dragControls = useDragControls();
+  // Motion counts page scroll during a press as drag distance, so a held pointer would carry a sticker down the page.
+  useEffect(() => {
+    const stop = () => dragControls.stop();
+    window.addEventListener("scroll", stop, { passive: true });
+    return () => window.removeEventListener("scroll", stop);
+  }, [dragControls]);
   return (
     <div
       ref={bounds}
@@ -200,6 +207,7 @@ export function Stickers() {
         >
           <motion.div
             drag
+            dragControls={dragControls}
             dragConstraints={bounds}
             dragSnapToOrigin
             dragTransition={{ bounceStiffness: 300, bounceDamping: 18 }}

@@ -10,6 +10,5 @@ export const links = {
   org: "https://github.com/kind-ui",
   llms: "/docs/charts/llms.txt",
   npmOrg: "https://www.npmjs.com/org/kind-ui",
-  npmCharts: "https://www.npmjs.com/package/@kind-ui/charts",
   uiSdk: "https://ui-sdk.dev/",
 };
