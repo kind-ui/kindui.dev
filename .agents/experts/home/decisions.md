@@ -33,7 +33,7 @@ Last reviewed: `fc441c054dc4a1af4690caa2fc323d723fe9cdbc` (LCP: hero rise withou
 ## Resolved
 
 - **The favicon was 211 KB.** `oxipng -o max --strip safe` cut it to 150 KB with identical pixels; it's still 512×512.
-- **The homepage tagline was written three times.** `homeDescription` (`lib/shared.ts`) now feeds the description, OG text, OG image and JSON-LD.
+- **The homepage tagline was written three times.** `homeTagline` and `homeDescription` (`lib/shared.ts`) now feed the description, OG text, OG image and JSON-LD.
 - **Every grid tile's example loaded up front.** Each tile now loads its example with `next/dynamic` once it nears the viewport (`components/agent/components-grid.tsx`), so the grid's examples aren't in `/`'s HTML or first-load JavaScript: about 669 KB gzip at 0.6.0 with 19 tiles, down from about 721 KB at 0.4.0 with 17.
 - **The stage loaded up front.** `ReactStage` now loads with `next/dynamic` once the stage nears the viewport (`components/agent/stage/stage.tsx`), so first-load JavaScript on `/` is about 636 KB gzip at 0.7.0, down from about 705 KB.
 
