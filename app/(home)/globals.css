@@ -211,9 +211,9 @@ body {
 .hero-rise {
   animation: rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* No fade: text that starts at opacity 0 delays Largest Contentful Paint. */
 @keyframes rise {
   from {
-    opacity: 0;
     transform: translateY(12px);
   }
 }

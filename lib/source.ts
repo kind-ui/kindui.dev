@@ -1,28 +1,19 @@
 import * as AgentUi from "collections/agent-ui/server";
 import * as Charts from "collections/charts/server";
 import { docs } from "collections/server";
-import { llms, loader, update } from "fumadocs-core/source";
-import { lucideIconsPlugin } from "fumadocs-core/source/plugins/lucide-icons";
-import { docsRoute, origin } from "./shared";
+import { llms, loader } from "fumadocs-core/source";
+import { origin } from "./shared";
+import { mountLibrary, sourceOptions } from "./source-options";
 
-// A library's docs mount under `/docs/<library>/` as a root folder with this site's sidebar description and icon.
-function mountLibrary(name: string, collection: typeof AgentUi.docs, description: string, icon: string) {
-  return update(collection.toFumadocsSource({ baseDir: name }))
-    .meta((file) =>
-      file.path === `${name}/meta.json`
-        ? { ...file, data: { ...file.data, description, icon, root: true } }
-        : file,
-    )
-    .build();
-}
-
+// Every docs root, for search, `llms.txt` and the Open Graph images. Pages and layouts use their root's own source,
+// so a route's client bundle holds only that root's examples.
 export const source = loader(
   {
     root: docs.toFumadocsSource(),
-    "agent-ui": mountLibrary("agent-ui", AgentUi.docs, "AI interface components", "MessagesSquare"),
-    charts: mountLibrary("charts", Charts.docs, "Interactive charts", "ChartColumn"),
+    "agent-ui": mountLibrary("agent-ui", AgentUi.docs),
+    charts: mountLibrary("charts", Charts.docs),
   },
-  { baseUrl: docsRoute, plugins: [lucideIconsPlugin()] },
+  sourceOptions,
 );
 
 export const docsLlms = llms(source, {

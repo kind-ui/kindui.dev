@@ -10,7 +10,7 @@ Run the area experts on what changed. Each expert lives in `.agents/experts/<are
 | Expert | Owns |
 | --- | --- |
 | `home` | The homepage: `app/(home)/`, `components/` (except the docs ones), `examples/`, `lib/links.ts`, `public/` |
-| `docs` | The `/docs` app: `app/(docs)/`, `app/api/`, `app/llms*/`, `content/`, `source.config.ts`, `lib/source.ts`, the docs components |
+| `docs` | The `/docs` app: `app/(docs)/`, `app/api/`, `app/llms*/`, `content/`, `source.config.ts`, `lib/*source*.ts`, the docs components |
 | `hosting` | Build and deploy: `next.config.mjs`, `package.json`, `wrangler.jsonc`, `.github/`, `scripts/` |
 
 `next.config.mjs` and `package.json` are shared: the home and docs experts read them for what their area meets.

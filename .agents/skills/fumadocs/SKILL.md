@@ -17,8 +17,9 @@ When the code differs from what the docs show, cite the docs page in the commit 
 | Path | Holds |
 | --- | --- |
 | `content/docs/**/*.mdx`, `meta.json` | Pages and the sidebar order |
-| `app/(docs)/` | The docs root layout, `DocsLayout` and the page route |
-| `lib/source.ts` | The `fumadocs-mdx` collection, the loader and `llms()` |
+| `app/(docs)/` | The docs root layout, and a layout and page route per docs root (`components/docs-layout.tsx`, `docs-route.tsx`) |
+| `lib/source.ts` | The loader over every root, for search and `llms()` |
+| `lib/<root>-source.ts` | One root's loader, for its pages and layout, so a route bundles only its own examples |
 | `source.config.ts` | Global MDX options |
 | `components/mdx.tsx` | MDX components |
 | `cli.json` | `@fumadocs/cli` config |

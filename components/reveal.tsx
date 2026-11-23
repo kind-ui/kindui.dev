@@ -13,11 +13,12 @@ export function Reveal({
   className?: string;
 }) {
   const reduced = useReducedMotion();
+  // Slides without fading: content hidden with opacity until hydration delays Largest Contentful Paint.
   return (
     <motion.div
       className={className}
-      initial={reduced ? false : { opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={reduced ? false : { y: 12 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.65, ease, delay }}
     >
