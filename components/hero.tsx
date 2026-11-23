@@ -200,7 +200,7 @@ const more = {
       { name: "Tool", slug: "tool" },
       { name: "Checkpoint", slug: "checkpoint" },
       { name: "Code Block", slug: "code-block" },
-      { name: "Terminal", slug: "terminal" },
+      { name: "Message", slug: "message" },
       { name: "Test Results", slug: "test-results" },
       { name: "File Tree", slug: "file-tree" },
     ],

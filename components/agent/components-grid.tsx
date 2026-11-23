@@ -24,9 +24,9 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     Example: dynamic(() => import("@/examples/thread-list/basic")),
   },
   {
-    name: "Message",
-    slug: "message",
-    Example: dynamic(() => import("@/examples/message/basic")),
+    name: "Terminal",
+    slug: "terminal",
+    Example: dynamic(() => import("@/examples/terminal/basic")),
     wide: true,
   },
   {
@@ -45,15 +45,15 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     Example: dynamic(() => import("@/examples/reasoning/basic")),
   },
   {
-    name: "Connection Status",
-    slug: "connection-status",
-    Example: dynamic(() => import("@/examples/connection-status/basic")),
-  },
-  {
     name: "Markdown",
     slug: "markdown",
     Example: dynamic(() => import("@/examples/markdown/basic")),
     wide: true,
+  },
+  {
+    name: "Connection Status",
+    slug: "connection-status",
+    Example: dynamic(() => import("@/examples/connection-status/basic")),
   },
   {
     name: "Guardrail Notice",
@@ -67,26 +67,9 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     wide: true,
   },
   {
-    name: "Attachments",
-    slug: "attachments",
-    Example: dynamic(() => import("@/examples/attachments/basic")),
-  },
-  {
-    name: "Uploader",
-    slug: "uploader",
-    Example: dynamic(() => import("@/examples/uploader/basic")),
-    wide: true,
-  },
-  {
     name: "Question",
     slug: "question",
     Example: dynamic(() => import("@/examples/question/basic")),
-  },
-  {
-    name: "Transcript",
-    slug: "transcript",
-    Example: dynamic(() => import("@/examples/transcript/basic")),
-    wide: true,
   },
   {
     name: "Chain of Thought",
@@ -99,9 +82,26 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     Example: dynamic(() => import("@/examples/dictation/basic")),
   },
   {
+    name: "Uploader",
+    slug: "uploader",
+    Example: dynamic(() => import("@/examples/uploader/basic")),
+    wide: true,
+  },
+  {
+    name: "Attachments",
+    slug: "attachments",
+    Example: dynamic(() => import("@/examples/attachments/basic")),
+  },
+  {
     name: "Document",
     slug: "document",
     Example: dynamic(() => import("@/examples/document/basic")),
+  },
+  {
+    name: "Transcript",
+    slug: "transcript",
+    Example: dynamic(() => import("@/examples/transcript/basic")),
+    wide: true,
   },
 ];
 
