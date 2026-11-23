@@ -213,37 +213,39 @@ export function MoreRow({ library }: { library: Library }) {
   const { href } = more[library];
   const count = library === "agent" ? more.agent.items.length : more.charts.names.length;
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 px-2 pt-5 pb-2 text-xs">
-      {library === "agent"
-        ? more.agent.items.map(({ name, slug }, i) => (
-            <motion.a
-              key={slug}
-              href={docsHref(slug)}
-              initial={reduced ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease, delay: 0.1 + i * 0.03 }}
-              className="rounded-full border border-border bg-background/70 px-3 py-1.5 text-muted-foreground transition-colors hover:text-[var(--home-fg)]"
-            >
-              {name}
-            </motion.a>
-          ))
-        : more.charts.names.map((n, i) => (
-            <motion.span
-              key={n}
-              initial={reduced ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease, delay: 0.1 + i * 0.03 }}
-              className="rounded-full border border-border bg-background/70 px-3 py-1.5 text-muted-foreground"
-            >
-              {n}
-            </motion.span>
-          ))}
+    <div className="flex items-center justify-center gap-2 px-2 pt-5 pb-2 text-xs">
+      <div className="flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none] *:shrink-0 *:whitespace-nowrap">
+        {library === "agent"
+          ? more.agent.items.map(({ name, slug }, i) => (
+              <motion.a
+                key={slug}
+                href={docsHref(slug)}
+                initial={reduced ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease, delay: 0.1 + i * 0.03 }}
+                className="rounded-full border border-border bg-background/70 px-3 py-1.5 text-muted-foreground transition-colors hover:text-[var(--home-fg)]"
+              >
+                {name}
+              </motion.a>
+            ))
+          : more.charts.names.map((n, i) => (
+              <motion.span
+                key={n}
+                initial={reduced ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease, delay: 0.1 + i * 0.03 }}
+                className="rounded-full border border-border bg-background/70 px-3 py-1.5 text-muted-foreground"
+              >
+                {n}
+              </motion.span>
+            ))}
+      </div>
       <motion.a
         href={href}
         initial={reduced ? false : { opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease, delay: 0.1 + count * 0.03 }}
-        className="group inline-flex items-center gap-1 rounded-full bg-foreground px-3 py-1.5 font-medium text-background"
+        className="group inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-foreground px-3 py-1.5 font-medium text-background"
       >
         and more
         <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
