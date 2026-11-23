@@ -53,7 +53,7 @@ const groups: { title: string; items: [string, string][]; all?: [string, string]
       ["Agent UI docs", links.agentUiDocs],
       ["Charts docs", links.chartsDocs],
       ["llms.txt", links.llms],
-      ["npm package", links.npmCharts],
+      ["npm", links.npmOrg],
     ],
   },
   {

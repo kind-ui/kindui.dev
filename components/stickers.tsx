@@ -1,8 +1,8 @@
 "use client";
 import { ActivityRings, BarChart } from "@kind-ui/charts";
 import { Check } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
-import { useRef, useState } from "react";
+import { motion, useDragControls, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 
 type Sticker = {
@@ -183,6 +183,13 @@ const stickers: Sticker[] = [
 export function Stickers() {
   const reduced = useReducedMotion();
   const bounds = useRef<HTMLDivElement>(null);
+  const dragControls = useDragControls();
+  // Motion counts page scroll during a press as drag distance, so a held pointer would carry a sticker down the page.
+  useEffect(() => {
+    const stop = () => dragControls.stop();
+    window.addEventListener("scroll", stop, { passive: true });
+    return () => window.removeEventListener("scroll", stop);
+  }, [dragControls]);
   return (
     <div
       ref={bounds}
@@ -198,21 +205,26 @@ export function Stickers() {
           animate={{ opacity: 1, scale: 1, rotate: s.rotate }}
           transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.35 + s.delay * 0.25 }}
         >
+          {/* The float sits on its own element: drag owns the inner y, and a press would stop the float. */}
           <motion.div
-            drag
-            dragConstraints={bounds}
-            dragSnapToOrigin
-            dragTransition={{ bounceStiffness: 300, bounceDamping: 18 }}
-            whileDrag={{ scale: 1.06, rotate: 0, cursor: "grabbing" }}
-            whileHover={{ scale: 1.03 }}
             animate={reduced ? undefined : { y: [0, -6, 0] }}
             transition={{ duration: 5 + s.delay, repeat: Infinity, ease: "easeInOut", delay: s.delay }}
-            className="group cursor-grab touch-none select-none"
           >
-            {s.render()}
-            <span className="mt-1.5 block text-center font-mono text-[10px] text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
-              {s.label}
-            </span>
+            <motion.div
+              drag
+              dragControls={dragControls}
+              dragConstraints={bounds}
+              dragSnapToOrigin
+              dragTransition={{ bounceStiffness: 300, bounceDamping: 18 }}
+              whileDrag={{ scale: 1.06, rotate: 0, cursor: "grabbing" }}
+              whileHover={{ scale: 1.03 }}
+              className="group cursor-grab touch-none select-none"
+            >
+              {s.render()}
+              <span className="mt-1.5 block text-center font-mono text-[10px] text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
+                {s.label}
+              </span>
+            </motion.div>
           </motion.div>
         </motion.div>
       ))}

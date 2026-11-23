@@ -25,7 +25,7 @@ export function AgentSection({ items }: { items: InstallItems["agent"] }) {
           </span>
         </>
       }
-      body="Messages, the steps an agent took, the sources it cited and the code it ran, answers that stream in, a composer to reply, with controls for the model and effort, approval mode and dictation, and past chats to search and share. Your agent can read every component and use its controls, without screenshots."
+      body="Messages, the steps an agent took, answers that stream in, and a composer to reply. Your agent can read every component and work its controls directly."
       items={items}
       initialItem="conversation"
       docs={links.agentUiDocs}
