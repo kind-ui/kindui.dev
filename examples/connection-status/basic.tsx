@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Composer, ComposerInput, ComposerSubmit } from "@/components/ui/composer";
 import { ConnectionStatus } from "@/components/ui/connection-status";
 import {
@@ -21,7 +21,11 @@ const messages = [
   { id: "m3", role: "user", text: "Can you rerun it once the query finishes?" },
 ];
 
-const states: Connection[] = ["online", "reconnecting", "offline"];
+const next: Record<Connection, Connection> = {
+  reconnecting: "online",
+  online: "offline",
+  offline: "reconnecting",
+};
 
 const inFiveSeconds = () => new Date(Date.now() + 5000).toISOString();
 
@@ -29,10 +33,17 @@ export default function ConnectionStatusExample() {
   const [state, setState] = useState<Connection>("reconnecting");
   const [retryAt, setRetryAt] = useState(inFiveSeconds);
 
-  const choose = (next: Connection) => {
-    if (next === "reconnecting") setRetryAt(inFiveSeconds());
-    setState(next);
-  };
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => {
+        if (next[state] === "reconnecting") setRetryAt(inFiveSeconds());
+        setState(next[state]);
+      },
+      state === "reconnecting" ? 5000 : 3000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [state]);
+
   const retry = () =>
     new Promise<void>((resolve) => {
       setTimeout(() => {
@@ -43,20 +54,6 @@ export default function ConnectionStatusExample() {
 
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
-      <fieldset className="flex flex-wrap gap-1 self-start border-0 p-0 text-sm">
-        <legend className="sr-only">Connection</legend>
-        {states.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={state === option}
-            onClick={() => choose(option)}
-            className="w-28 rounded-md border border-[var(--kind-color-border)] py-1 capitalize aria-pressed:bg-[var(--kind-color-hover)]"
-          >
-            {option}
-          </button>
-        ))}
-      </fieldset>
       <Conversation
         aria-label="Conversation"
         messageCount={messages.length}

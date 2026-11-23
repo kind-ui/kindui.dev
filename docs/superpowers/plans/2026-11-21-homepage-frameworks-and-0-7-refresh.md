@@ -197,6 +197,8 @@ gh api "repos/kind-ui/agent-ui/contents/apps/docs/examples/<path>?ref=v0.7.0" -H
 
 ## Phase 3: Let the agent drive (PR 3)
 
+> **Dropped (user's request):** Phase 3 was not built. The stage has no agent driver, drive button, caption or approval prompt.
+
 **Order:** Tasks 11 and 12 are **independent** (the driver and the callout share only the `data-drive-prompt` attribute) and can run as parallel subagents. Task 13 needs both. Task 14 runs last.
 
 ### Task 11: The driver — independent

@@ -199,6 +199,8 @@ Each chip becomes a link to its docs page (`docsHref(slug)`) in the same style, 
 
 ## Phase 3: Let the agent drive
 
+> **Dropped (user's request):** Phase 3 was not built. The stage has no agent driver, drive button, caption or approval prompt.
+
 ### Control
 
 A "Let the agent drive" button sits next to Replay in the same style, with lucide's `Bot` icon.

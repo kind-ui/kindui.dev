@@ -52,7 +52,7 @@ export function ChartsSection({ items }: { items: InstallItems["charts"] }) {
       initialItem="bar-chart"
       docs={links.chartsDocs}
     >
-      <div className="rounded-[32px] border border-border bg-stage p-3 sm:p-4">
+      <div className="flex flex-col gap-3 rounded-[32px] border border-border bg-stage p-3 sm:gap-4 sm:p-4">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 md:grid-cols-3 md:[grid-auto-rows:minmax(330px,auto)]">
           <ChartsGrid />
         </div>
