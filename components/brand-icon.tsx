@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useId } from "react";
 import { siGithubcopilot } from "simple-icons";
 
-export const agentNames = ["Codex", "Claude", "Copilot", "Gemini", "Grok", "your agents"] as const;
+export const agentNames = ["Claude", "Codex", "Copilot", "Gemini", "Grok", "your agents"] as const;
 
 export function BrandIcon({ name }: { name: string }) {
   const iconId = useId();
