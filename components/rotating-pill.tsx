@@ -7,6 +7,7 @@ export function RotatingPill<T extends string>({
   items,
   label,
   hint,
+  offset = 0,
   face = (item) => item,
 }: {
   items: readonly T[];
@@ -14,6 +15,8 @@ export function RotatingPill<T extends string>({
   label: string;
   /** Describes what a click does. */
   hint: string;
+  /** Delays the first turn, in ms, so pills side by side don't turn together. */
+  offset?: number;
   face?: (item: T) => ReactNode;
 }) {
   const reduced = useReducedMotion();
@@ -27,11 +30,19 @@ export function RotatingPill<T extends string>({
 
   useEffect(() => {
     if (reduced || paused) return;
-    const t = window.setInterval(() => {
+    const next = () => {
       if (!document.hidden) setIndex((i) => (i + 1) % items.length);
-    }, 2600);
-    return () => window.clearInterval(t);
-  }, [paused, reduced, items.length]);
+    };
+    let interval: number | undefined;
+    const start = window.setTimeout(() => {
+      next();
+      interval = window.setInterval(next, 2600);
+    }, 2600 + offset);
+    return () => {
+      window.clearTimeout(start);
+      window.clearInterval(interval);
+    };
+  }, [paused, reduced, items.length, offset]);
 
   // The sizer holds the current item, so observing it re-measures whenever the item changes.
   useLayoutEffect(() => {

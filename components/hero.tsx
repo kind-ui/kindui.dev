@@ -84,6 +84,7 @@ function AgentPill() {
       items={agentNames}
       label="your agents"
       hint="Shows the next agent"
+      offset={1300}
       face={(name) => (
         <>
           <BrandIcon name={name} />
