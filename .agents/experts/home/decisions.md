@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `fc441c054dc4a1af4690caa2fc323d723fe9cdbc` (LCP: hero rise without fade)
+Last reviewed: `d54c1f6c8e5bbf1c4faff92fe4893239450ec1c9` (SEO metadata on the per-library docs routes)
 
 ## Settled
 
