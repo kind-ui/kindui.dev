@@ -14,7 +14,8 @@ Last reviewed: `923ad54e721913df2fb424b37e271f2856c25865` (homepage phase 2: Lis
 - **No framework switcher on the homepage** (user's request). Commands and the copy prompt stay as before; the hero pill and the "Works in" row only show the five frameworks, and the docs' code tabs carry the choice.
 - **No Conversation Search tile.** Its upstream example opens the bar with `defaultOpen` and no `shortcut`, so once closed it can't reopen. Revisit when the example can reopen its bar.
 - **The stage's three source URLs live in `components/agent/stage/script.ts`**, not `components/agent/data.ts`. They are part of the scripted answer, as spec 2a places them, not site links.
-- **No Sidebar tile** (user's request): it repeated Thread List, and its example carries its own instructions. Document is narrow so the 18 tiles still fill every row.
+- **No Sidebar tile** (user's request): it repeated Thread List, and its example carries its own instructions.
+- **No Document or Terminal tile** (user's request). The 16 tiles put common components first and alternate wide tiles left and right, filling every row.
 - **Uploader, Transcript and Chain of Thought replace Share Dialog, Generated Image and Inline Citation in the grid** (user's request), each in the same width. Share Dialog moves to the "and more" chips in Chain of Thought's place.
 - **No "what to try" line under the grid tiles** (user's request), though spec 2b adds one. The examples carry their own cues.
 - **The Sources and Suggestion callouts sit on the left**, not the right as spec 2a lists: the Sources trigger sits at the content's left edge, and Suggestion points at the first chip, which the carousel never clips. Model Control and Approval Mode leaders come from beneath the composer so they don't cross Attach or Send.
@@ -24,7 +25,6 @@ Last reviewed: `923ad54e721913df2fb424b37e271f2856c25865` (homepage phase 2: Lis
 - **The install picker reads both libraries' items from their pinned registries** (`lib/registry-items.ts`): Agent UI's `react` layer and Charts' `registry:component` items.
 - **The ⌘K search in `components/search.tsx` is a hand-written list,** not the Fumadocs static index: it misses most docs pages and some Charts results 404. The error pages don't advertise it for that reason.
 - **Agent UI's stylesheet covers all 56 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows 19. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
-- **Document's download revokes its object URL right after `click()`** (`examples/document/basic.tsx`), which can cancel the download in older Safari. The example is upstream's, copied verbatim; the fix belongs in agent-ui.
 - **Replay does nothing visible under reduced motion**, the same as the stage's Replay, since both already show the finished state.
 
 ## Resolved

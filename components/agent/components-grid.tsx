@@ -92,17 +92,6 @@ const tiles: { name: string; slug: string; Example: ComponentType; wide?: boolea
     slug: "chain-of-thought",
     Example: dynamic(() => import("@/examples/chain-of-thought/basic")),
   },
-  {
-    name: "Document",
-    slug: "document",
-    Example: dynamic(() => import("@/examples/document/basic")),
-  },
-  {
-    name: "Terminal",
-    slug: "terminal",
-    Example: dynamic(() => import("@/examples/terminal/basic")),
-    wide: true,
-  },
 ];
 
 export function ComponentsGrid() {
