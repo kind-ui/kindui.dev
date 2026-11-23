@@ -33,7 +33,7 @@ export function ThemeSwitcher() {
           <label
             key={key}
             title={label}
-            className="relative grid size-7 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground has-checked:text-foreground has-focus-visible:outline has-focus-visible:outline-foreground"
+            className="relative grid size-7 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground has-checked:text-foreground has-focus-visible:outline has-focus-visible:outline-(--ring)"
           >
             <input
               type="radio"

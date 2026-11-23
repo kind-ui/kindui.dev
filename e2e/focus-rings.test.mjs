@@ -2,14 +2,13 @@
 // Runs against the built site in `out/`, served by Wrangler the way Cloudflare serves it.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
 
 const root = path.resolve(import.meta.dirname, "..");
-const port = 8799;
-const origin = `http://127.0.0.1:${port}`;
 
 const pages = [
   "/",
@@ -26,29 +25,46 @@ const viewports = [
 ];
 const themes = ["light", "dark"];
 
+let origin;
 let server;
 let browser;
 
+const freePort = () =>
+  new Promise((resolve) => {
+    const probe = createServer().listen(0, "127.0.0.1", () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+
 before(async () => {
+  const port = await freePort();
+  origin = `http://127.0.0.1:${port}`;
   server = spawn("npx", ["wrangler", "dev", "--ip", "127.0.0.1", "--port", String(port)], {
     cwd: root,
     env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "inherit"],
     detached: true,
   });
-  for (let attempt = 0; ; attempt++) {
-    try {
-      if ((await fetch(origin)).ok) break;
-    } catch {}
-    if (attempt > 120) throw new Error(`wrangler dev didn't serve ${origin}`);
-    await sleep(500);
-  }
+  const exited = new Promise((_, reject) =>
+    server.once("exit", (code) => reject(new Error(`wrangler dev exited with code ${code}`))),
+  );
+  const ready = (async () => {
+    while (
+      !(await fetch(origin).then(
+        (response) => response.ok,
+        () => false,
+      ))
+    )
+      await sleep(500);
+  })();
+  await Promise.race([ready, exited]);
   browser = await chromium.launch();
 });
 
 after(async () => {
   await browser?.close();
-  process.kill(-server.pid);
+  if (server.exitCode === null) process.kill(-server.pid);
 });
 
 // Stops page handlers from running on a click, so links don't navigate and menus don't open, while the browser

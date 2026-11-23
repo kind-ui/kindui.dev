@@ -91,7 +91,7 @@ export function CopyPrompt() {
             {choices.map((c) => (
               <label
                 key={c.key}
-                className="relative cursor-pointer rounded-full px-4 py-1.5 text-muted-foreground transition-colors has-checked:text-foreground has-focus-visible:outline has-focus-visible:outline-foreground"
+                className="relative cursor-pointer rounded-full px-4 py-1.5 text-muted-foreground transition-colors has-checked:text-foreground has-focus-visible:outline has-focus-visible:outline-(--ring)"
               >
                 <input
                   type="radio"

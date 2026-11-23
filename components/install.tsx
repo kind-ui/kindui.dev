@@ -108,7 +108,7 @@ export function Install({ items }: { items: InstallItems }) {
             {managers.map((m) => (
               <label
                 key={m}
-                className="relative flex h-[30px] cursor-pointer items-center rounded-full px-[9px] text-[13px] text-muted-foreground transition-colors has-checked:text-foreground has-focus-visible:outline has-focus-visible:outline-foreground"
+                className="relative flex h-[30px] cursor-pointer items-center rounded-full px-[9px] text-[13px] text-muted-foreground transition-colors has-checked:text-foreground has-focus-visible:outline has-focus-visible:outline-(--ring)"
               >
                 <input
                   type="radio"
