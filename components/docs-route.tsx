@@ -1,3 +1,4 @@
+import { getBreadcrumbItems } from "fumadocs-core/breadcrumb";
 import Link from "fumadocs-core/link";
 import type { LoaderConfig } from "fumadocs-core/source";
 import {
@@ -15,9 +16,10 @@ import type { ComponentProps } from "react";
 import { getMDXComponents } from "@/components/mdx";
 import type { agentUiSource } from "@/lib/agent-ui-source";
 import type { chartsSource } from "@/lib/charts-source";
+import { JsonLd } from "@/lib/json-ld";
 import type { overviewSource } from "@/lib/overview-source";
 import type { Section } from "@/lib/sections";
-import { getPageImageUrl, libraryTitle, sourceUrl } from "@/lib/shared";
+import { appName, docsRoute, getPageImageUrl, hubTitle, libraryTitle, origin, sourceUrl } from "@/lib/shared";
 
 type DocsSource = typeof overviewSource | typeof agentUiSource | typeof chartsSource;
 
@@ -37,9 +39,32 @@ export function createDocsRoute(source: DocsSource, section?: Section) {
       const page = await getPage(props);
       const MDX = page.data.body;
       const markdownUrl = `/llms.mdx${page.url}.md`;
+      const hubUrl = section ? `${docsRoute}/${section}` : docsRoute;
+      // The tab names the library, and the visible breadcrumb holds only the folders between it and the page.
+      const breadcrumbs = [
+        { name: libraryTitle(page.type) ?? appName, url: hubUrl },
+        ...getBreadcrumbItems(page.url, source.getPageTree(), { includePage: true }),
+      ].filter((item) => item.url);
+      // The llms.txt that lists this page: its library's, or the overview section's.
+      const llmsUrl = section ? `${hubUrl}/llms.txt` : `/llms.mdx${docsRoute}/llms.txt`;
 
       return (
         <DocsPage toc={page.data.toc} full={page.data.full}>
+          <link rel="describedby" type="text/plain" href={llmsUrl} />
+          {page.url !== hubUrl && (
+            <JsonLd
+              data={{
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                itemListElement: breadcrumbs.map((item, index) => ({
+                  "@type": "ListItem",
+                  position: index + 1,
+                  name: item.name,
+                  item: `${origin}${item.url}/`,
+                })),
+              }}
+            />
+          )}
           <DocsTitle>{page.data.title}</DocsTitle>
           <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
           <div className="flex flex-row gap-2 items-center border-b pb-6">
@@ -68,12 +93,10 @@ export function createDocsRoute(source: DocsSource, section?: Section) {
     async generateMetadata(props: Props): Promise<Metadata> {
       const page = await getPage(props);
       return {
-        // The overview's title is the site name, so it skips the root layout's `%s | Kind UI` template;
-        // a library's pages name the library, since each has its own "Get Started".
-        title:
-          page.slugs.length === 0
-            ? { absolute: page.data.title }
-            : { absolute: `${page.data.title} | ${libraryTitle(page.type) ?? "Kind UI"}` },
+        // A library's pages name the library rather than the site, since each has its own "Get Started".
+        title: {
+          absolute: hubTitle(page.url) ?? `${page.data.title} | ${libraryTitle(page.type) ?? appName}`,
+        },
         description: page.data.description,
         alternates: {
           canonical: page.url,
@@ -81,6 +104,7 @@ export function createDocsRoute(source: DocsSource, section?: Section) {
         },
         openGraph: {
           url: page.url,
+          siteName: appName,
           images: getPageImageUrl(page).url,
         },
       };

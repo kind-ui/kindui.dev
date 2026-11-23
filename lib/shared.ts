@@ -6,6 +6,11 @@ export const origin = "https://kindui.dev";
 export const docsRoute = "/docs";
 export const docsImageRoute = "/og/docs";
 
+/** The homepage's headline with the frameworks named, short enough for its OG image. */
+export const homeTagline =
+  "Ship agent interfaces in React, Vue, Svelte, Solid or Web Components that your agents can operate.";
+export const homeDescription = `${homeTagline} Open-source components, plus React charts.`;
+
 export const gitConfig = {
   user: "kind-ui",
   repo: "kindui.dev",
@@ -24,6 +29,12 @@ export function sourceUrl(type: string, path: string) {
 /** The library a page belongs to, for its title; the overview's pages have none. */
 export function libraryTitle(type: string) {
   return libraries[type as keyof typeof libraries]?.title;
+}
+
+/** Every hub page is titled "Get Started", so its <title> says what the docs cover instead. */
+export function hubTitle(url: string) {
+  if (url === docsRoute) return `${appName} Docs`;
+  return libraries[url.slice(docsRoute.length + 1) as keyof typeof libraries]?.hubTitle;
 }
 
 const getImageUrl = createGetUrl(docsImageRoute);

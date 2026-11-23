@@ -28,13 +28,14 @@ export function Hero({ installItems }: { installItems: InstallItems }) {
           id="hero-title"
           className="mx-auto max-w-[1100px] text-[clamp(32px,4.2vw,58px)] leading-[1.5] font-medium tracking-[-0.055em]"
         >
-          {/* Each sentence lays out on its own, so a rotating pill changing width never reflows another line. */}
+          {/* Each sentence lays out on its own, so a rotating pill changing width never reflows another line.
+              Spaces between them, since raw text ignores display: block. */}
           <span className="hero-sentence">
             Ship <LibraryPill label="agent interfaces" icon={<ChatGlyph />} href="#agent-ui" />
-          </span>
+          </span>{" "}
           <span className="hero-sentence">
             in <FrameworkPill />
-          </span>
+          </span>{" "}
           <span className="hero-sentence">
             that{" "}
             <span className="pill-slot">
