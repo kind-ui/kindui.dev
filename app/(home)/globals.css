@@ -66,9 +66,21 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
-:focus-visible:not(input, textarea, [contenteditable]) {
-  outline: 1px solid var(--foreground);
-  outline-offset: 3px;
+/* Browsers match `:focus-visible` on a click into a text field, so text fields never get the ring, and Chrome
+   rings a clicked SVG on plain `:focus`. Kind components own their focus styles. */
+@layer base {
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 1px solid var(--ring);
+    outline-offset: 3px;
+  }
+  :is(input, textarea, [contenteditable], [role="textbox"]):focus-visible,
+  [data-slot^="kind-"] :focus-visible,
+  [data-slot^="kind-"]:focus-visible {
+    outline: none;
+  }
 }
 
 .emoji {
@@ -241,9 +253,6 @@ body {
   font-size: 12px;
   backdrop-filter: blur(18px);
   box-shadow: 0 8px 24px #0000000c;
-}
-.chart-card :is(.recharts-surface, [tabindex]):focus:not(:focus-visible) {
-  outline: none;
 }
 
 .shimmer-text {

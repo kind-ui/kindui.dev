@@ -33,7 +33,7 @@ export function ComponentSelect({
       <SelectLabel render={<span aria-hidden />} className="sr-only">
         Component
       </SelectLabel>
-      <SelectTrigger className="-my-0.5 inline-flex items-center gap-1 rounded-md py-0.5 pr-1 transition-colors outline-none hover:bg-muted focus-visible:outline focus-visible:outline-foreground data-open:bg-muted">
+      <SelectTrigger className="-my-0.5 inline-flex items-center gap-1 rounded-md py-0.5 pr-1 transition-colors hover:bg-muted data-open:bg-muted">
         <span className="sr-only">{value}</span>
         <span aria-hidden className="relative inline-flex overflow-hidden">
           <AnimatePresence mode="popLayout" initial={false}>

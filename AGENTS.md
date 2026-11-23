@@ -27,6 +27,7 @@ The skills and experts are listed in [`.agents/skills/README.md`](.agents/skills
 | `npm run lint` | Biome: lint, format and import order. `npm run format` fixes what it can. |
 | `npm run typecheck` | Generates route and MDX types, then `tsc --noEmit`. |
 | `npm test` | Unit tests for `scripts/`. |
+| `npm run test:e2e` | Playwright checks of the built site in `out/`, served by `wrangler dev`. Run `npm run build` first. |
 | `npm run libraries` | Checks out each pinned library's docs and registry into `.libraries/` and assembles `public/r/`. Runs before `dev`, `build` and `typecheck`. |
 | `npm run components` | Installs the pinned registries' React components into `components/ui/`. Run and commit after a library bump. |
 | `node scripts/expert-scope.mjs` | Which experts a change needs (see `expert-review`). |
