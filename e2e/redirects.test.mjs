@@ -17,9 +17,10 @@ after(() => site?.close());
 test("exact rules come before splat and placeholder rules", () => {
   const sources = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8")
     .split("\n")
-    .filter((line) => line.startsWith("/"))
-    .map((line) => line.split(" ")[0]);
-  const isDynamic = (source) => /\*|\/:[A-Za-z]/.test(source);
+    .filter((line) => line.trim() && !line.startsWith("#"))
+    .map((line) => line.trim().split(/\s+/)[0]);
+  // Wrangler's SPLAT_REGEX and PLACEHOLDER_REGEX.
+  const isDynamic = (source) => /\*/.test(source) || /:[A-Za-z]\w*/.test(source);
   const firstDynamic = sources.findIndex(isDynamic);
   assert.deepEqual(
     sources.slice(firstDynamic).filter((source) => !isDynamic(source)),
@@ -34,6 +35,7 @@ for (const [from, to] of [
   ["/charts/docs/chart-components/legend/", "/docs/charts/building-blocks/legend/"],
   ["/charts/docs/agents/consumer", "/docs/charts/guides/ai-agents/"],
   ["/charts/docs/markdown/components/line.md", "/llms.mdx/docs/charts/components/line.md"],
+  ["/charts/docs/examples/line-basic/package.json", "/docs/charts/"],
 ]) {
   test(`${from} redirects to ${to}`, async () => {
     const response = await fetch(site.origin + from, { redirect: "manual" });

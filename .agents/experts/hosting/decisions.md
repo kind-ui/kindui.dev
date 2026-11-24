@@ -8,7 +8,7 @@ Last reviewed: `401f47ff9fa477f84fa318d562bd50f5328d0d87` (old /charts redirects
 
 - Everything in the spec's "Decisions" section.
 - `/404` serves `404.html` with status 200: a direct request for Next's 404 export, not a missing page. Not worth a rule.
-- **Charts' old `/charts/**` URLs get a 301 each** in `public/_redirects` (pages, Markdown copies, llms files), replacing the spec's "stop existing": browsers and stale links still send people there. A slug without its trailing slash takes a second hop, a 307 from `auto-trailing-slash`; the old site only published slashed URLs. `/agent-ui/**` was never served on kindui.dev, so it gets none.
+- **Charts' old `/charts/**` URLs get a 301 each** in `public/_redirects` (pages, Markdown copies, llms files), replacing the spec's "stop existing": browsers and stale links still send people there. They're exact rules above every splat or placeholder rule, since Wrangler deploys later ones as dynamic and production let `/charts/*` override them; `e2e/redirects.test.mjs` checks the order. Anything else under `/charts` goes to `/docs/charts/`. A slug without its trailing slash takes a second hop (a 307 from `auto-trailing-slash`); the old site only published slashed URLs. `/agent-ui/**` was never served on kindui.dev, so it gets none.
 - **Write the lockfile with the npm in `packageManager` (11.9.0),** e.g. `npx npm@11.9.0 install --package-lock-only`; other npm versions flip unrelated `dev` and bundled entries.
 
 ## Known and open (don't report again, check whether fixed)
