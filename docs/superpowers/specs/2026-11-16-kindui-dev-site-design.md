@@ -100,7 +100,7 @@ Retiring `apps/showcase` itself belongs to the charts docs rewrite in phase 2.
 ### Breaking changes in phase 1
 
 - `/` serves the homepage instead of redirecting to `/charts`.
-- `/charts`, `/charts/docs/**` and `/agent-ui/**` stop existing, permanently.
+- `/charts`, `/charts/docs/**` and `/agent-ui/**` stop existing, permanently. (Later, `/charts/**` got permanent redirects to `/docs/charts/`, since browsers and stale links still went there.)
 - `/r/**` returns 404 until phase 2, so `npx shadcn add https://kindui.dev/r/<item>.json` fails for charts items until then.
 - `/docs/agent-ui` and `/docs/charts` hold one page each until phase 2, so the homepage's links to component pages under them return 404 until then.
 - `/llms.txt` covers only this repo's pages until phase 2.
