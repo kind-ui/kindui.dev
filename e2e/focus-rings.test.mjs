@@ -93,7 +93,8 @@ const blockHandlers = () => {
 const focusables =
   'a[href], button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"])';
 
-// Reads the focused element's ring, then blurs it, so a box-shadow counts as a ring only when focus adds it.
+// Reads the focused element's ring, then blurs it, so a box-shadow counts as a ring only when focus adds it. A
+// transparent outline isn't one: Agent UI's text fields keep it so forced colors still show focus.
 const focusedStyle = () => {
   const element = document.activeElement;
   if (!element || element === document.body) return null;
@@ -101,6 +102,7 @@ const focusedStyle = () => {
   const focused = {
     element: `${element.tagName.toLowerCase()}${element.dataset.slot ? `[data-slot=${element.dataset.slot}]` : ""} "${(element.getAttribute("aria-label") ?? element.textContent ?? "").trim().slice(0, 40)}"`,
     outlineStyle: style.outlineStyle,
+    hasOutline: style.outlineStyle !== "none" && style.outlineColor !== "rgba(0, 0, 0, 0)",
     boxShadow: style.boxShadow,
     // Fumadocs' mobile table-of-contents trigger opts out of a ring with `focus-visible:outline-none`.
     isSiteControl:
@@ -147,7 +149,7 @@ for (const url of pages) {
             const focused = await page.evaluate(focusedStyle);
             if (!focused) continue;
             checked++;
-            if (focused.outlineStyle !== "none" || focused.hasRingShadow) ringed.push(focused);
+            if (focused.hasOutline || focused.hasRingShadow) ringed.push(focused);
           }
           await context.close();
           assert.ok(checked > 0, "no element took focus from a click");
@@ -163,7 +165,7 @@ for (const url of pages) {
             const focused = await page.evaluate(focusedStyle);
             if (!focused?.isSiteControl) continue;
             checked++;
-            if (focused.outlineStyle === "none" && !focused.hasRingShadow) unringed.push(focused);
+            if (!focused.hasOutline && !focused.hasRingShadow) unringed.push(focused);
           }
           await context.close();
           assert.ok(checked > 0, "Tab never reached a site link or button");
