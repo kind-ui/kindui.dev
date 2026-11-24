@@ -3,3 +3,43 @@
 /docs/:section/llms-full.txt /llms.mdx/docs/:section/llms-full.txt 200
 /r /r/registry.json 302
 /r/ /r/registry.json 302
+
+# Charts used to live at /charts (gallery) and /charts/docs (docs); old pages map to their new homes.
+# Sources match exactly, so each page lists both its slash forms before the catch-alls.
+/charts /docs/charts/ 301
+/charts/ /docs/charts/ 301
+/charts/docs /docs/charts/ 301
+/charts/docs/ /docs/charts/ 301
+/charts/docs/agents/consumer /docs/charts/guides/ai-agents/ 301
+/charts/docs/agents/consumer/ /docs/charts/guides/ai-agents/ 301
+/charts/docs/concepts/identity /docs/charts/guides/identity/ 301
+/charts/docs/concepts/identity/ /docs/charts/guides/identity/ 301
+/charts/docs/guides/identity-layout /docs/charts/guides/identity/ 301
+/charts/docs/guides/identity-layout/ /docs/charts/guides/identity/ 301
+/charts/docs/guides/customization /docs/charts/components/line/ 301
+/charts/docs/guides/customization/ /docs/charts/components/line/ 301
+/charts/docs/chart-components/root /docs/charts/building-blocks/chart/ 301
+/charts/docs/chart-components/root/ /docs/charts/building-blocks/chart/ 301
+/charts/docs/chart-components/responsive-container /docs/charts/building-blocks/chart/ 301
+/charts/docs/chart-components/responsive-container/ /docs/charts/building-blocks/chart/ 301
+/charts/docs/installation /docs/installation/ 301
+/charts/docs/installation/ /docs/installation/ 301
+/charts/docs/start/installation /docs/installation/ 301
+/charts/docs/start/installation/ /docs/installation/ 301
+/charts/docs/quickstart /docs/installation/ 301
+/charts/docs/quickstart/ /docs/installation/ 301
+/charts/docs/start/quickstart /docs/installation/ 301
+/charts/docs/start/quickstart/ /docs/installation/ 301
+/charts/docs/concepts/composition /docs/installation/ 301
+/charts/docs/concepts/composition/ /docs/installation/ 301
+/charts/docs/guides/release /docs/installation/ 301
+/charts/docs/guides/release/ /docs/installation/ 301
+/charts/docs/privacy /docs/charts/ 301
+/charts/docs/privacy/ /docs/charts/ 301
+/charts/docs/llms.txt /docs/charts/llms.txt 301
+/charts/docs/llms-full.txt /docs/charts/llms-full.txt 301
+/charts/robots.txt /robots.txt 301
+/charts/sitemap.xml /sitemap.xml 301
+/charts/docs/chart-components/* /docs/charts/building-blocks/:splat 301
+/charts/docs/* /docs/charts/:splat 301
+/charts/* /docs/charts/:splat 301

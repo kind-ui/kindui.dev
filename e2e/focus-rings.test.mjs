@@ -1,14 +1,9 @@
 // Clicking or tapping never draws a focus ring; Tab still rings the site's own links and buttons.
 // Runs against the built site in `out/`, served by Wrangler the way Cloudflare serves it.
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { createServer } from "node:net";
-import path from "node:path";
 import { after, before, describe, test } from "node:test";
-import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
-
-const root = path.resolve(import.meta.dirname, "..");
+import { serveSite } from "./site.mjs";
 
 const pages = [
   "/",
@@ -26,45 +21,18 @@ const viewports = [
 const themes = ["light", "dark"];
 
 let origin;
-let server;
+let site;
 let browser;
 
-const freePort = () =>
-  new Promise((resolve) => {
-    const probe = createServer().listen(0, "127.0.0.1", () => {
-      const { port } = probe.address();
-      probe.close(() => resolve(port));
-    });
-  });
-
 before(async () => {
-  const port = await freePort();
-  origin = `http://127.0.0.1:${port}`;
-  server = spawn("npx", ["wrangler", "dev", "--ip", "127.0.0.1", "--port", String(port)], {
-    cwd: root,
-    env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
-    stdio: ["ignore", "ignore", "inherit"],
-    detached: true,
-  });
-  const exited = new Promise((_, reject) =>
-    server.once("exit", (code) => reject(new Error(`wrangler dev exited with code ${code}`))),
-  );
-  const ready = (async () => {
-    while (
-      !(await fetch(origin).then(
-        (response) => response.ok,
-        () => false,
-      ))
-    )
-      await sleep(500);
-  })();
-  await Promise.race([ready, exited]);
+  site = await serveSite();
+  origin = site.origin;
   browser = await chromium.launch();
 });
 
 after(async () => {
   await browser?.close();
-  if (server.exitCode === null) process.kill(-server.pid);
+  site?.close();
 });
 
 // Stops page handlers from running on a click, so links don't navigate and menus don't open, while the browser
