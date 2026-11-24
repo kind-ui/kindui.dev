@@ -2,12 +2,13 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `d034d6a23c076fdf4821edf5808f7e5cf3539c7f` (Agent UI 0.7.1)
+Last reviewed: `401f47ff9fa477f84fa318d562bd50f5328d0d87` (old /charts redirects)
 
 ## Settled
 
 - Everything in the spec's "Decisions" section.
 - `/404` serves `404.html` with status 200: a direct request for Next's 404 export, not a missing page. Not worth a rule.
+- **Charts' old `/charts/**` URLs get a 301 each** in `public/_redirects` (pages, Markdown copies, llms files), replacing the spec's "stop existing": browsers and stale links still send people there. A slug without its trailing slash takes a second hop, a 307 from `auto-trailing-slash`; the old site only published slashed URLs. `/agent-ui/**` was never served on kindui.dev, so it gets none.
 - **Write the lockfile with the npm in `packageManager` (11.9.0),** e.g. `npx npm@11.9.0 install --package-lock-only`; other npm versions flip unrelated `dev` and bundled entries.
 
 ## Known and open (don't report again, check whether fixed)
