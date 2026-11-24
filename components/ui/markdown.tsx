@@ -8,8 +8,8 @@ import {
 } from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { type ComponentProps, type CSSProperties, memo, type ReactNode } from "react";
-import { CodeBlock } from "./code-block.js";
-import { MarkdownTable } from "./markdown-table.js";
+import { CodeBlock } from "./code-block";
+import { MarkdownTable } from "./markdown-table";
 
 const parts = createParts(markdownViewPrimitive, { root: "div" });
 

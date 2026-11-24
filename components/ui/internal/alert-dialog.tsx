@@ -8,7 +8,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@ui-sdk/react/alert-dialog";
-import { withKindClass } from "./kind-class.js";
+import { withKindClass } from "./kind-class";
 
 export const KindAlertDialog = AlertDialog;
 export const KindAlertDialogTrigger = AlertDialogTrigger;

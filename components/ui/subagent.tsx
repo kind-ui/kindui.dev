@@ -4,7 +4,7 @@ import { subagentPrimitive } from "@kind-ui/agent-ui/core";
 import { Avatar, AvatarImage } from "@ui-sdk/react/avatar";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps, ReactNode } from "react";
-import { Markdown } from "./markdown.js";
+import { Markdown } from "./markdown";
 
 const parts = createParts(subagentPrimitive, {
   root: "div",

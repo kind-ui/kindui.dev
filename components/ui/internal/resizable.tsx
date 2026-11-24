@@ -1,7 +1,7 @@
 "use client";
 
 import { Resizable, ResizableHandle, ResizablePanel } from "@ui-sdk/react/resizable";
-import { withKindClass } from "./kind-class.js";
+import { withKindClass } from "./kind-class";
 
 export const KindResizable = withKindClass(Resizable, "min-h-0 min-w-0", "KindResizable");
 export const KindResizablePanel = withKindClass(ResizablePanel, "min-h-0", "KindResizablePanel");

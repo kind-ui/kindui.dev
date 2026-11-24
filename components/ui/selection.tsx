@@ -3,7 +3,7 @@
 import { selectionPrimitive } from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps, ReactNode } from "react";
-import { KindToolbar, KindToolbarButton } from "./internal/toolbar.js";
+import { KindToolbar, KindToolbarButton } from "./internal/toolbar";
 
 const parts = createParts(selectionPrimitive, {
   root: "div",

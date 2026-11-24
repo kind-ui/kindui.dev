@@ -3,8 +3,8 @@
 import { sidebarPrimitive } from "@kind-ui/agent-ui/core";
 import { createParts, renderElement } from "@ui-sdk/react/primitive";
 import type { ComponentProps, ReactNode } from "react";
-import { KindDrawer, KindDrawerBackdrop, KindDrawerContent } from "./internal/drawer.js";
-import { KindResizable, KindResizableHandle, KindResizablePanel } from "./internal/resizable.js";
+import { KindDrawer, KindDrawerBackdrop, KindDrawerContent } from "./internal/drawer";
+import { KindResizable, KindResizableHandle, KindResizablePanel } from "./internal/resizable";
 
 const parts = createParts(sidebarPrimitive, {
   root: "div",

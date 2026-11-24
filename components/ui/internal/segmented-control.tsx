@@ -5,7 +5,7 @@ import {
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control";
-import { withKindClass } from "./kind-class.js";
+import { withKindClass } from "./kind-class";
 
 export const KindSegmentedControl = withKindClass(
   SegmentedControl,

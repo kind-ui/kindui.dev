@@ -3,9 +3,9 @@
 import { questionPrimitive } from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
-import { KindCheckbox, KindCheckboxGroup, KindCheckboxIndicator } from "./internal/checkbox.js";
-import { KindRadio, KindRadioGroup, KindRadioIndicator } from "./internal/radio.js";
-import { KindTextarea } from "./internal/textarea.js";
+import { KindCheckbox, KindCheckboxGroup, KindCheckboxIndicator } from "./internal/checkbox";
+import { KindRadio, KindRadioGroup, KindRadioIndicator } from "./internal/radio";
+import { KindTextarea } from "./internal/textarea";
 
 const parts = createParts(questionPrimitive, {
   root: "form",

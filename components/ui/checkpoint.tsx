@@ -10,8 +10,8 @@ import {
   KindAlertDialogDescription,
   KindAlertDialogTitle,
   KindAlertDialogTrigger,
-} from "./internal/alert-dialog.js";
-import { KindTooltip, KindTooltipContent, KindTooltipTrigger } from "./internal/tooltip.js";
+} from "./internal/alert-dialog";
+import { KindTooltip, KindTooltipContent, KindTooltipTrigger } from "./internal/tooltip";
 
 const parts = createParts(checkpointPrimitive, {
   root: "div",

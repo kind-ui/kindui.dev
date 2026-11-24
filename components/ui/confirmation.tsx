@@ -3,7 +3,7 @@
 import { confirmationPrimitive } from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
-import { KindTextarea } from "./internal/textarea.js";
+import { KindTextarea } from "./internal/textarea";
 
 const parts = createParts(confirmationPrimitive, {
   root: "div",

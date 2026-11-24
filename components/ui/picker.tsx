@@ -22,7 +22,7 @@ import {
   KindCommandPage,
   KindCommandSeparator,
   KindCommandStatus,
-} from "./internal/command.js";
+} from "./internal/command";
 
 const parts = createParts(pickerPrimitive, {
   root: "div",

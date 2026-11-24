@@ -3,7 +3,7 @@
 import { actionPrimitive } from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
-import { Markdown } from "./markdown.js";
+import { Markdown } from "./markdown";
 
 const parts = createParts(actionPrimitive, {
   root: "div",

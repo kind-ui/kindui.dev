@@ -10,7 +10,7 @@ import {
   KindCarouselNext,
   KindCarouselPrevious,
   KindCarouselViewport,
-} from "./internal/carousel.js";
+} from "./internal/carousel";
 
 const parts = createParts(suggestionPrimitive, { root: "div", item: "button" });
 
