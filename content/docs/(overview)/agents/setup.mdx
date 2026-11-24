@@ -9,25 +9,27 @@ Copy a prompt from [Get Started](../index.mdx#quick-start) or the **Copy prompt*
 
 **Agent UI:**
 
-1. Runs `npx shadcn@latest init` if the project has no `components.json`, or writes the file by hand in a Vue, Svelte or Solid app.
-2. Adds the `@kind-ui` registry to `components.json`.
-3. Adds a first component, `@kind-ui/conversation`, or its `-web`, `-vue`, `-svelte` or `-solid` version, like `@kind-ui/conversation-vue`.
-4. Tells the agent to follow the `AGENTS.md` the registry writes, and to read [`/docs/agent-ui/llms.txt`](/docs/agent-ui/llms.txt) before it uses a component.
+1. Installs the [Agent UI skill](./skills.mdx#agent-ui) if the agent supports skills.
+2. Runs `npx shadcn@latest init` if the project has no `components.json`, or writes the file by hand in a Vue, Svelte or Solid app.
+3. Adds the `@kind-ui` registry to `components.json`.
+4. Adds a first component, `@kind-ui/conversation`, or its `-web`, `-vue`, `-svelte` or `-solid` version, like `@kind-ui/conversation-vue`.
+5. Tells the agent to follow the `AGENTS.md` the registry writes, and to read [`/docs/agent-ui/llms.txt`](/docs/agent-ui/llms.txt) before it uses a component.
 
 **Charts:**
 
 1. Installs `@kind-ui/charts`.
 2. Adds an `@source` for the package to your Tailwind stylesheet.
-3. Installs the [Charts skill](./skills.mdx) if the agent supports skills.
+3. Installs the [Charts skill](./skills.mdx#charts) if the agent supports skills.
 4. Adds a note to your `AGENTS.md`: follow the skill, and read [`/docs/charts/llms.txt`](/docs/charts/llms.txt) before using Charts.
 
 ## The AGENTS.md From the Registry
 
 Every Agent UI component depends on the `agent-ui-setup` registry item, so the first one you add also writes an `AGENTS.md` beside the components. It tells agents to read, before they change or compose a component:
 
-1. The `@kind-ui/agent-ui` README, for the package's entries, theme tokens and styles.
-2. The UI SDK skill, at `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`.
-3. UI SDK's `llms.txt` for the layer the components use (React, Web Components, Vue, Svelte or Solid), then the page of every UI SDK component they use.
+1. The Agent UI skill, at `node_modules/@kind-ui/agent-ui/skills/agent-ui/SKILL.md`.
+2. The `@kind-ui/agent-ui` README, for the package's entries, theme tokens and styles.
+3. The UI SDK skill, at `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`.
+4. UI SDK's `llms.txt` for the layer the components use (React, Web Components, Vue, Svelte or Solid), then the page of every UI SDK component they use.
 
 It also tells them to leave focus, keyboard, popups, announcements and ARIA to UI SDK instead of writing them by hand.
 
