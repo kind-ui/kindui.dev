@@ -8,7 +8,7 @@ import {
   TriggerMenuItem,
   TriggerMenuList,
 } from "@ui-sdk/react/trigger-menu";
-import { withKindClass } from "./kind-class.js";
+import { withKindClass } from "./kind-class";
 
 export const KindTriggerMenu = TriggerMenu;
 export const KindTriggerMenuInput = withKindClass(

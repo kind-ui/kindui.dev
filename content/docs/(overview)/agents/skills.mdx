@@ -1,9 +1,21 @@
 ---
 title: Skills
-description: Install the skills that teach your agent to build with Charts and UI SDK.
+description: Install the skills that teach your agent to build with Agent UI, Charts and UI SDK.
 ---
 
-A skill is a set of instructions an agent loads when a task calls for it. Kind UI's libraries use two.
+A skill is a set of instructions an agent loads when a task calls for it. Kind UI's libraries use three.
+
+## Agent UI
+
+The `agent-ui` skill helps an agent pick the component that fits a job, install and compose it, connect AI SDK messages, expose the page to agents and ask the person before risky actions.
+
+Install it in agents that support skills:
+
+```bash
+npx skills add kind-ui/agent-ui --skill agent-ui
+```
+
+It also ships inside `@kind-ui/agent-ui`, at `node_modules/@kind-ui/agent-ui/skills/agent-ui/SKILL.md`, and the `AGENTS.md` beside the installed components tells agents to follow it.
 
 ## Charts
 

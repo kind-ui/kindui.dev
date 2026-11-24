@@ -10,7 +10,7 @@ import {
   KindTreeItem,
   KindTreeItemIndicator,
   KindTreeItemLabel,
-} from "./internal/tree.js";
+} from "./internal/tree";
 
 const parts = createParts(fileTreePrimitive, {
   root: "div",

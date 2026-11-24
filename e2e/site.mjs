@@ -28,6 +28,8 @@ export async function serveSite() {
   );
   const ready = (async () => {
     while (
+      server.exitCode === null &&
+      server.signalCode === null &&
       !(await fetch(origin).then(
         (response) => response.ok,
         () => false,

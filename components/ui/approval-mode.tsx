@@ -21,7 +21,7 @@ import {
   KindMenuRadioGroup,
   KindMenuRadioItem,
   KindMenuSeparator,
-} from "./internal/menu.js";
+} from "./internal/menu";
 
 const parts = createParts(approvalModePrimitive, { root: "div", trigger: "span", content: "div" });
 

@@ -10,8 +10,8 @@ import {
   KindTreeItem,
   KindTreeItemIndicator,
   KindTreeItemLabel,
-} from "./internal/tree.js";
-import { StackTrace } from "./stack-trace.js";
+} from "./internal/tree";
+import { StackTrace } from "./stack-trace";
 
 const parts = createParts(testResultsPrimitive, {
   root: "div",

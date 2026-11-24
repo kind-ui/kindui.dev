@@ -9,13 +9,14 @@ type Choice = "agent" | "charts";
 
 const agentPrompt = `Set up Kind UI's Agent UI in this project.
 
-1. If the project has no components.json, run npx shadcn@latest init in a React app.
+1. If you support skills, run: npx skills add kind-ui/agent-ui --skill agent-ui
+2. If the project has no components.json, run npx shadcn@latest init in a React app.
    In a Vue, Svelte or Solid 2 app, write it by hand as https://kindui.dev/docs/agent-ui/#install-with-the-shadcn-cli shows.
-2. Add the @kind-ui registry to components.json:
+3. Add the @kind-ui registry to components.json:
    "registries": { "@kind-ui": "https://kindui.dev/r/{name}.json" }
-3. Add a component with: npx shadcn@latest add @kind-ui/conversation
+4. Add a component with: npx shadcn@latest add @kind-ui/conversation
    For Web Components, Vue, Svelte or Solid, add its -web, -vue, -svelte or -solid version, like @kind-ui/conversation-vue.
-4. The CLI writes an AGENTS.md next to the components. Follow it, and read https://kindui.dev/docs/agent-ui/llms.txt before using a component.`;
+5. The CLI writes an AGENTS.md next to the components. Follow it, and read https://kindui.dev/docs/agent-ui/llms.txt before using a component.`;
 
 const chartsPrompt = `Set up Kind UI Charts in this React project. It uses Tailwind CSS v4.
 

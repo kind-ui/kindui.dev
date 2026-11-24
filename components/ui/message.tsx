@@ -18,7 +18,7 @@ import {
   KindMenuSub,
   KindMenuSubContent,
   KindMenuSubTrigger,
-} from "./internal/menu.js";
+} from "./internal/menu";
 
 const message = createParts(messagePrimitive, {
   root: "div",

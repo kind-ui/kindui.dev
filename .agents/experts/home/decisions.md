@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `d034d6a23c076fdf4821edf5808f7e5cf3539c7f` (Agent UI 0.7.1)
+Last reviewed: `c50fca8fc33288148ffb3f7880a21026683a47fd` (Agent UI 0.7.2)
 
 ## Settled
 
@@ -30,6 +30,7 @@ Last reviewed: `d034d6a23c076fdf4821edf5808f7e5cf3539c7f` (Agent UI 0.7.1)
 - **The library sections' "more" pills (`MoreRow` in `hero.tsx`), the stage and the stickers still ship `opacity:0` in the server HTML.** None is the LCP element; recheck if one becomes it. Headings and the hero (`rise`, Reveal) animate only transform.
 - **The homepage OG image uses Fumadocs' default template,** like the docs pages, not the homepage's look.
 - **Replay does nothing visible under reduced motion**, the same as the stage's Replay, since both already show the finished state.
+- **The webpack build may no longer be needed.** It was for `components/ui`'s `./name.js` imports, which Agent UI 0.7.2 dropped; a Turbopack build of 0.7.2 rendered the homepage and docs. Before switching (`--webpack` in `package.json`, the `next.config.mjs` webpack block, `AGENTS.md`, the spec), run the e2e suites on it and compare bundle sizes.
 
 ## Resolved
 

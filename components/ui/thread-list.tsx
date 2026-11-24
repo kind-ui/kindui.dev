@@ -15,8 +15,8 @@ import {
   KindAlertDialogContent,
   KindAlertDialogDescription,
   KindAlertDialogTitle,
-} from "./internal/alert-dialog.js";
-import { KindMenu, KindMenuContent, KindMenuItem } from "./internal/menu.js";
+} from "./internal/alert-dialog";
+import { KindMenu, KindMenuContent, KindMenuItem } from "./internal/menu";
 
 const parts = createParts(threadListPrimitive, {
   root: "nav",

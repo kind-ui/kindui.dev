@@ -3,9 +3,9 @@
 import { toolPrimitive } from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
-import { CodeBlock } from "./code-block.js";
-import { Confirmation } from "./confirmation.js";
-import { Markdown } from "./markdown.js";
+import { CodeBlock } from "./code-block";
+import { Confirmation } from "./confirmation";
+import { Markdown } from "./markdown";
 
 const parts = createParts(toolPrimitive, {
   root: "div",

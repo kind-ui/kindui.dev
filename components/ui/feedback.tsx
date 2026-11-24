@@ -4,7 +4,7 @@ import { feedbackPrimitive } from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { Toggle, ToggleGroup, ToggleIcon } from "@ui-sdk/react/toggle";
 import type { ComponentProps, ReactNode } from "react";
-import { KindTextarea } from "./internal/textarea.js";
+import { KindTextarea } from "./internal/textarea";
 
 const parts = createParts(feedbackPrimitive, {
   root: "div",

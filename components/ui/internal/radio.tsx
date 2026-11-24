@@ -1,7 +1,7 @@
 "use client";
 
 import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
-import { withKindClass } from "./kind-class.js";
+import { withKindClass } from "./kind-class";
 
 export const KindRadioGroup = withKindClass(RadioGroup, "flex flex-col gap-1", "KindRadioGroup");
 export const KindRadio = withKindClass(

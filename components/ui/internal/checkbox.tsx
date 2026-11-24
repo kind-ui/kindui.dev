@@ -1,7 +1,7 @@
 "use client";
 
 import { Checkbox, CheckboxGroup, CheckboxIndicator } from "@ui-sdk/react/checkbox";
-import { withKindClass } from "./kind-class.js";
+import { withKindClass } from "./kind-class";
 
 export const KindCheckboxGroup = withKindClass(CheckboxGroup, "flex flex-col gap-1", "KindCheckboxGroup");
 export const KindCheckbox = withKindClass(

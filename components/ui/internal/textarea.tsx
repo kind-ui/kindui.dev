@@ -1,7 +1,7 @@
 "use client";
 
 import { Textarea } from "@ui-sdk/react/textarea";
-import { withKindClass } from "./kind-class.js";
+import { withKindClass } from "./kind-class";
 
 export const KindTextarea = withKindClass(
   Textarea,

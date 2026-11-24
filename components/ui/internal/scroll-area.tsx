@@ -8,7 +8,7 @@ import {
   ScrollAreaThumb,
   ScrollAreaViewport,
 } from "@ui-sdk/react/scroll-area";
-import { withKindClass } from "./kind-class.js";
+import { withKindClass } from "./kind-class";
 
 export const KindScrollArea = withKindClass(ScrollArea, "relative overflow-hidden", "KindScrollArea");
 export const KindScrollAreaViewport = withKindClass(

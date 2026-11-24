@@ -21,7 +21,7 @@ import {
   KindMenuSub,
   KindMenuSubContent,
   KindMenuSubTrigger,
-} from "./internal/menu.js";
+} from "./internal/menu";
 
 const parts = createParts(addMenuPrimitive, { root: "div", trigger: "span", content: "div" });
 

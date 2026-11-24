@@ -11,14 +11,14 @@ import {
   TokenInputTokenRemove,
 } from "@ui-sdk/react/token-input";
 import type { ComponentProps, ReactNode } from "react";
-import { Attachments, type AttachmentsProps } from "./attachments.js";
+import { Attachments, type AttachmentsProps } from "./attachments";
 import {
   KindTriggerMenu,
   KindTriggerMenuContent,
   KindTriggerMenuEmpty,
   KindTriggerMenuItem,
   KindTriggerMenuList,
-} from "./internal/trigger-menu.js";
+} from "./internal/trigger-menu";
 
 const parts = createParts(composerPrimitive, {
   root: "form",

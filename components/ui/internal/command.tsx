@@ -15,7 +15,7 @@ import {
   CommandShortcut,
   CommandStatus,
 } from "@ui-sdk/react/command";
-import { withKindClass } from "./kind-class.js";
+import { withKindClass } from "./kind-class";
 
 export const KindCommand = withKindClass(
   Command,

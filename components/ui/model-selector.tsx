@@ -12,7 +12,7 @@ import {
   type PickerSectionRowsProps,
   type PickerTriggerProps,
   pickerParts,
-} from "./picker.js";
+} from "./picker";
 
 const parts = createParts(modelSelectorPrimitive, {
   root: "div",

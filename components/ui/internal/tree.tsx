@@ -1,7 +1,7 @@
 "use client";
 
 import { Tree, TreeItem, TreeItemIndicator, TreeItemLabel } from "@ui-sdk/react/tree";
-import { withKindClass } from "./kind-class.js";
+import { withKindClass } from "./kind-class";
 
 // No Kind group: a `display` utility would outrank the `hidden` a closed group gets.
 export { TreeGroup as KindTreeGroup } from "@ui-sdk/react/tree";

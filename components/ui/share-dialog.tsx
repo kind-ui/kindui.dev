@@ -8,7 +8,7 @@ import {
   KindSegmentedControl,
   KindSegmentedControlIndicator,
   KindSegmentedControlItem,
-} from "./internal/segmented-control.js";
+} from "./internal/segmented-control";
 
 const parts = createParts(shareDialogPrimitive, {
   root: "div",

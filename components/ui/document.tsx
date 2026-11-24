@@ -3,16 +3,16 @@
 import { documentPrimitive } from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
-import { CodeBlock } from "./code-block.js";
+import { CodeBlock } from "./code-block";
 import {
   KindScrollArea,
   KindScrollAreaContent,
   KindScrollAreaScrollbar,
   KindScrollAreaThumb,
   KindScrollAreaViewport,
-} from "./internal/scroll-area.js";
-import { KindToolbar, KindToolbarButton } from "./internal/toolbar.js";
-import { Markdown } from "./markdown.js";
+} from "./internal/scroll-area";
+import { KindToolbar, KindToolbarButton } from "./internal/toolbar";
+import { Markdown } from "./markdown";
 
 const parts = createParts(documentPrimitive, {
   root: "div",

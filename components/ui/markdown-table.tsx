@@ -9,7 +9,7 @@ import {
   KindScrollAreaScrollbar,
   KindScrollAreaThumb,
   KindScrollAreaViewport,
-} from "./internal/scroll-area.js";
+} from "./internal/scroll-area";
 
 const parts = createParts(markdownTablePrimitive, {
   root: "div",

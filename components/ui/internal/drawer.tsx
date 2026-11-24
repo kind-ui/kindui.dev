@@ -1,7 +1,7 @@
 "use client";
 
 import { Drawer, DrawerBackdrop, DrawerContent, DrawerDescription, DrawerTitle } from "@ui-sdk/react/drawer";
-import { withKindClass } from "./kind-class.js";
+import { withKindClass } from "./kind-class";
 
 export const KindDrawer = Drawer;
 export const KindDrawerBackdrop = withKindClass(

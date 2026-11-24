@@ -9,8 +9,8 @@ import {
 import { MenuTrigger } from "@ui-sdk/react/menu";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
-import { KindMenu, KindMenuContent, KindMenuItemIcon } from "./internal/menu.js";
-import { SettingsMenuRows, type SettingsMenuSetting } from "./settings-menu.js";
+import { KindMenu, KindMenuContent, KindMenuItemIcon } from "./internal/menu";
+import { SettingsMenuRows, type SettingsMenuSetting } from "./settings-menu";
 
 const parts = createParts(modelControlPrimitive, { root: "div", trigger: "span", content: "div" });
 
