@@ -1,5 +1,6 @@
 // Charts' old URLs, from when it was hosted at /charts, take one permanent redirect to their new page.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { serveSite } from "./site.mjs";
 
@@ -10,6 +11,21 @@ before(async () => {
 });
 
 after(() => site?.close());
+
+// Wrangler deploys exact rules after a splat or placeholder rule as dynamic ones, and in production the
+// `/charts/*` catch-all then wins over them. Local `wrangler dev` still picks the first match, so check the order.
+test("exact rules come before splat and placeholder rules", () => {
+  const sources = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8")
+    .split("\n")
+    .filter((line) => line.startsWith("/"))
+    .map((line) => line.split(" ")[0]);
+  const isDynamic = (source) => /\*|\/:[A-Za-z]/.test(source);
+  const firstDynamic = sources.findIndex(isDynamic);
+  assert.deepEqual(
+    sources.slice(firstDynamic).filter((source) => !isDynamic(source)),
+    [],
+  );
+});
 
 for (const [from, to] of [
   ["/charts", "/docs/charts/"],

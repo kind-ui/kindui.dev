@@ -1,11 +1,6 @@
-# Each library's llms.txt, built under /llms.mdx by Fumadocs' llms() sections.
-/docs/:section/llms.txt /llms.mdx/docs/:section/llms.txt 200
-/docs/:section/llms-full.txt /llms.mdx/docs/:section/llms-full.txt 200
-/r /r/registry.json 302
-/r/ /r/registry.json 302
-
 # Charts used to live at /charts (gallery) and /charts/docs (docs, with Markdown copies under markdown/).
-# Old pages map to their new homes. Sources match exactly, so each page lists both slash forms before the catch-alls.
+# Each old page redirects to its new home. Exact rules must come before any rule with a splat or placeholder,
+# or Wrangler deploys them as dynamic rules, which the catch-all below would override in production.
 /charts /docs/charts/ 301
 /charts/ /docs/charts/ 301
 /charts/docs /docs/charts/ 301
@@ -22,6 +17,8 @@
 /charts/docs/chart-components/root/ /docs/charts/building-blocks/chart/ 301
 /charts/docs/chart-components/responsive-container /docs/charts/building-blocks/chart/ 301
 /charts/docs/chart-components/responsive-container/ /docs/charts/building-blocks/chart/ 301
+/charts/docs/privacy /docs/charts/ 301
+/charts/docs/privacy/ /docs/charts/ 301
 /charts/docs/installation /docs/installation/ 301
 /charts/docs/installation/ /docs/installation/ 301
 /charts/docs/start/installation /docs/installation/ 301
@@ -34,8 +31,52 @@
 /charts/docs/concepts/composition/ /docs/installation/ 301
 /charts/docs/guides/release /docs/installation/ 301
 /charts/docs/guides/release/ /docs/installation/ 301
-/charts/docs/privacy /docs/charts/ 301
-/charts/docs/privacy/ /docs/charts/ 301
+/charts/docs/components/area /docs/charts/components/area/ 301
+/charts/docs/components/area/ /docs/charts/components/area/ 301
+/charts/docs/components/bar /docs/charts/components/bar/ 301
+/charts/docs/components/bar/ /docs/charts/components/bar/ 301
+/charts/docs/components/box-plot /docs/charts/components/box-plot/ 301
+/charts/docs/components/box-plot/ /docs/charts/components/box-plot/ 301
+/charts/docs/components/combo /docs/charts/components/combo/ 301
+/charts/docs/components/combo/ /docs/charts/components/combo/ 301
+/charts/docs/components/heatmap /docs/charts/components/heatmap/ 301
+/charts/docs/components/heatmap/ /docs/charts/components/heatmap/ 301
+/charts/docs/components/histogram /docs/charts/components/histogram/ 301
+/charts/docs/components/histogram/ /docs/charts/components/histogram/ 301
+/charts/docs/components/line /docs/charts/components/line/ 301
+/charts/docs/components/line/ /docs/charts/components/line/ 301
+/charts/docs/components/pie /docs/charts/components/pie/ 301
+/charts/docs/components/pie/ /docs/charts/components/pie/ 301
+/charts/docs/components/radar /docs/charts/components/radar/ 301
+/charts/docs/components/radar/ /docs/charts/components/radar/ 301
+/charts/docs/components/radial /docs/charts/components/radial/ 301
+/charts/docs/components/radial/ /docs/charts/components/radial/ 301
+/charts/docs/components/sankey /docs/charts/components/sankey/ 301
+/charts/docs/components/sankey/ /docs/charts/components/sankey/ 301
+/charts/docs/components/scatter /docs/charts/components/scatter/ 301
+/charts/docs/components/scatter/ /docs/charts/components/scatter/ 301
+/charts/docs/components/waterfall /docs/charts/components/waterfall/ 301
+/charts/docs/components/waterfall/ /docs/charts/components/waterfall/ 301
+/charts/docs/chart-components/axes-grid /docs/charts/building-blocks/axes-grid/ 301
+/charts/docs/chart-components/axes-grid/ /docs/charts/building-blocks/axes-grid/ 301
+/charts/docs/chart-components/chart /docs/charts/building-blocks/chart/ 301
+/charts/docs/chart-components/chart/ /docs/charts/building-blocks/chart/ 301
+/charts/docs/chart-components/labels /docs/charts/building-blocks/labels/ 301
+/charts/docs/chart-components/labels/ /docs/charts/building-blocks/labels/ 301
+/charts/docs/chart-components/legend /docs/charts/building-blocks/legend/ 301
+/charts/docs/chart-components/legend/ /docs/charts/building-blocks/legend/ 301
+/charts/docs/chart-components/series-config /docs/charts/building-blocks/series-config/ 301
+/charts/docs/chart-components/series-config/ /docs/charts/building-blocks/series-config/ 301
+/charts/docs/chart-components/tooltip /docs/charts/building-blocks/tooltip/ 301
+/charts/docs/chart-components/tooltip/ /docs/charts/building-blocks/tooltip/ 301
+/charts/docs/guides/accessibility /docs/charts/guides/accessibility/ 301
+/charts/docs/guides/accessibility/ /docs/charts/guides/accessibility/ 301
+/charts/docs/guides/materials /docs/charts/guides/materials/ 301
+/charts/docs/guides/materials/ /docs/charts/guides/materials/ 301
+/charts/docs/guides/motion /docs/charts/guides/motion/ 301
+/charts/docs/guides/motion/ /docs/charts/guides/motion/ 301
+/charts/docs/guides/troubleshooting /docs/charts/guides/troubleshooting/ 301
+/charts/docs/guides/troubleshooting/ /docs/charts/guides/troubleshooting/ 301
 /charts/docs/markdown/index.md /llms.mdx/docs/charts.md 301
 /charts/docs/markdown/agents/consumer.md /llms.mdx/docs/charts/guides/ai-agents.md 301
 /charts/docs/markdown/concepts/identity.md /llms.mdx/docs/charts/guides/identity.md 301
@@ -43,21 +84,50 @@
 /charts/docs/markdown/guides/customization.md /llms.mdx/docs/charts/components/line.md 301
 /charts/docs/markdown/chart-components/root.md /llms.mdx/docs/charts/building-blocks/chart.md 301
 /charts/docs/markdown/chart-components/responsive-container.md /llms.mdx/docs/charts/building-blocks/chart.md 301
+/charts/docs/markdown/privacy.md /llms.mdx/docs/charts.md 301
 /charts/docs/markdown/installation.md /llms.mdx/docs/installation.md 301
 /charts/docs/markdown/start/installation.md /llms.mdx/docs/installation.md 301
 /charts/docs/markdown/quickstart.md /llms.mdx/docs/installation.md 301
 /charts/docs/markdown/start/quickstart.md /llms.mdx/docs/installation.md 301
 /charts/docs/markdown/concepts/composition.md /llms.mdx/docs/installation.md 301
 /charts/docs/markdown/guides/release.md /llms.mdx/docs/installation.md 301
-/charts/docs/markdown/privacy.md /llms.mdx/docs/charts.md 301
+/charts/docs/markdown/components/area.md /llms.mdx/docs/charts/components/area.md 301
+/charts/docs/markdown/components/bar.md /llms.mdx/docs/charts/components/bar.md 301
+/charts/docs/markdown/components/box-plot.md /llms.mdx/docs/charts/components/box-plot.md 301
+/charts/docs/markdown/components/combo.md /llms.mdx/docs/charts/components/combo.md 301
+/charts/docs/markdown/components/heatmap.md /llms.mdx/docs/charts/components/heatmap.md 301
+/charts/docs/markdown/components/histogram.md /llms.mdx/docs/charts/components/histogram.md 301
+/charts/docs/markdown/components/line.md /llms.mdx/docs/charts/components/line.md 301
+/charts/docs/markdown/components/pie.md /llms.mdx/docs/charts/components/pie.md 301
+/charts/docs/markdown/components/radar.md /llms.mdx/docs/charts/components/radar.md 301
+/charts/docs/markdown/components/radial.md /llms.mdx/docs/charts/components/radial.md 301
+/charts/docs/markdown/components/sankey.md /llms.mdx/docs/charts/components/sankey.md 301
+/charts/docs/markdown/components/scatter.md /llms.mdx/docs/charts/components/scatter.md 301
+/charts/docs/markdown/components/waterfall.md /llms.mdx/docs/charts/components/waterfall.md 301
+/charts/docs/markdown/chart-components/axes-grid.md /llms.mdx/docs/charts/building-blocks/axes-grid.md 301
+/charts/docs/markdown/chart-components/chart.md /llms.mdx/docs/charts/building-blocks/chart.md 301
+/charts/docs/markdown/chart-components/labels.md /llms.mdx/docs/charts/building-blocks/labels.md 301
+/charts/docs/markdown/chart-components/legend.md /llms.mdx/docs/charts/building-blocks/legend.md 301
+/charts/docs/markdown/chart-components/series-config.md /llms.mdx/docs/charts/building-blocks/series-config.md 301
+/charts/docs/markdown/chart-components/tooltip.md /llms.mdx/docs/charts/building-blocks/tooltip.md 301
+/charts/docs/markdown/guides/accessibility.md /llms.mdx/docs/charts/guides/accessibility.md 301
+/charts/docs/markdown/guides/materials.md /llms.mdx/docs/charts/guides/materials.md 301
+/charts/docs/markdown/guides/motion.md /llms.mdx/docs/charts/guides/motion.md 301
+/charts/docs/markdown/guides/troubleshooting.md /llms.mdx/docs/charts/guides/troubleshooting.md 301
 /charts/docs/AGENTS.md /llms.mdx/docs/charts/guides/ai-agents.md 301
 /charts/docs/llms.txt /docs/charts/llms.txt 301
 /charts/docs/llms-full.txt /docs/charts/llms-full.txt 301
+/charts/llms.txt /docs/charts/llms.txt 301
+/charts/llms-full.txt /docs/charts/llms-full.txt 301
 /charts/robots.txt /robots.txt 301
 /charts/sitemap.xml /sitemap.xml 301
-/charts/docs/markdown/chart-components/* /llms.mdx/docs/charts/building-blocks/:splat 301
-/charts/docs/markdown/* /llms.mdx/docs/charts/:splat 301
-/charts/docs/examples/* /docs/charts/ 301
-/charts/docs/chart-components/* /docs/charts/building-blocks/:splat 301
-/charts/docs/* /docs/charts/:splat 301
+
+/r /r/registry.json 302
+/r/ /r/registry.json 302
+
+# Each library's llms.txt, built under /llms.mdx by Fumadocs' llms() sections.
+/docs/:section/llms.txt /llms.mdx/docs/:section/llms.txt 200
+/docs/:section/llms-full.txt /llms.mdx/docs/:section/llms-full.txt 200
+
+# Anything else under /charts.
 /charts/* /docs/charts/:splat 301
