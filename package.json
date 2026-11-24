@@ -18,7 +18,7 @@
     "components": "node scripts/install-components.mjs"
   },
   "dependencies": {
-    "@kind-ui/agent-ui": "0.7.0",
+    "@kind-ui/agent-ui": "0.7.1",
     "@kind-ui/charts": "0.5.1",
     "@ui-sdk/core": "0.1.0-beta.1",
     "@ui-sdk/react": "0.1.0-beta.1",
