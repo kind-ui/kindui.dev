@@ -4,7 +4,7 @@
     "title": "Agent UI",
     "hubTitle": "Agent UI: AI chat components for React, Vue, Svelte, Solid and Web Components",
     "tag": "v{version}",
-    "version": "0.7.2",
+    "version": "0.8.0",
     "package": "@kind-ui/agent-ui",
     "docs": "apps/docs",
     "paths": [
