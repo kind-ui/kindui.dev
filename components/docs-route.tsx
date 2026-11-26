@@ -17,6 +17,7 @@ import { getMDXComponents } from "@/components/mdx";
 import type { agentUiSource } from "@/lib/agent-ui-source";
 import type { chartsSource } from "@/lib/charts-source";
 import { JsonLd } from "@/lib/json-ld";
+import { shareImage } from "@/lib/link-previews";
 import type { overviewSource } from "@/lib/overview-source";
 import type { Section } from "@/lib/sections";
 import { appName, docsRoute, getPageImageUrl, hubTitle, libraryTitle, origin, sourceUrl } from "@/lib/shared";
@@ -92,6 +93,12 @@ export function createDocsRoute(source: DocsSource, section?: Section) {
 
     async generateMetadata(props: Props): Promise<Metadata> {
       const page = await getPage(props);
+      const images = shareImage(page.url) ?? {
+        url: getPageImageUrl(page).url,
+        width: 1200,
+        height: 630,
+        alt: page.data.title,
+      };
       return {
         // A library's pages name the library rather than the site, since each has its own "Get Started".
         title: {
@@ -102,11 +109,8 @@ export function createDocsRoute(source: DocsSource, section?: Section) {
           canonical: page.url,
           types: { "text/markdown": `/llms.mdx${page.url}.md` },
         },
-        openGraph: {
-          url: page.url,
-          siteName: appName,
-          images: getPageImageUrl(page).url,
-        },
+        openGraph: { url: page.url, siteName: appName, images },
+        twitter: { card: "summary_large_image", images },
       };
     },
   };

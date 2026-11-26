@@ -1,0 +1,35 @@
+{
+  "domain": "kindui.dev",
+  "entries": [
+    {
+      "id": "home",
+      "path": "/",
+      "title": "Ship agent interfaces in React that your agents can operate.",
+      "group": "Pages",
+      "template": "home",
+      "theme": "light",
+      "alt": "Kind UI: ship agent interfaces in React that your agents can operate. Beside it, an agent's steps and an approval request built with Agent UI.",
+      "version": "3aa8fcd3fca5"
+    },
+    {
+      "id": "docs-agent-ui",
+      "path": "/docs/agent-ui",
+      "title": "Agent UI",
+      "group": "Docs",
+      "template": "agent-ui",
+      "theme": "light",
+      "alt": "Agent UI: AI chat components for React, Vue, Svelte, Solid and Web Components. Beside it, a conversation built with them.",
+      "version": "7c7291acb1e2"
+    },
+    {
+      "id": "docs-charts",
+      "path": "/docs/charts",
+      "title": "Charts",
+      "group": "Docs",
+      "template": "charts",
+      "theme": "light",
+      "alt": "Kind UI Charts: interactive React charts. Beside it, a bar chart, activity rings and a donut chart.",
+      "version": "43c2f612d879"
+    }
+  ]
+}
