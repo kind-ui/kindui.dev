@@ -7,7 +7,7 @@
       "title": "Ship interfaces\nyour agents can\noperate.",
       "group": "Pages",
       "template": "home",
-      "alt": "Kind UI: ship interfaces your agents can operate. Beside it, an agent fixing a flaky test, running npm test and asking to open a pull request, with the agent's cursor on Approve.",
+      "scene": "Beside it, an agent fixing a flaky test, running npm test and asking to open a pull request, with the agent's cursor on Approve.",
       "version": "c0c888735bd1"
     },
     {
@@ -16,7 +16,7 @@
       "title": "Chat components\nyour agents can\noperate.",
       "group": "Docs",
       "template": "agent-ui",
-      "alt": "Kind UI Agent UI: chat components your agents can operate. Beside it, an agent planning a weekend in Lisbon, with its steps and a budget table.",
+      "scene": "Beside it, an agent planning a weekend in Lisbon, with its steps and a budget table.",
       "version": "aac61f5563c7"
     },
     {
@@ -25,7 +25,7 @@
       "title": "React charts\nyour agents can\nuse.",
       "group": "Docs",
       "template": "charts",
-      "alt": "Kind UI Charts: React charts your agents can use. Beside it, a dashboard with a bar chart, activity rings and a donut chart.",
+      "scene": "Beside it, a dashboard with a bar chart, activity rings and a donut chart.",
       "version": "78907b90b225"
     }
   ]

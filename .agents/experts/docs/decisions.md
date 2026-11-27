@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `0d839230fbc965ef34124c0af082b511ab23b738` (Agent UI 0.8.0)
+Last reviewed: `6e945e4` (share images)
 
 ## Settled
 
@@ -20,6 +20,7 @@ Last reviewed: `0d839230fbc965ef34124c0af082b511ab23b738` (Agent UI 0.8.0)
 
 ## Resolved
 
+- **Generated docs share images.** The dots are an SVG pattern (the image renderer drops a small repeating gradient at 1200×630), and pages with a hand-made image get no generated one.
 - **Every docs page loaded the Charts examples and their chart library.** Each root has its own route, layout and loader (`lib/<root>-source.ts`); the tabs are listed in `components/docs-layout.tsx`.
 - **"Edit on GitHub" pointed at this repo.** `sourceUrl` (`lib/shared.ts`) links library pages to the library's repo at its pinned tag.
 - **Agent UI 0.7.0 read its examples from `process.cwd()`.** 0.7.1 takes the docs app: `libraries/agent-ui.frameworks.ts` passes it to `exampleFiles`, and the remark plugin uses `file.cwd`, so the `process.cwd()` shim is gone.

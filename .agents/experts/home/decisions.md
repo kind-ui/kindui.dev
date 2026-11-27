@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `0d839230fbc965ef34124c0af082b511ab23b738` (Agent UI 0.8.0)
+Last reviewed: `6e945e4` (share images)
 
 ## Settled
 
@@ -28,12 +28,13 @@ Last reviewed: `0d839230fbc965ef34124c0af082b511ab23b738` (Agent UI 0.8.0)
 - **Agent UI's stylesheet covers all 56 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows 19. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
 - **Reveal ships a 12px offset in the server HTML,** so reduced-motion users see each section jump 12px once on hydration. Moving the offset into CSS under `prefers-reduced-motion: no-preference` would remove it.
 - **The library sections' "more" pills (`MoreRow` in `hero.tsx`), the stage and the stickers still ship `opacity:0` in the server HTML.** None is the LCP element; recheck if one becomes it. Headings and the hero (`rise`, Reveal) animate only transform.
-- **The homepage OG image uses Fumadocs' default template,** like the docs pages, not the homepage's look.
+- **The share images (`public/og/*.png`) are 300–480 KB.** WhatsApp reportedly drops `og:image` files over about 300 KB (undocumented). A 1× capture or `oxipng` would bring them under it.
 - **Replay does nothing visible under reduced motion**, the same as the stage's Replay, since both already show the finished state.
 - **The webpack build may no longer be needed.** It was for `components/ui`'s `./name.js` imports, which Agent UI 0.7.2 dropped; a Turbopack build of 0.7.2 rendered the homepage and docs. Before switching (`--webpack` in `package.json`, the `next.config.mjs` webpack block, `AGENTS.md`, the spec), run the e2e suites on it and compare bundle sizes.
 
 ## Resolved
 
+- **The homepage OG image used Fumadocs' default template.** `/`, `/docs/agent-ui` and `/docs/charts` now have hand-made share images from the dev-only `/link-previews` tool, and alt text is built from each title so it can't go stale.
 - **The favicon was 211 KB.** `oxipng -o max --strip safe` cut it to 150 KB with identical pixels; it's still 512×512.
 - **The homepage tagline was written three times.** `homeTagline` and `homeDescription` (`lib/shared.ts`) now feed the description, OG text, OG image and JSON-LD.
 - **Every grid tile's example loaded up front.** Each tile now loads its example with `next/dynamic` once it nears the viewport (`components/agent/components-grid.tsx`), so the grid's examples aren't in `/`'s HTML or first-load JavaScript: about 669 KB gzip at 0.6.0 with 19 tiles, down from about 721 KB at 0.4.0 with 17.

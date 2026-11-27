@@ -31,6 +31,7 @@ function Editor({ entries }: { entries: LinkPreview[] }) {
   const [drafts, setDrafts] = useState(entries);
   const [view, setView] = useState("all");
   const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const update = (id: string, change: Partial<LinkPreview>) =>
     setDrafts((list) => list.map((item) => (item.id === id ? { ...item, ...change } : item)));
@@ -38,19 +39,26 @@ function Editor({ entries }: { entries: LinkPreview[] }) {
   const current = drafts.find((item) => item.id === view);
 
   async function save(list: LinkPreview[]) {
+    setSaving(true);
     setNote(list.length > 1 ? `Saving ${list.length} images…` : "Saving…");
-    const response = await fetch("/link-previews/save/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-link-previews": "1" },
-      body: JSON.stringify(list),
-    });
-    const body = await response.json();
-    if (!response.ok) return setNote(body.error);
-    const adopt = (items: LinkPreview[]) =>
-      items.map((item) => body.entries.find((entry: LinkPreview) => entry.id === item.id) ?? item);
-    setSaved(adopt);
-    setDrafts(adopt);
-    setNote("Saved.");
+    try {
+      const response = await fetch("/link-previews/save/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-link-previews": "1" },
+        body: JSON.stringify(list),
+      });
+      const body = await response.json();
+      if (!response.ok) return setNote(body.error);
+      const adopt = (items: LinkPreview[]) =>
+        items.map((item) => body.entries.find((entry: LinkPreview) => entry.id === item.id) ?? item);
+      setSaved(adopt);
+      setDrafts(adopt);
+      setNote("Saved.");
+    } catch {
+      setNote("The save didn’t reach the dev server. Your drafts are still here; try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -82,7 +90,7 @@ function Editor({ entries }: { entries: LinkPreview[] }) {
           <div className="ml-auto">
             <button
               type="button"
-              disabled={!pending.length}
+              disabled={saving || !pending.length}
               onClick={() => save(current ? [current] : pending)}
               className="rounded-full bg-foreground px-4 py-1.5 font-medium text-background disabled:opacity-40"
             >

@@ -2,10 +2,16 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
+import { shareImage } from "@/lib/link-previews";
 import { getPageImageUrl, libraryTitle } from "@/lib/shared";
 import { source } from "@/lib/source";
 
 export const revalidate = false;
+
+// An SVG pattern, since the image renderer drops a small repeating gradient at 1200×630.
+const dots = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><pattern id="d" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.4" fill="#ffffff26"/></pattern></defs><rect width="1200" height="630" fill="url(#d)"/></svg>',
+)}`;
 
 const fonts = path.join(process.cwd(), "node_modules/geist/dist/fonts/geist-sans");
 
@@ -26,6 +32,7 @@ export async function GET(_req: Request, { params }: RouteContext<"/og/docs/[...
   return new ImageResponse(
     <div
       style={{
+        position: "relative",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -33,13 +40,13 @@ export async function GET(_req: Request, { params }: RouteContext<"/og/docs/[...
         height: "100%",
         padding: 56,
         backgroundColor: "#050506",
-        backgroundImage:
-          "radial-gradient(ellipse 50% 60% at 85% 100%, #9a63f640, transparent 70%), radial-gradient(#ffffff26 1.3px, transparent 1.8px)",
-        backgroundSize: "1200px 630px, 22px 22px",
+        backgroundImage: "radial-gradient(ellipse 50% 60% at 85% 100%, #9a63f640, transparent 70%)",
         color: "#f5f5f5",
         fontFamily: "Geist",
       }}
     >
+      {/* biome-ignore lint/performance/noImgElement: drawn by the image renderer, not the browser. */}
+      <img src={dots} alt="" width={1200} height={630} style={{ position: "absolute", top: 0, left: 0 }} />
       <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 40, letterSpacing: -2.6 }}>
         {/* biome-ignore lint/performance/noImgElement: drawn by the image renderer, not the browser. */}
         <img src={`data:image/png;base64,${blossom.toString("base64")}`} alt="" width={40} height={40} />
@@ -60,7 +67,6 @@ export async function GET(_req: Request, { params }: RouteContext<"/og/docs/[...
               maxWidth: 1000,
               fontSize: 32,
               lineHeight: 1.3,
-              letterSpacing: -0.6,
               color: "#909090",
               lineClamp: 2,
             }}
@@ -83,8 +89,12 @@ export async function GET(_req: Request, { params }: RouteContext<"/og/docs/[...
 }
 
 export function generateStaticParams() {
-  return source.getPages().map((page) => ({
-    lang: page.locale,
-    slug: getPageImageUrl(page).segments,
-  }));
+  // Pages with a hand-made share image (`og-images.json`) don't need a generated one.
+  return source
+    .getPages()
+    .filter((page) => !shareImage(page.url))
+    .map((page) => ({
+      lang: page.locale,
+      slug: getPageImageUrl(page).segments,
+    }));
 }

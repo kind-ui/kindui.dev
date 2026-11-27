@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `0d839230fbc965ef34124c0af082b511ab23b738` (Agent UI 0.8.0)
+Last reviewed: `6e945e4` (share images)
 
 ## Settled
 
@@ -16,6 +16,7 @@ Last reviewed: `0d839230fbc965ef34124c0af082b511ab23b738` (Agent UI 0.8.0)
 - **The registry hash comes from the same release as the archive,** and the docs are cloned by tag. That catches a corrupt download, not a replaced asset or a moved tag; immutable releases on agent-ui cover both (`v0.5.0` and `v0.6.0` are immutable). Charts' releases must be immutable too; `@kind-ui/charts@0.5.0` isn't. Pinning a hash and commit in `libraries.json` would stop Renovate from bumping it.
 - **`npx shadcn@4.23.0` pins shadcn but not its dependencies,** so the components check could drift if one of them changes.
 - **`serveSite` in `e2e/site.mjs` has no startup deadline.** It fails fast when Wrangler exits, but a Wrangler that stays up without serving would poll until CI's 30-minute timeout. A ~60 s deadline that kills the process group would fix it.
+- **`app/og/docs/` reads Geist's TTFs from `node_modules/geist/dist/fonts/`,** an internal path on a caret range. A move would fail the build loudly; pin `geist` or vendor the three files if it does.
 
 ## Resolved
 
