@@ -9,15 +9,16 @@ export const revalidate = false;
 
 const fonts = path.join(process.cwd(), "node_modules/geist/dist/fonts/geist-sans");
 
-/** A docs page's share image: the share images' type-only layout, in the site's own font and colors. */
+/** A docs page's share image: the hand-made share images' dark dot field, type only. */
 export async function GET(_req: Request, { params }: RouteContext<"/og/docs/[...slug]">) {
   const { slug } = await params;
   const page = source.getPage(slug.slice(0, -1));
   if (!page) notFound();
 
-  const [regular, medium, blossom] = await Promise.all([
+  const [regular, medium, semibold, blossom] = await Promise.all([
     readFile(path.join(fonts, "Geist-Regular.ttf")),
     readFile(path.join(fonts, "Geist-Medium.ttf")),
+    readFile(path.join(fonts, "Geist-SemiBold.ttf")),
     readFile(path.join(process.cwd(), "public/cherry-blossom.png")),
   ]);
   const library = libraryTitle(page.type);
@@ -31,8 +32,11 @@ export async function GET(_req: Request, { params }: RouteContext<"/og/docs/[...
         width: "100%",
         height: "100%",
         padding: 56,
-        background: "#fff",
-        color: "#242424",
+        backgroundColor: "#050506",
+        backgroundImage:
+          "radial-gradient(ellipse 50% 60% at 85% 100%, #9a63f640, transparent 70%), radial-gradient(#ffffff26 1.3px, transparent 1.8px)",
+        backgroundSize: "1200px 630px, 22px 22px",
+        color: "#f5f5f5",
         fontFamily: "Geist",
       }}
     >
@@ -43,10 +47,10 @@ export async function GET(_req: Request, { params }: RouteContext<"/og/docs/[...
           <span style={{ fontWeight: 500 }}>kind</span>
           <span style={{ opacity: 0.55 }}>ui</span>
         </span>
-        {library && <span style={{ color: "#767676", letterSpacing: -1 }}>/ {library}</span>}
+        {library && <span style={{ color: "#909090", letterSpacing: -1 }}>/ {library}</span>}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-        <div style={{ fontSize: 96, fontWeight: 500, lineHeight: 1, letterSpacing: -5.3 }}>
+        <div style={{ fontSize: 96, fontWeight: 600, lineHeight: 1, letterSpacing: -5.3 }}>
           {page.data.title}
         </div>
         {page.data.description && (
@@ -57,7 +61,7 @@ export async function GET(_req: Request, { params }: RouteContext<"/og/docs/[...
               fontSize: 32,
               lineHeight: 1.3,
               letterSpacing: -0.6,
-              color: "#767676",
+              color: "#909090",
               lineClamp: 2,
             }}
           >
@@ -72,6 +76,7 @@ export async function GET(_req: Request, { params }: RouteContext<"/og/docs/[...
       fonts: [
         { name: "Geist", data: regular, weight: 400 },
         { name: "Geist", data: medium, weight: 500 },
+        { name: "Geist", data: semibold, weight: 600 },
       ],
     },
   );

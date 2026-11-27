@@ -4,7 +4,7 @@ import type { LinkPreview } from "@/lib/link-previews";
 import { Frame } from "./frames";
 
 /**
- * The dev-only link preview tool at /link-previews: edit each page's title and theme, then save its PNG.
+ * The dev-only link preview tool at /link-previews: edit each page's title, then save its PNG.
  * `?frame=<entry>` draws one bare frame for the save endpoint to capture.
  */
 export function LinkPreviewsTool({ entries }: { entries: LinkPreview[] }) {
@@ -24,8 +24,7 @@ function decodeBase64Url(text: string) {
   return new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
 }
 
-const isDraft = (draft: LinkPreview, saved: LinkPreview) =>
-  !saved.version || draft.title !== saved.title || draft.theme !== saved.theme;
+const isDraft = (draft: LinkPreview, saved: LinkPreview) => !saved.version || draft.title !== saved.title;
 
 function Editor({ entries }: { entries: LinkPreview[] }) {
   const [saved, setSaved] = useState(entries);
@@ -80,22 +79,7 @@ function Editor({ entries }: { entries: LinkPreview[] }) {
         <header className="mb-6 flex items-center gap-3">
           <h1 className="font-medium">{current ? current.path : "All pages"}</h1>
           <span className="text-muted-foreground">{note}</span>
-          <div className="ml-auto flex gap-2">
-            {current && (
-              <div className="flex rounded-full border border-border p-0.5">
-                {(["light", "dark"] as const).map((theme) => (
-                  <button
-                    key={theme}
-                    type="button"
-                    aria-pressed={current.theme === theme}
-                    onClick={() => update(current.id, { theme })}
-                    className="rounded-full px-3 py-1 capitalize aria-pressed:bg-accent"
-                  >
-                    {theme}
-                  </button>
-                ))}
-              </div>
-            )}
+          <div className="ml-auto">
             <button
               type="button"
               disabled={!pending.length}
@@ -109,11 +93,17 @@ function Editor({ entries }: { entries: LinkPreview[] }) {
         {current ? (
           <>
             <Scaled scale={0.75}>
-              <Frame entry={current} onTitle={(title) => update(current.id, { title })} />
+              <Frame entry={current} />
             </Scaled>
-            <p className="mt-3 text-muted-foreground">
-              Click the title to edit it. Saves public/og/{current.id}.png.
-            </p>
+            <label className="mt-4 flex w-[900px] flex-col gap-1.5 text-muted-foreground">
+              Title: one line per row, and the last row is purple. Saves public/og/{current.id}.png.
+              <textarea
+                rows={3}
+                value={current.title}
+                onChange={(event) => update(current.id, { title: event.target.value })}
+                className="rounded-xl border border-border bg-background p-3 text-foreground"
+              />
+            </label>
           </>
         ) : (
           <div className="flex flex-wrap gap-6">

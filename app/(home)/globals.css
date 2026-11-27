@@ -15,9 +15,7 @@
   --color-stage: var(--stage);
 }
 
-/* `[data-theme="light"]` lets a light share image frame sit inside a dark page in the /link-previews tool. */
-:root,
-[data-theme="light"] {
+:root {
   --background: #fff;
   --foreground: #242424;
   --muted: #f5f5f5;

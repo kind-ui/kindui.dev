@@ -29,8 +29,7 @@ export async function POST(request: Request) {
     const title = item.title?.trim();
     if (!title || title.length > 200)
       return refuse(`Give ${saved.path} a title of at most 200 characters.`, 400);
-    if (item.theme !== "light" && item.theme !== "dark") return refuse("Choose light or dark.", 400);
-    drafts.push({ ...saved, title, theme: item.theme });
+    drafts.push({ ...saved, title });
   }
 
   try {
@@ -60,7 +59,7 @@ async function capture(origin: string, entries: LinkPreview[]) {
       const page = await browser.newPage({
         viewport: { width: 1200, height: 630 },
         deviceScaleFactor: 2,
-        colorScheme: entry.theme as "light" | "dark",
+        colorScheme: "dark",
         reducedMotion: "reduce",
       });
       page.setDefaultTimeout(120_000);

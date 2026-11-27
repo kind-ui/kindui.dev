@@ -112,7 +112,7 @@ function FrameworkPill() {
   );
 }
 
-export function ChatGlyph() {
+function ChatGlyph() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className="pill-icon">
       <path
