@@ -39,7 +39,7 @@ const owners = {
     /^next\.config\.mjs$/,
     /^package(-lock)?\.json$/,
     /^wrangler\.jsonc$/,
-    /^(libraries|renovate|components)\.json$/,
+    /^(libraries|components)\.json$/,
     /^(biome|tsconfig)\.json$/,
     /^\.(lycheeignore|nvmrc|gitignore)$/,
     /^public\/(_headers|_redirects)$/,
