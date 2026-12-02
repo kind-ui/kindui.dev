@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `0d839230fbc965ef34124c0af082b511ab23b738` (Agent UI 0.8.0)
+Last reviewed: `79ba2a39914f2764abead06c787fa48293e141c1` (footer pattern)
 
 ## Settled
 
@@ -42,3 +42,4 @@ Last reviewed: `0d839230fbc965ef34124c0af082b511ab23b738` (Agent UI 0.8.0)
 ## Revisit
 
 Nothing yet.
+- **The footer pattern loaded up front.** `BloomPattern` now loads with `next/dynamic` once the footer nears the viewport (`components/footer-pattern.tsx`), so its 11 KB srcdoc string isn't in `/`'s first-load JavaScript.
