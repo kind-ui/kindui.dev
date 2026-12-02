@@ -10,9 +10,18 @@ const options = [
   { key: "system", label: "System", Icon: Monitor },
 ] as const;
 
+// See components/docs-provider.tsx: the client copy of the theme script is marked as data.
+const scriptProps = typeof window === "undefined" ? undefined : { type: "application/json" };
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
-    <NextThemeProvider attribute="data-theme" defaultTheme="system" enableSystem storageKey="theme">
+    <NextThemeProvider
+      attribute="data-theme"
+      defaultTheme="system"
+      enableSystem
+      storageKey="theme"
+      scriptProps={scriptProps}
+    >
       {children}
     </NextThemeProvider>
   );
