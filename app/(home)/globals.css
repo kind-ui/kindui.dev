@@ -273,19 +273,12 @@ body {
 .footer-pattern {
   /* Matches the pattern document's scheme; a mismatch paints an opaque backdrop behind the iframe. */
   color-scheme: light;
-  opacity: 0.55;
-  mask-image: radial-gradient(ellipse 65% 110% at 50% 100%, #000 25%, transparent 95%);
-}
-.footer-pattern iframe {
-  opacity: 0;
-  transition: opacity 0.8s ease-out;
-}
-.footer-pattern[data-loaded="true"] iframe {
-  opacity: 1;
+  opacity: 0.95;
+  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.35) 25%, rgb(0 0 0 / 0.85) 45%, #000 60%);
 }
 [data-theme="dark"] {
   .footer-pattern {
-    opacity: 0.45;
+    opacity: 0.85;
   }
 }
 
@@ -300,8 +293,5 @@ body {
   .typing-dots span,
   .hero-rise {
     animation: none;
-  }
-  .footer-pattern iframe {
-    transition: none;
   }
 }
