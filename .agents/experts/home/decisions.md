@@ -2,9 +2,11 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `0d839230fbc965ef34124c0af082b511ab23b738` (Agent UI 0.8.0)
+Last reviewed: `78948cb6836089e00541d27060d77b4cb990d30c` (footer clouds)
 
 ## Settled
+
+- **The footer pattern loads at idle on every visit, not on scroll** (user's request): it must already be running when someone reaches the footer. Its iframe stays hidden (not rendered) while the footer is far off-screen. Hover is on the cloud and wisp layers only; hover on every layer cost about twice as much per frame.
 
 - The wordmark lives in `components/brand/` and both layouts import it, so the docs logo matches the homepage's exactly (user's request). Neither imports anything else of the other's.
 - Everything in the spec's "Decisions" section.
@@ -42,3 +44,4 @@ Last reviewed: `0d839230fbc965ef34124c0af082b511ab23b738` (Agent UI 0.8.0)
 ## Revisit
 
 Nothing yet.
+- **The footer pattern loaded up front.** The cloud pattern now loads with `next/dynamic` once the page is idle (`components/footer-pattern.tsx`), so its srcdoc isn't in `/`'s first-load JavaScript.

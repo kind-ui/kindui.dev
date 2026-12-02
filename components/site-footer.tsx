@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { siX } from "simple-icons";
 import { links } from "@/lib/links";
 import { GitHubMark, Wordmark } from "./brand/wordmark";
+import { FooterPattern } from "./footer-pattern";
 
 const agent = (slug: string) => `${links.agentUiDocs}components/${slug}/`;
 const chart = (slug: string) => `${links.chartsDocs}components/${slug}/`;
@@ -69,16 +69,8 @@ const groups: { title: string; items: [string, string][]; all?: [string, string]
 
 export function SiteFooter() {
   return (
-    <footer className="relative isolate mt-24 overflow-hidden">
-      <Image
-        src="/footer-clouds.webp"
-        alt=""
-        aria-hidden
-        width={1920}
-        height={280}
-        className="footer-art absolute inset-x-0 bottom-0 -z-10 h-[280px] w-full object-cover object-bottom"
-      />
-      <div className="mx-auto max-w-[1400px] px-5 pt-20 pb-24 sm:px-9">
+    <footer className="mt-24 overflow-hidden">
+      <div className="pointer-events-none relative z-10 mx-auto max-w-[1400px] px-5 pt-20 pb-10 sm:px-9 [&_a]:pointer-events-auto">
         <div className="grid gap-14 lg:grid-cols-[minmax(220px,1fr)_3.5fr]">
           <div>
             <a href="/" className="inline-flex items-center gap-2 text-[32px] leading-none">
@@ -144,6 +136,7 @@ export function SiteFooter() {
           </nav>
         </div>
       </div>
+      <FooterPattern />
     </footer>
   );
 }
