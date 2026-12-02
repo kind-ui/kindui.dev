@@ -270,12 +270,15 @@ body {
   }
 }
 
-.footer-art {
-  mask-image: linear-gradient(to bottom, transparent, #000 85%);
+.footer-pattern {
+  /* Matches the pattern document's scheme; a mismatch paints an opaque backdrop behind the iframe. */
+  color-scheme: light;
+  opacity: 0.95;
+  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.35) 25%, rgb(0 0 0 / 0.85) 45%, #000 60%);
 }
 [data-theme="dark"] {
-  .footer-art {
-    filter: grayscale(1) invert(1) sepia(1) saturate(4) hue-rotate(175deg) brightness(0.62);
+  .footer-pattern {
+    opacity: 0.85;
   }
 }
 
