@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `6e945e4` (share images)
+Last reviewed: `541baa2bafe9a8ef6fbf6e1a3ec1eaa501761130` (Agent UI 0.9.0)
 
 ## Settled
 
@@ -17,6 +17,7 @@ Last reviewed: `6e945e4` (share images)
 - **Agent UI's frameworks and both package names are written out** in `hubTitle` (`libraries.json`) and `llmsIntro` (`lib/source.ts`); check both on a library bump.
 - **The overview's `/llms.mdx/docs/llms.txt` exists only because `(overview)/meta.json` lists `index`**, so the `section` check `folder.index?.url !== "/docs"` never matches; its comment says the opposite. The overview pages' `describedby` links to that file.
 - **Relative `.mdx` links in the `/llms.mdx/**.md` output don't resolve there.** Library pages link `./components/line.mdx`; the processed Markdown keeps it. Affects Agent UI and Charts alike.
+- **Every Agent UI page loads the guides' AI SDK code** (0.9.0): a shared chunk of about 166 KB gzipped, used only by the two guide previews. Split it so only the guide pages load it.
 
 ## Resolved
 
