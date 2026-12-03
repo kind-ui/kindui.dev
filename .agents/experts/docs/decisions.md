@@ -21,6 +21,7 @@ Last reviewed: `541baa2bafe9a8ef6fbf6e1a3ec1eaa501761130` (Agent UI 0.9.0)
 
 ## Resolved
 
+- **Per-page docs share images.** Every docs page now uses one static Docs card (`public/og/docs.png`); the generated `app/og/docs/` route is gone.
 - **Every docs page loaded the Charts examples and their chart library.** Each root has its own route, layout and loader (`lib/<root>-source.ts`); the tabs are listed in `components/docs-layout.tsx`.
 - **"Edit on GitHub" pointed at this repo.** `sourceUrl` (`lib/shared.ts`) links library pages to the library's repo at its pinned tag.
 - **Agent UI 0.7.0 read its examples from `process.cwd()`.** 0.7.1 takes the docs app: `libraries/agent-ui.frameworks.ts` passes it to `exampleFiles`, and the remark plugin uses `file.cwd`, so the `process.cwd()` shim is gone.

@@ -1,0 +1,23 @@
+{
+  "domain": "kindui.dev",
+  "entries": [
+    {
+      "id": "home",
+      "path": "/",
+      "title": "Ship interfaces\nyour agents can\noperate.",
+      "group": "Pages",
+      "template": "home",
+      "scene": "Beside it, an agent fixing a flaky test, running npm test and asking to open a pull request, with the agent's cursor on Approve.",
+      "version": "c0c888735bd1"
+    },
+    {
+      "id": "docs",
+      "path": "/docs",
+      "title": "Docs",
+      "group": "Docs",
+      "template": "docs",
+      "scene": "",
+      "version": "54f5cc58aab0"
+    }
+  ]
+}

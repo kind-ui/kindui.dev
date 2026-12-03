@@ -1,4 +1,5 @@
 import { createMDX } from "fumadocs-mdx/next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 
 const withMDX = createMDX();
 
@@ -18,4 +19,11 @@ const config = {
   },
 };
 
-export default withMDX(config);
+// `*.dev.tsx` and `*.dev.ts` files (the link preview tool) exist only on the dev server, never in a build.
+export default function nextConfig(phase) {
+  const dev = phase === PHASE_DEVELOPMENT_SERVER;
+  return withMDX({
+    ...config,
+    pageExtensions: dev ? ["dev.tsx", "dev.ts", "tsx", "ts", "jsx", "js"] : ["tsx", "ts", "jsx", "js"],
+  });
+}
