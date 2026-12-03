@@ -20,7 +20,7 @@ import { JsonLd } from "@/lib/json-ld";
 import { shareImage } from "@/lib/link-previews";
 import type { overviewSource } from "@/lib/overview-source";
 import type { Section } from "@/lib/sections";
-import { appName, docsRoute, getPageImageUrl, hubTitle, libraryTitle, origin, sourceUrl } from "@/lib/shared";
+import { appName, docsRoute, hubTitle, libraryTitle, origin, sourceUrl } from "@/lib/shared";
 
 type DocsSource = typeof overviewSource | typeof agentUiSource | typeof chartsSource;
 
@@ -93,12 +93,7 @@ export function createDocsRoute(source: DocsSource, section?: Section) {
 
     async generateMetadata(props: Props): Promise<Metadata> {
       const page = await getPage(props);
-      const images = shareImage(page.url) ?? {
-        url: getPageImageUrl(page).url,
-        width: 1200,
-        height: 630,
-        alt: page.data.title,
-      };
+      const images = shareImage(docsRoute);
       return {
         // A library's pages name the library rather than the site, since each has its own "Get Started".
         title: {

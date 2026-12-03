@@ -45,10 +45,10 @@ Run `lint` and `typecheck` while you work, and `build` when you touch pages, con
 
 ## Share images
 
-The home page, `/docs/agent-ui` and `/docs/charts` have hand-tuned share images, made in the Link previews tool and saved as static files. Every other docs page gets `app/og/docs/`'s generated image.
+Two share images, made in the Link previews tool and saved as static files: the home page's, and one that says Docs, which every docs page uses (`shareImage("/docs")` in `components/docs-route.tsx`).
 
 - The tool is `http://localhost:3000/link-previews` on `npm run dev`. Its files end in `.dev.tsx` and `.dev.ts`, which only the dev server loads (`next.config.mjs`), so it never ships. Saving captures each frame with Playwright and writes `public/og/<id>.png` and `og-images.json`.
-- When you add, rename or remove one of these pages, update `og-images.json` in the same change: add an entry with a stable `id`, its path, title, template and `scene` (what the image shows beside the title, for its alt text); change only `path` when a page moves; remove the entry when a page is deleted. Then open the tool, check the image and save it. Re-save when its frame (`components/link-previews/frames.tsx`) or title changes. A title's `\n` breaks a line, and its last line is purple.
+- To give another page its own image, or when one of these pages moves or is removed, update `og-images.json` in the same change: add an entry with a stable `id`, its path, title, template and `scene` (what the image shows beside the title, for its alt text); change only `path` when a page moves; remove the entry when a page is deleted. Then open the tool, check the image and save it. Re-save when its frame (`components/link-previews/frames.tsx`) or title changes. A title's `\n` breaks a line, and its last line is purple.
 - Pages get the tags from `shareImage(path)` in `lib/link-previews.ts`. Never report a share image as done until its file exists.
 
 <!-- BEGIN:nextjs-agent-rules -->

@@ -1,6 +1,7 @@
 # Charts used to live at /charts (gallery) and /charts/docs (docs, with Markdown copies under markdown/).
 # Each old page redirects to its new home. Exact rules must come before any rule with a splat or placeholder,
 # or Wrangler deploys them as dynamic rules, which the catch-all below would override in production.
+# The old generated home share image, for previews platforms already cached.
 /og/image.png /og/home.png 301
 /charts /docs/charts/ 301
 /charts/ /docs/charts/ 301
@@ -134,3 +135,6 @@
 
 # Anything else under /charts (old example files, assets): every old page has its own rule above.
 /charts/* /docs/charts/ 301
+
+# Generated docs share images that platforms may have cached.
+/og/docs/* /og/docs.png 301

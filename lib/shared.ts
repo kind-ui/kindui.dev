@@ -1,10 +1,8 @@
-import { createGetUrl } from "fumadocs-core/source";
 import libraries from "@/libraries.json";
 
 export const appName = "Kind UI";
 export const origin = "https://kindui.dev";
 export const docsRoute = "/docs";
-export const docsImageRoute = "/og/docs";
 
 /** The homepage's headline with the frameworks named, short enough for its OG image. */
 export const homeTagline =
@@ -35,12 +33,4 @@ export function libraryTitle(type: string) {
 export function hubTitle(url: string) {
   if (url === docsRoute) return `${appName} Docs`;
   return libraries[url.slice(docsRoute.length + 1) as keyof typeof libraries]?.hubTitle;
-}
-
-const getImageUrl = createGetUrl(docsImageRoute);
-
-export function getPageImageUrl(page: { slugs: string[]; locale?: string }) {
-  const segments = [...page.slugs, "image.png"];
-
-  return { segments, url: getImageUrl(segments, page.locale) };
 }

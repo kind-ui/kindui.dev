@@ -1,10 +1,7 @@
 "use client";
 import type { Approval } from "@kind-ui/agent-ui";
 import { Wordmark } from "@/components/brand/wordmark";
-import { LeadsDonutChart, OrdersBarChart, RingsTile } from "@/components/charts";
-import { Tile } from "@/components/hero";
 import { Confirmation } from "@/components/ui/confirmation";
-import { Markdown } from "@/components/ui/markdown";
 import { Message, MessageContent } from "@/components/ui/message";
 import {
   Step,
@@ -22,22 +19,12 @@ import type { LinkPreview } from "@/lib/link-previews";
 const purple = "#9a63f6";
 const grain = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")`;
 
-const pages = {
-  home: { label: undefined, footer: "React · Vue · Svelte · Solid · Web Components", Window: AgentWindow },
-  "agent-ui": {
-    label: "Agent UI",
-    footer: "React · Vue · Svelte · Solid · Web Components",
-    Window: ChatWindow,
-  },
-  charts: { label: "Charts", footer: "React · Built on Recharts and Motion", Window: ChartsWindow },
-};
-
 /**
- * One share image: a 1200×630 frame on a dark dot field, the page's title on the left (its last line in purple)
- * and the page's own components in an app window on the right.
+ * One share image: a 1200×630 frame on a dark dot field. The home card has its headline on the left (last line
+ * in purple) and an agent at work in an app window on the right; the docs card is the wordmark and its title.
  */
 export function Frame({ entry }: { entry: LinkPreview }) {
-  const { label, footer, Window } = pages[entry.template as keyof typeof pages];
+  const home = entry.template === "home";
   const lines = entry.title.split("\n");
   return (
     <div
@@ -52,29 +39,38 @@ export function Frame({ entry }: { entry: LinkPreview }) {
           {/* biome-ignore lint/performance/noImgElement: the capture needs the plain file, not an optimized copy. */}
           <img src="/cherry-blossom.png" alt="" width={36} height={36} />
           <Wordmark />
-          {label && <span className="tracking-[-0.03em] text-muted-foreground">/ {label}</span>}
         </div>
-        <p className="text-[64px] leading-[1.02] font-semibold tracking-[-0.055em]">
-          {lines.map((line, i) => (
-            <span
-              key={line}
-              className="block whitespace-nowrap"
-              style={i === lines.length - 1 ? { color: "#c29aff" } : {}}
-            >
-              {line}
-            </span>
-          ))}
-        </p>
-        <p className="text-[22px] tracking-[-0.01em] text-muted-foreground">{footer}</p>
+        {home ? (
+          <>
+            <p className="text-[64px] leading-[1.02] font-semibold tracking-[-0.055em]">
+              {lines.map((line, i) => (
+                <span
+                  key={line}
+                  className="block whitespace-nowrap"
+                  style={i === lines.length - 1 ? { color: "#c29aff" } : {}}
+                >
+                  {line}
+                </span>
+              ))}
+            </p>
+            <p className="text-[22px] tracking-[-0.01em] text-muted-foreground">
+              React · Vue · Svelte · Solid · Web Components
+            </p>
+          </>
+        ) : (
+          <p className="text-[150px] leading-[0.9] font-semibold tracking-[-0.06em]">{entry.title}</p>
+        )}
       </div>
-      <div className="absolute top-12 right-12 w-[540px] overflow-hidden rounded-[22px] border border-white/10 bg-[#0b0b0c] shadow-[0_50px_100px_-20px_#000,0_0_0_1px_#000]">
-        <Window />
-      </div>
+      {home && (
+        <div className="absolute top-12 right-12 w-[540px] overflow-hidden rounded-[22px] border border-white/10 bg-[#0b0b0c] shadow-[0_50px_100px_-20px_#000,0_0_0_1px_#000]">
+          <AgentWindow />
+        </div>
+      )}
     </div>
   );
 }
 
-/** A dot matrix fading out from behind the window, with a low pool of brand light. */
+/** A dot matrix fading out toward the left, with a low pool of brand light. */
 function DotField() {
   return (
     <>
@@ -194,51 +190,5 @@ function AgentCursor() {
         Your agent
       </span>
     </div>
-  );
-}
-
-const plan = `A quiet weekend in Alfama fits your budget, with about €46 to spare.
-
-| Item | Cost |
-| :--- | ---: |
-| Flights for two | €280 |
-| Two nights in Alfama | €300 |
-| Food and trams | €174 |`;
-
-function ChatWindow() {
-  return (
-    <>
-      <TitleBar name="weekend-in-lisbon" status="Done · 9s" />
-      <div className="flex flex-col gap-3 p-5 text-[14px]">
-        <Ask text="Plan a quiet weekend in Lisbon for two in May, under €800." />
-        <Steps
-          steps={[
-            ["flights", "Searched flights for May 16–18", "1s"],
-            ["hotels", "Compared 6 hotels in Alfama", "3s"],
-            ["forecast", "Checked the forecast", "1s"],
-          ]}
-        />
-        <Markdown source={plan} />
-      </div>
-    </>
-  );
-}
-
-function ChartsWindow() {
-  return (
-    <>
-      <TitleBar name="store-dashboard" status="Live" />
-      <div className="grid grid-cols-2 gap-3 p-4 [zoom:0.72]">
-        <Tile title="Orders this week" stat="665" wide>
-          <OrdersBarChart />
-        </Tile>
-        <Tile title="Daily activity">
-          <RingsTile />
-        </Tile>
-        <Tile title="Leads by channel" stat="351">
-          <LeadsDonutChart />
-        </Tile>
-      </div>
-    </>
   );
 }

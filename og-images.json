@@ -11,22 +11,13 @@
       "version": "c0c888735bd1"
     },
     {
-      "id": "docs-agent-ui",
-      "path": "/docs/agent-ui",
-      "title": "Chat components\nyour agents can\noperate.",
+      "id": "docs",
+      "path": "/docs",
+      "title": "Docs",
       "group": "Docs",
-      "template": "agent-ui",
-      "scene": "Beside it, an agent planning a weekend in Lisbon, with its steps and a budget table.",
-      "version": "aac61f5563c7"
-    },
-    {
-      "id": "docs-charts",
-      "path": "/docs/charts",
-      "title": "React charts\nyour agents can\nuse.",
-      "group": "Docs",
-      "template": "charts",
-      "scene": "Beside it, a dashboard with a bar chart, activity rings and a donut chart.",
-      "version": "78907b90b225"
+      "template": "docs",
+      "scene": "",
+      "version": "54f5cc58aab0"
     }
   ]
 }

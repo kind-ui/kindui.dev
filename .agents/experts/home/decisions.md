@@ -34,7 +34,7 @@ Last reviewed: `6e945e4` (share images)
 
 ## Resolved
 
-- **The homepage OG image used Fumadocs' default template.** `/`, `/docs/agent-ui` and `/docs/charts` now have hand-made share images from the dev-only `/link-previews` tool, and alt text is built from each title so it can't go stale.
+- **The homepage OG image used Fumadocs' default template.** `/` and all docs pages (one Docs card) now have hand-made share images from the dev-only `/link-previews` tool, and alt text is built from each title so it can't go stale.
 - **The favicon was 211 KB.** `oxipng -o max --strip safe` cut it to 150 KB with identical pixels; it's still 512×512.
 - **The homepage tagline was written three times.** `homeTagline` and `homeDescription` (`lib/shared.ts`) now feed the description, OG text, OG image and JSON-LD.
 - **Every grid tile's example loaded up front.** Each tile now loads its example with `next/dynamic` once it nears the viewport (`components/agent/components-grid.tsx`), so the grid's examples aren't in `/`'s HTML or first-load JavaScript: about 669 KB gzip at 0.6.0 with 19 tiles, down from about 721 KB at 0.4.0 with 17.
