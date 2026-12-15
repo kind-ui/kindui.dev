@@ -20,7 +20,6 @@ const owners = {
       test: (file) =>
         file.startsWith("components/") && !docsComponents.test(file) && !file.startsWith("components/brand/"),
     },
-    /^examples\//,
     /^lib\/links\.ts$/,
     /^public\/(?!_headers$|_redirects$|\.assetsignore$)/,
   ],

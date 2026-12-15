@@ -4,10 +4,9 @@ export const appName = "Kind UI";
 export const origin = "https://kindui.dev";
 export const docsRoute = "/docs";
 
-/** The homepage's headline with the frameworks named, short enough for its OG image. */
-export const homeTagline =
-  "Ship agent interfaces in React, Vue, Svelte, Solid or Web Components that your agents can operate.";
-export const homeDescription = `${homeTagline} Open-source components, plus React charts.`;
+export const homeTitle = "Kind UI: Agent interface components for every framework";
+export const homeDescription =
+  "Open-source agent interface components for chat, tool calls, approvals and plans, in React, Vue, Svelte, Solid and Web Components. Built on UI SDK, and works with the AI SDK. Plus React charts.";
 
 export const gitConfig = {
   user: "kind-ui",

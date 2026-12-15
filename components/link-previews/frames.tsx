@@ -173,7 +173,10 @@ function AgentWindow() {
 /** The agent's pointer, labelled, resting on Approve: the agent works the same controls a person does. */
 function AgentCursor() {
   return (
-    <div className="pointer-events-none absolute flex flex-col items-start" style={{ left: 46, bottom: -28 }}>
+    <div
+      className="pointer-events-none absolute flex flex-col items-start"
+      style={{ left: 118, bottom: -28 }}
+    >
       <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden className="drop-shadow-[0_2px_4px_#0008]">
         <path
           d="M2 2l17 8.5-7.4 2-3.6 7.2z"

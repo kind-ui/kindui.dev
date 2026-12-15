@@ -13,7 +13,7 @@ Every piece of code here has a twin that already does it. Open it before you wri
 
 | You're writing | Start from |
 | --- | --- |
-| A homepage section | `components/features.tsx`, laid out by `components/sections.tsx` |
+| A homepage section | `components/home/agent-handoff.tsx`; a live example goes in `components/home/agent-examples.tsx`, shown on the wall by `components/home/tile.tsx` |
 | A homepage link | `lib/links.ts`; never a URL inline in a component |
 | A docs page | `content/docs/index.mdx`, ordered in `content/docs/meta.json` |
 | Docs shell, layout or route | The Fumadocs CLI output or the Fumadocs docs page for it (see [`fumadocs`](../fumadocs/SKILL.md)), not memory |

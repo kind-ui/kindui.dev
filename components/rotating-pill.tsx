@@ -1,7 +1,8 @@
 "use client";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { ease } from "./reveal";
+
+const ease = [0.22, 1, 0.36, 1] as const;
 
 export function RotatingPill<T extends string>({
   items,

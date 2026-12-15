@@ -9,6 +9,9 @@ export const links = {
   creator: "https://x.com/BhaveshChow",
   org: "https://github.com/kind-ui",
   llms: "/docs/charts/llms.txt",
+  agentUiLlms: "/docs/agent-ui/llms.txt",
   npmOrg: "https://www.npmjs.com/org/kind-ui",
   uiSdk: "https://ui-sdk.dev/",
+  mitLicense: "https://opensource.org/licenses/MIT",
+  agentUiComponent: (slug: string) => `/docs/agent-ui/components/${slug}/`,
 };
