@@ -26,6 +26,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: npm run lint
+      - run: npx audit-ci --config audit-ci.jsonc
       # Typecheck and build need each pinned library's site asset (scripts/fetch-libraries.mjs); skip them until every release has one.
       - id: libraries
         run: |

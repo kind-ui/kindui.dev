@@ -36,7 +36,7 @@ Run `lint` and `typecheck` while you work, and `build` when you touch pages, con
 
 ## Rules
 
-- `npx audit-ci --config audit-ci.jsonc` audits dependencies, failing on high severity. Run it locally; CI doesn't (`.github/CI.md`). Its allowlist holds only `GHSA-fc5q-39xc-vjpf` (picomatch ReDoS in build tooling, no fix yet); remove it once picomatch ships a fix.
+- `npx audit-ci --config audit-ci.jsonc` audits dependencies, failing on high severity, locally and in CI (`.github/CI.md`).
 - Static only: no server code, middleware or runtime env. Every route must export to a file in `out/`.
 - Links inside the site are root-relative (`/docs/...`). Use `https://kindui.dev` only in metadata and in text users paste elsewhere.
 - The homepage (`app/(home)/`) and the docs (`app/(docs)/`) are separate root layouts. Neither imports the other's CSS or components; both may import `components/brand/` (the wordmark) and the installed `components/ui/`.
