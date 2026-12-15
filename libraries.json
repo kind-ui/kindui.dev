@@ -22,7 +22,7 @@
     "title": "Charts",
     "hubTitle": "Charts: React chart components",
     "tag": "@kind-ui/charts@{version}",
-    "version": "0.5.1",
+    "version": "0.5.2",
     "package": "@kind-ui/charts",
     "docs": "apps/docs",
     "paths": [

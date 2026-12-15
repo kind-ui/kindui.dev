@@ -10,29 +10,23 @@ Last reviewed: `541baa2bafe9a8ef6fbf6e1a3ec1eaa501761130` (Agent UI 0.9.0; foote
 
 - The wordmark lives in `components/brand/` and both layouts import it, so the docs logo matches the homepage's exactly (user's request). Neither imports anything else of the other's.
 - Everything in the spec's "Decisions" section.
-- **The install picker lists items in registry order**, which is the library's docs sidebar order, so the first command shown is `step`. It follows the source rather than a hand-picked order.
-- **The Agent UI prompt sends Web Components apps through `shadcn init`**, as before 0.7.0; the library's docs only name React for `init`.
 - **The header GitHub icon (homepage and docs nav) links to `kind-ui/agent-ui`; the footer's links to the org** (user's request). The footer lists the org on purpose.
-- **No framework switcher on the homepage** (user's request). Commands and the copy prompt stay as before; the hero pill and the "Works in" row only show the five frameworks, and the docs' code tabs carry the choice.
-- **No Conversation Search tile.** Its upstream example opens the bar with `defaultOpen` and no `shortcut`, so once closed it can't reopen. Revisit when the example can reopen its bar.
-- **The stage's three source URLs live in `components/agent/stage/script.ts`**, not `components/agent/data.ts`. They are part of the scripted answer, as spec 2a places them, not site links.
-- **No Sidebar tile** (user's request): it repeated Thread List, and its example carries its own instructions.
-- **No Document or Terminal tile** (user's request). The 16 tiles put common components first and alternate wide tiles left and right, filling every row.
-- **Uploader, Transcript and Chain of Thought replace Share Dialog, Generated Image and Inline Citation in the grid** (user's request), each in the same width. Share Dialog moves to the "and more" chips in Chain of Thought's place.
-- **No "what to try" line under the grid tiles** (user's request), though spec 2b adds one. The examples carry their own cues.
-- **The Sources and Suggestion callouts sit on the left**, not the right as spec 2a lists: the Sources trigger sits at the content's left edge, and Suggestion points at the first chip, which the carousel never clips. Model Control and Approval Mode leaders come from beneath the composer so they don't cross Attach or Send.
+- **No framework switcher on the homepage** (user's request). The facts table names the five frameworks, the commands are React's, and the docs' code tabs carry the choice.
+- **The homepage was rebuilt in December 2026** (user's request, after several rounds): a plain one-sentence H1 with the frameworks named under it, a flipping install command, the scripted coding-agent stage (`components/home/stage/`), a wall of live Agent UI components in three columns that end square, a smaller Charts section, a coding-agent hand-off section that plays on scroll, and a FAQ. Copy says "agent interface components", never "AI" except in "AI SDK". No framework pills or stickers in the H1, no list of every component, no third-party component library.
+- **Each wall example is written for the homepage, set in a real context with brand icons, people and data, not taken from the docs showcases** (user's request). One component per tile; no whole-app showcases. Brand marks come from `simple-icons` (`components/home/brand-icon.tsx`).
+- **Counts, names and descriptions come from the libraries' docs pages** (`lib/catalog.ts`), so Charts counts 13 (its docs pages), not its 14 registry items (Activity Rings shares the Radial Chart page).
+- **The FAQ is native `<details>`**, so every answer is in the server HTML.
 
 ## Known and open (don't report again, check whether fixed)
 
-- **Charts inside Kind messages (the Together section) have no keyboard ring.** The site never rings anything inside `[data-slot^="kind-"]` (user's request: the library owns focus there), and `@kind-ui/charts` draws none of its own. Fixed when the charts library rings its focusable parts.
-- **The install picker reads both libraries' items from their pinned registries** (`lib/registry-items.ts`): Agent UI's `react` layer and Charts' `registry:component` items.
 - **The ⌘K search in `components/search.tsx` is a hand-written list,** not the Fumadocs static index: it misses most docs pages and some Charts results 404. The error pages don't advertise it for that reason.
-- **Agent UI's stylesheet covers all 56 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows 19. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
-- **Reveal ships a 12px offset in the server HTML,** so reduced-motion users see each section jump 12px once on hydration. Moving the offset into CSS under `prefers-reduced-motion: no-preference` would remove it.
-- **The library sections' "more" pills (`MoreRow` in `hero.tsx`), the stage and the stickers still ship `opacity:0` in the server HTML.** None is the LCP element; recheck if one becomes it. Headings and the hero (`rise`, Reveal) animate only transform.
+- **Agent UI's stylesheet covers all 58 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows 6. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
 - **The share images (`public/og/*.png`) are 300–480 KB.** WhatsApp reportedly drops `og:image` files over about 300 KB (undocumented). A 1× capture or `oxipng` would bring them under it.
-- **Replay does nothing visible under reduced motion**, the same as the stage's Replay, since both already show the finished state.
 - **The webpack build may no longer be needed.** It was for `components/ui`'s `./name.js` imports, which Agent UI 0.7.2 dropped; a Turbopack build of 0.7.2 rendered the homepage and docs. Before switching (`--webpack` in `package.json`, the `next.config.mjs` webpack block, `AGENTS.md`, the spec), run the e2e suites on it and compare bundle sizes.
+- **Recharts (about 200 KB gzip) loads up front for the charts far down `/`.** Loading `components/home/chart-examples.tsx` with `next/dynamic` near the viewport would cut first-load JavaScript.
+- **No FAQPage JSON-LD.** It needs plain-text copies of the FAQ's JSX answers kept in sync; worth adding if AI answer engines matter more.
+- **The copy button's "Copied" only changes its `aria-label`**, with no live region, so screen readers may not announce it.
+- **Each FAQ `<h3>` sits inside its `<summary>`.** Valid HTML, but some screen readers may skip headings inside it in heading navigation; untested with a real one.
 
 ## Resolved
 

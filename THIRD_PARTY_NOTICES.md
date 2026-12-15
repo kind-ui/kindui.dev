@@ -18,10 +18,16 @@ This repository includes material adapted from the projects below. Each entry na
 ## Lobe Icons
 
 - Source: https://github.com/lobehub/lobe-icons, npm `@lobehub/icons-static-svg@1.103.0`, by way of kind-ui/agent-ui (`apps/docs/examples/model-selector/logos.tsx`).
-- Used in: `examples/model-selector/logos.tsx`, in the homepage's Composer tile.
-- Changes: path data unchanged; dropped `width`, `height`, `style` and `<title>`, added `aria-hidden`. The Google monogram is drawn here, not taken from Lobe Icons.
+- Used in: `components/home/model-logos.tsx`, in the model pickers of the homepage's agent window and Composer tile.
+- Changes: the OpenAI, Microsoft and xAI logos only; Claude's and Gemini's marks come from Simple Icons instead.
 - The logos are trademarks of their owners, used here only to name their models.
 - Copyright (c) 2023 LobeHub. Licensed under the MIT License.
+
+## Simple Icons
+
+- Source: npm `simple-icons`.
+- Used in: the brand marks in the homepage's live examples (`components/home/brand-icon.tsx`), and the Claude and Gemini model logos (`components/home/model-logos.tsx`).
+- The icons are released under CC0 1.0. The brands are trademarks of their owners, used here only to name their products.
 
 ---
 

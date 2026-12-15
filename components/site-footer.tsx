@@ -43,7 +43,7 @@ const groups: { title: string; items: [string, string][]; all?: [string, string]
       ["Materials", `${links.chartsDocs}guides/materials/`],
       ["Accessibility", `${links.chartsDocs}guides/accessibility/`],
       ["Motion", `${links.chartsDocs}guides/motion/`],
-      ["AI agents", links.agents],
+      ["Using with agents", links.agents],
       ["AI SDK adapter", `${links.agentUiDocs}adapters/ai-sdk/`],
     ],
   },
@@ -80,7 +80,7 @@ export function SiteFooter() {
               <Wordmark />
             </a>
             <p className="mt-6 max-w-[260px] text-[15px] leading-[1.8] text-muted-foreground">
-              Open-source components for AI interfaces and charts.
+              Open-source agent interface components, and charts.
             </p>
             <p className="mt-6 max-w-[260px] text-[15px] leading-[1.8] text-muted-foreground">
               Created by{" "}

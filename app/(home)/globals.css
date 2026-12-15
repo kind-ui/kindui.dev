@@ -12,7 +12,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-accent: var(--accent);
-  --color-stage: var(--stage);
+  --color-tile: var(--tile);
 }
 
 :root {
@@ -22,7 +22,7 @@
   --muted-foreground: #767676;
   --border: #e9e9e9;
   --accent: #efefef;
-  --stage: #f3f3f3;
+  --tile: #f3f3f3;
   --ring: #898989;
   --chart-grid: #eee;
   --chart-axis: #939393;
@@ -32,14 +32,9 @@
   --purple-soft: #c29aff;
   --pink: #ff659e;
   --amber: #ffb829;
+  --green: #22a06b;
+  --teal: #0e9aa7;
   color-scheme: light;
-  --home-bg: var(--background);
-  --home-fg: var(--foreground);
-  --home-muted: var(--muted);
-  --home-muted-fg: var(--muted-foreground);
-  --home-border: var(--border);
-  --home-stage: var(--stage);
-  --home-tile-shadow: inset 0 1px 0 #fff, 0 4px 18px #00000003;
 }
 [data-theme="dark"] {
   & {
@@ -49,10 +44,10 @@
     --muted-foreground: #909090;
     --border: #252525;
     --accent: #1c1c1c;
-    --stage: #0d0d0d;
+    --tile: #0e0e0e;
     --chart-grid: #252525;
     --chart-axis: #888;
-    --home-tile-shadow: none;
+    --kind-ui-radial-track: #1f1f1f;
     color-scheme: dark;
   }
 }
@@ -88,8 +83,8 @@ body {
   letter-spacing: 0;
 }
 
-/* Headline: each sentence is its own line, and a pill keeps its punctuation, so a pill changing width
-   never reflows the other sentence. */
+/* The error pages' headline: each sentence is its own line, and a pill keeps its punctuation, so a pill
+   changing width never reflows the other sentence. */
 .hero-sentence {
   display: block;
   white-space: nowrap;
@@ -97,9 +92,6 @@ body {
 @media (max-width: 767px) {
   .hero-sentence:first-child {
     white-space: normal;
-  }
-  .hero-tail {
-    display: block;
   }
 }
 .pill-slot {
@@ -155,8 +147,7 @@ body {
 .pill-face svg,
 .pill-face img,
 .pill-sizer svg,
-.pill-sizer img,
-.pill-icon {
+.pill-sizer img {
   width: 0.74em;
   height: 0.74em;
   flex-shrink: 0;
@@ -164,59 +155,11 @@ body {
     filter 180ms ease,
     opacity 180ms ease;
 }
-.brand-agent-emoji {
-  font-size: 0.7em;
-}
 [data-theme="dark"] {
   .pill {
     box-shadow:
       inset 0 1px 1px #ffffff1c,
       0 3px 8px #00000015;
-  }
-}
-
-.typing-dots span {
-  width: 3px;
-  height: 3px;
-  border-radius: 999px;
-  background: var(--muted-foreground);
-  animation: typing 1.2s ease-in-out infinite;
-}
-.typing-dots span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.typing-dots span:nth-child(3) {
-  animation-delay: 0.3s;
-}
-@keyframes typing {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.5;
-  }
-  30% {
-    transform: translateY(-3px);
-    opacity: 1;
-  }
-}
-
-.install-panel {
-  background: color-mix(in srgb, var(--background) 70%, var(--muted));
-  box-shadow:
-    inset 0 1px 1px #ffffffb0,
-    0 2px 6px #00000004;
-  backdrop-filter: blur(16px);
-}
-.install-tab-active {
-  background: var(--background);
-  box-shadow: 0 1px 4px #00000008;
-}
-[data-theme="dark"] {
-  .install-panel {
-    box-shadow:
-      inset 0 1px 1px #ffffff18,
-      0 2px 6px #00000015;
   }
 }
 
@@ -228,6 +171,16 @@ body {
   from {
     transform: translateY(12px);
   }
+}
+
+/* The install command's flipping component name. */
+.flip-name {
+  color: var(--purple);
+}
+
+/* The stage's booking request rises in once the answer is done. */
+.stage-approval {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Chart frames sit inside our own cards. */
@@ -255,21 +208,6 @@ body {
   box-shadow: 0 8px 24px #0000000c;
 }
 
-.shimmer-text {
-  background:
-    linear-gradient(90deg, var(--muted-foreground) 0%, var(--foreground) 50%, var(--muted-foreground) 100%) 0
-    0 / 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 1.8s linear infinite;
-}
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
 .footer-pattern {
   /* Matches the pattern document's scheme; a mismatch paints an opaque backdrop behind the iframe. */
   color-scheme: light;
@@ -286,12 +224,8 @@ body {
   html {
     scroll-behavior: auto;
   }
-  .shimmer-text {
-    animation: none;
-    color: var(--muted-foreground);
-  }
-  .typing-dots span,
-  .hero-rise {
+  .hero-rise,
+  .stage-approval {
     animation: none;
   }
 }
