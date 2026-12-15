@@ -8,7 +8,8 @@ runs:
         node-version-file: .nvmrc
         check-latest: true
         cache: npm
+    # The npm version is pinned exactly in packageManager.
     - shell: bash
-      run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      run: npm install --global "$(node -p "require('./package.json').packageManager")" # zizmor: ignore[adhoc-packages]
     - shell: bash
       run: npm ci

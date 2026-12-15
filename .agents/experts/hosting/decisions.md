@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `541baa2bafe9a8ef6fbf6e1a3ec1eaa501761130` (Agent UI 0.9.0)
+Last reviewed: `e0f5a4b3eff4a053ee64c86fcbb2493dea6c86c2` (safe CI and Dependabot)
 
 ## Settled
 
@@ -13,7 +13,10 @@ Last reviewed: `541baa2bafe9a8ef6fbf6e1a3ec1eaa501761130` (Agent UI 0.9.0)
 
 ## Known and open (don't report again, check whether fixed)
 
-- **The registry hash comes from the same release as the archive,** and the docs are cloned by tag. That catches a corrupt download, not a replaced asset or a moved tag; immutable releases on agent-ui cover both (`v0.5.0` and `v0.6.0` are immutable). Charts' releases must be immutable too; `@kind-ui/charts@0.5.0` isn't. Pinning a hash and commit in `libraries.json` would stop Renovate from bumping it.
+- **The registry hash comes from the same release as the archive,** and the docs are cloned by tag. That catches a corrupt download, not a replaced asset or a moved tag; immutable releases on agent-ui cover both (`v0.5.0` and `v0.6.0` are immutable). Charts' releases must be immutable too; `@kind-ui/charts@0.5.0` isn't. Pinning a hash and commit in `libraries.json` would mean bumping it by hand alongside Dependabot's `@kind-ui/*` bumps.
+- **Dependabot may write the lockfile with its own npm,** not 11.9.0, so its PRs could flip unrelated `dev` and bundled entries. Check the first one.
+- **The spec's Renovate section (library bumps) is replaced by Dependabot plus a hand bump of `libraries.json`;** the spec still describes Renovate and deploys on push.
+- **Agent UI 0.9.0's release has no site asset,** so CI skips typecheck and build, and deploys wait, until it's attached.
 - **`npx shadcn@4.23.0` pins shadcn but not its dependencies,** so the components check could drift if one of them changes.
 - **`serveSite` in `e2e/site.mjs` has no startup deadline.** It fails fast when Wrangler exits, but a Wrangler that stays up without serving would poll until CI's 30-minute timeout. A ~60 s deadline that kills the process group would fix it.
 
