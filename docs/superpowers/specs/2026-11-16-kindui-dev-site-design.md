@@ -16,7 +16,7 @@ No one uses the libraries yet, so URLs move in one cut with no redirects or shim
 
 ## Decisions
 
-- **One Next.js app**, static export, matching agent-ui's docs stack: Next 16.4.6, `fumadocs-core` 16.19.3, `fumadocs-ui` as `npm:@fumadocs/base-ui@16.19.3`, `fumadocs-mdx` 15.6.2. It builds with webpack, which the homepage needs.
+- **One Next.js app**, static export, matching agent-ui's docs stack: Next 16.5.1, `fumadocs-core` 16.20.5, `fumadocs-ui` as `npm:@fumadocs/base-ui@16.20.5`, `fumadocs-mdx` 15.6.6. It builds with webpack, which the homepage needs.
 - **Hosting:** Cloudflare Workers static assets (no Worker script) on the free plan. kindui.dev's DNS moves from Spaceship to a free Cloudflare zone; the registration stays at Spaceship.
 - **Deploys:** every push to main deploys from GitHub Actions.
 - **No per-library landing pages.** `/docs/<lib>` is each library's home. charts' showcase app retires.
@@ -164,7 +164,7 @@ Renovate watches each library's GitHub releases through a regex manager on `libr
 
 ### Phase 2b: Charts
 
-**In kind-ui/charts:** the docs are rewritten onto Agent UI's stack (Fumadocs 16.19.3 Base UI, Next 16.4.6) and `apps/showcase` retires. Releases attach `charts-site-<version>.tar.gz` with its `r/`, gated by `KINDUI_HOSTING`, and are immutable. Tags are `@kind-ui/charts@<version>`.
+**In kind-ui/charts:** the docs are rewritten onto Agent UI's stack (Fumadocs Base UI on Next) and `apps/showcase` retires. Releases attach `charts-site-<version>.tar.gz` with its `r/`, gated by `KINDUI_HOSTING`, and are immutable. Tags are `@kind-ui/charts@<version>`.
 
 **In this repo:** charts joins `libraries.json` (tag `@kind-ui/charts@{version}`) and mounts under `/docs/charts/` like Agent UI; `content/docs/charts/` goes. Charts' registry items are `registry:component`s with no `layer`, so `npm run components` installs none of them; its examples import `@kind-ui/charts` from npm. Charts' pages map its theme variables (`--foreground`, `--border`, `--card`, …) onto Fumadocs' under `.charts`. Renovate's matcher takes any tag, with a per-library `extractVersion`.
 

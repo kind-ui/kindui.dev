@@ -6,12 +6,13 @@
 
 1. `npm ci` with the npm in `packageManager` (`.github/actions/setup`)
 2. `npm run lint`
-3. `npm run typecheck`
-4. `npm run build`
+3. `npx audit-ci --config audit-ci.jsonc`: fails on high and critical advisories
+4. `npm run typecheck`
+5. `npm run build`
 
 Typecheck and build fetch each pinned library's site asset from its release (`scripts/fetch-libraries.mjs`). Until every release in `libraries.json` has one, the job skips both with a warning; run them locally with `KINDUI_LIBRARY_<NAME>` (see the README). The job fails if `package.json` and `libraries.json` pin different library versions, so a Dependabot bump of `@kind-ui/*` needs `libraries.json` bumped on the same PR.
 
-`npx audit-ci --config audit-ci.jsonc`, the unit tests and the browser checks (`npm run test:e2e`) run locally, not in CI. Dependabot's `security` group opens fixes for advisories.
+The unit tests and the browser checks (`npm run test:e2e`) run locally, not in CI. Dependabot's `security` group opens fixes for advisories.
 
 Deploys are manual: run wrangler from your machine (see the README). `deploy.yml` runs only by hand (`workflow_dispatch`), never on push.
 
