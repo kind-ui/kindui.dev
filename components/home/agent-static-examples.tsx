@@ -40,7 +40,6 @@ const carryOver = [
   {
     id: "handbook",
     title: "Employee handbook, 4.2 Time off",
-    url: "https://handbook.example.com/time-off#carry-over",
     snippet: "Up to five unused days move to the next year and expire on March 31.",
   },
 ];
@@ -48,7 +47,6 @@ const payout = [
   {
     id: "leaving",
     title: "Leaving the company",
-    url: "https://handbook.example.com/leaving#final-pay",
     snippet: "Unused days are paid out in your final paycheck.",
   },
 ];

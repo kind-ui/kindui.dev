@@ -12,4 +12,6 @@ export const links = {
   agentUiLlms: "/docs/agent-ui/llms.txt",
   npmOrg: "https://www.npmjs.com/org/kind-ui",
   uiSdk: "https://ui-sdk.dev/",
+  mitLicense: "https://opensource.org/licenses/MIT",
+  agentUiComponent: (slug: string) => `/docs/agent-ui/components/${slug}/`,
 };

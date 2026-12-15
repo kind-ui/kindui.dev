@@ -1,7 +1,7 @@
 "use client";
 import { type RefObject, useEffect, useState } from "react";
 
-const docsHref = (slug: string) => `/docs/agent-ui/components/${slug}/`;
+import { links } from "@/lib/links";
 
 const targets = [
   { name: "Thread List", slug: "thread-list", selector: '[data-slot="kind-thread-list"]', side: "left" },
@@ -153,7 +153,7 @@ export function Callouts({
       {callouts.map((c) => (
         <a
           key={c.slug}
-          href={docsHref(c.slug)}
+          href={links.agentUiComponent(c.slug)}
           tabIndex={-1}
           style={c.side === "left" ? { top: c.labelY, right: width - left } : { top: c.labelY, left: right }}
           className="pointer-events-auto absolute -translate-y-1/2 whitespace-nowrap rounded-full border border-border bg-background px-2.5 py-1 font-mono text-[11px] text-muted-foreground transition-[top,color] duration-300 hover:text-foreground"

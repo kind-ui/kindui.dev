@@ -4,7 +4,7 @@ import { links } from "@/lib/links";
 import { FlipCommand } from "./flip-command";
 import { UiSdkLogo } from "./ui-sdk-logo";
 
-export function Hero({ agentCount }: { agentCount: number }) {
+export function Hero({ agentCount, flipNames }: { agentCount: number; flipNames: string[] }) {
   return (
     <section aria-labelledby="hero-title" className="px-5 pt-12 pb-14 text-center sm:pt-20 sm:pb-16">
       <h1
@@ -51,10 +51,7 @@ export function Hero({ agentCount }: { agentCount: number }) {
           Read the docs
         </a>
       </div>
-      <FlipCommand
-        names={["conversation", "composer", "confirmation", "plan", "diff", "terminal", "tool", "reasoning"]}
-        className="mx-auto mt-6 max-w-[440px] text-left"
-      />
+      <FlipCommand names={flipNames} className="mx-auto mt-6 max-w-[440px] text-left" />
     </section>
   );
 }

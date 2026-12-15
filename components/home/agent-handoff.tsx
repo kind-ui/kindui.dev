@@ -2,11 +2,11 @@ import { links } from "@/lib/links";
 import { CopyCommand } from "./copy-command";
 import { HandoffSession } from "./handoff-session";
 
-const steps = [
+const stepsFor = (agentCount: number) => [
   {
     number: "1",
     title: "Add the skill",
-    body: "Your coding agent learns all 58 components, the shadcn registry, the AI SDK adapter, and how to ask a person before a risky action.",
+    body: `Your coding agent learns all ${agentCount} components, the shadcn registry, the AI SDK adapter, and how to ask a person before a risky action.`,
     command: "npx skills add kind-ui/agent-ui --skill agent-ui",
   },
   {
@@ -22,7 +22,8 @@ const steps = [
   },
 ];
 
-export function AgentHandoff() {
+export function AgentHandoff({ agentCount }: { agentCount: number }) {
+  const steps = stepsFor(agentCount);
   return (
     <section
       aria-labelledby="handoff-title"

@@ -55,6 +55,18 @@ const agentWall: { slug: string; example: React.ReactNode }[][] = [
   ],
 ];
 
+// The install command flips through these; each must still be an Agent UI docs page.
+const flipNames = [
+  "conversation",
+  "composer",
+  "confirmation",
+  "plan",
+  "diff",
+  "terminal",
+  "tool",
+  "reasoning",
+];
+
 const chartRow: { slug: string; example: React.ReactNode }[] = [
   { slug: "area", example: <SpendingChart /> },
   { slug: "radial", example: <ActivityChart /> },
@@ -80,7 +92,7 @@ const sourceCode = (library: keyof typeof libraries, description: string) => ({
   codeRepository: libraryLinks[library].repo,
   url: `${origin}${libraryLinks[library].docs}`,
   programmingLanguage: "TypeScript",
-  license: "https://opensource.org/licenses/MIT",
+  license: links.mitLicense,
   version: libraries[library].version,
   publisher: { "@id": `${origin}/#organization` },
 });
@@ -128,7 +140,7 @@ export default function Home() {
       </a>
       <SiteNav />
       <main id="main">
-        <Hero agentCount={agent.length} />
+        <Hero agentCount={agent.length} flipNames={flipNames.map((slug) => bySlug(agent, slug).slug)} />
         <div className="mx-auto max-w-[1240px] px-3 sm:px-6">
           <Stage />
         </div>
@@ -174,7 +186,7 @@ export default function Home() {
             ))}
           </div>
         </section>
-        <AgentHandoff />
+        <AgentHandoff agentCount={agent.length} />
         <Faq agentCount={agent.length} chartCount={charts.length} />
       </main>
       <SiteFooter />

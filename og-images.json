@@ -8,7 +8,7 @@
       "group": "Pages",
       "template": "home",
       "scene": "Beside it, an agent fixing a flaky test, running npm test and asking to open a pull request, with the agent's cursor on Approve.",
-      "version": "169a1ec822cd"
+      "version": "31067c9d7dec"
     },
     {
       "id": "docs",

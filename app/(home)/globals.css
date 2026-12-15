@@ -33,7 +33,6 @@
   --pink: #ff659e;
   --amber: #ffb829;
   --green: #22a06b;
-  --teal: #0e9aa7;
   color-scheme: light;
 }
 [data-theme="dark"] {
@@ -175,10 +174,13 @@ body {
 
 /* The install command's flipping component name. */
 .flip-name {
+  color: #7c3aed;
+}
+[data-theme="dark"] .flip-name {
   color: var(--purple);
 }
 
-/* The stage's booking request rises in once the answer is done. */
+/* The stage's pull request approval rises in once the answer is done. */
 .stage-approval {
   animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

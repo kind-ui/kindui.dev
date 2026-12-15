@@ -29,6 +29,10 @@ export function FlipCommand({ names, className = "" }: { names: string[]; classN
 
   // Each letter spins through random ones and locks a step after the one before it.
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(name);
+      return;
+    }
     let step = 0;
     const timer = window.setInterval(() => {
       step += 1;

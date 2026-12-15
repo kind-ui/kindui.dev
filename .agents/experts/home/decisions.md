@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `541baa2bafe9a8ef6fbf6e1a3ec1eaa501761130` (Agent UI 0.9.0; footer clouds at `78948cb6836089e00541d27060d77b4cb990d30c`)
+Last reviewed: `58c9e34621218fa8b1698a7bbe2d3d9fb5bc5db7` (Agent UI 0.9.0; footer clouds at `78948cb6836089e00541d27060d77b4cb990d30c`)
 
 ## Settled
 
@@ -20,9 +20,10 @@ Last reviewed: `541baa2bafe9a8ef6fbf6e1a3ec1eaa501761130` (Agent UI 0.9.0; foote
 ## Known and open (don't report again, check whether fixed)
 
 - **The ⌘K search in `components/search.tsx` is a hand-written list,** not the Fumadocs static index: it misses most docs pages and some Charts results 404. The error pages don't advertise it for that reason.
-- **Agent UI's stylesheet covers all 58 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows 6. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
+- **Agent UI's stylesheet covers all 58 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows about 25. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
 - **The share images (`public/og/*.png`) are 300–480 KB.** WhatsApp reportedly drops `og:image` files over about 300 KB (undocumented). A 1× capture or `oxipng` would bring them under it.
 - **The webpack build may no longer be needed.** It was for `components/ui`'s `./name.js` imports, which Agent UI 0.7.2 dropped; a Turbopack build of 0.7.2 rendered the homepage and docs. Before switching (`--webpack` in `package.json`, the `next.config.mjs` webpack block, `AGENTS.md`, the spec), run the e2e suites on it and compare bundle sizes.
+- **The wall's live examples load up front** (about 720 KB gzip first-load JavaScript on `/`, up from 636 KB when the old grid loaded tiles with `next/dynamic`). The trade is live components in the server HTML, for search engines and agents reading the page. Loading each tile with `next/dynamic` near the viewport would win most of it back.
 - **Recharts (about 200 KB gzip) loads up front for the charts far down `/`.** Loading `components/home/chart-examples.tsx` with `next/dynamic` near the viewport would cut first-load JavaScript.
 - **No FAQPage JSON-LD.** It needs plain-text copies of the FAQ's JSX answers kept in sync; worth adding if AI answer engines matter more.
 - **The copy button's "Copied" only changes its `aria-label`**, with no live region, so screen readers may not announce it.
@@ -32,11 +33,10 @@ Last reviewed: `541baa2bafe9a8ef6fbf6e1a3ec1eaa501761130` (Agent UI 0.9.0; foote
 
 - **The homepage OG image used Fumadocs' default template.** `/` and all docs pages (one Docs card) now have hand-made share images from the dev-only `/link-previews` tool, and alt text is built from each title so it can't go stale.
 - **The favicon was 211 KB.** `oxipng -o max --strip safe` cut it to 150 KB with identical pixels; it's still 512×512.
-- **The homepage tagline was written three times.** `homeTagline` and `homeDescription` (`lib/shared.ts`) now feed the description, OG text, OG image and JSON-LD.
-- **Every grid tile's example loaded up front.** Each tile now loads its example with `next/dynamic` once it nears the viewport (`components/agent/components-grid.tsx`), so the grid's examples aren't in `/`'s HTML or first-load JavaScript: about 669 KB gzip at 0.6.0 with 19 tiles, down from about 721 KB at 0.4.0 with 17.
-- **The stage loaded up front.** `ReactStage` now loads with `next/dynamic` once the stage nears the viewport (`components/agent/stage/stage.tsx`), so first-load JavaScript on `/` is about 636 KB gzip at 0.7.0, down from about 705 KB.
+- **The homepage tagline was written three times.** `homeTitle` and `homeDescription` (`lib/shared.ts`) now feed the title, description, OG text and JSON-LD.
+- **The stage loaded up front.** `ReactStage` loads with `next/dynamic` once the stage nears the viewport (`components/home/stage/stage.tsx`).
+- **The footer pattern loaded up front.** The cloud pattern now loads with `next/dynamic` once the page is idle (`components/footer-pattern.tsx`), so its srcdoc isn't in `/`'s first-load JavaScript.
 
 ## Revisit
 
 Nothing yet.
-- **The footer pattern loaded up front.** The cloud pattern now loads with `next/dynamic` once the page is idle (`components/footer-pattern.tsx`), so its srcdoc isn't in `/`'s first-load JavaScript.
