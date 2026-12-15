@@ -20,13 +20,13 @@ npm run build      # static export to out/
 
 ## Library docs and registries
 
-`libraries.json` pins each library's release. Before `dev`, `build` and `typecheck`, `npm run libraries` checks out the library's docs at that tag into `.libraries/`, downloads the release's registry, and assembles `public/r/`. `components/ui/` holds the pinned registry's React components, installed with `npm run components`; run it and commit the result after a library bump. Renovate opens the bump PRs, and CI fails until `components/ui/` matches.
+`libraries.json` pins each library's release. Before `dev`, `build` and `typecheck`, `npm run libraries` checks out the library's docs at that tag into `.libraries/`, downloads the release's registry, and assembles `public/r/`. `components/ui/` holds the pinned registry's React components, installed with `npm run components`; run it and commit the result after a library bump. Dependabot's `framework` group bumps the `@kind-ui/*` packages; on that PR, set the same versions in `libraries.json` and run `npm run components`.
 
 To preview a library's unreleased docs, build its registry in its checkout and point at it: `KINDUI_LIBRARY_AGENT_UI=../agent-ui npm run dev`.
 
 ## Deploy
 
-Every push to `main` builds the site and deploys it with Wrangler (`.github/workflows/deploy.yml`). The `production` environment holds `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. To roll back, revert the commit, or run `npx wrangler rollback`.
+Deploys are manual for now: from `main`, run `npm run build && npx wrangler deploy`. The build needs every pinned release in `libraries.json` to have its site asset, so deploys wait until each one does; never deploy with `KINDUI_LIBRARY_<NAME>` set, which ships unreleased docs. To roll back, run `npx wrangler rollback`. [`.github/CI.md`](.github/CI.md) lists what CI runs.
 
 ## Contribute
 

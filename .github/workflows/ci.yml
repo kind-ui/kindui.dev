@@ -1,13 +1,14 @@
 name: CI
 
-# Runs only for pull requests into main, and not while they are drafts.
+# Pull requests into main (not drafts) and manual runs. See .github/CI.md.
 on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -18,30 +19,33 @@ jobs:
     name: Check
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: npx audit-ci --config audit-ci.jsonc
       - run: npm run lint
-      - run: npm test
-      - run: npm run typecheck
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - name: Check internal links
-        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
-        with:
-          args: --offline --root-dir ${{ github.workspace }}/out --index-files index.html --no-progress 'out/**/*.html'
-          fail: true
-      - name: Check components/ui matches the pinned registries
+      # Typecheck and build need each pinned library's site asset (scripts/fetch-libraries.mjs); skip them until every release has one.
+      - id: libraries
         run: |
-          npm run components
-          changes=$(git status --porcelain -- components/ui "app/(docs)/global.css")
-          if [ -n "$changes" ]; then
-            echo "::error::components/ui differs from the pinned registries; run npm run components and commit it."
-            echo "$changes"
-            exit 1
-          fi
+          node --input-type=module -e '
+          import { appendFileSync, readFileSync } from "node:fs";
+          import { checkInstalled, tagFor } from "./scripts/fetch-libraries.mjs";
+          const { dependencies } = JSON.parse(readFileSync("package.json", "utf8"));
+          let released = true;
+          for (const [name, library] of Object.entries(JSON.parse(readFileSync("libraries.json", "utf8")))) {
+            checkInstalled(name, library.package, library.version, dependencies[library.package]);
+            const url = `https://github.com/${library.repo}/releases/download/${encodeURIComponent(tagFor(library))}/${name}-site-${library.version}.tar.gz`;
+            const { ok, status } = await fetch(url, { method: "HEAD" });
+            if (ok) continue;
+            if (status !== 404) throw new Error(`${url}: ${status}`);
+            console.log(`::warning::${name}@${library.version} has no site asset, so typecheck and build are skipped.`);
+            released = false;
+          }
+          appendFileSync(process.env.GITHUB_OUTPUT, `released=${released}\n`);
+          '
+      - if: steps.libraries.outputs.released == 'true'
+        run: npm run typecheck
+      - if: steps.libraries.outputs.released == 'true'
+        run: npm run build

@@ -1,8 +1,7 @@
 name: Deploy
 
+# Manual only: deploys run by hand with wrangler for now. See .github/CI.md.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
