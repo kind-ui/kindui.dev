@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `58c9e34621218fa8b1698a7bbe2d3d9fb5bc5db7` (Agent UI 0.9.0)
+Last reviewed: `71ac18c1cf432b5ed386ad778224d304a78f09ce` (Agent UI 0.10.0)
 
 ## Settled
 
@@ -18,6 +18,7 @@ Last reviewed: `58c9e34621218fa8b1698a7bbe2d3d9fb5bc5db7` (Agent UI 0.9.0)
 - **The overview's `/llms.mdx/docs/llms.txt` exists only because `(overview)/meta.json` lists `index`**, so the `section` check `folder.index?.url !== "/docs"` never matches; its comment says the opposite. The overview pages' `describedby` links to that file.
 - **Relative `.mdx` links in the `/llms.mdx/**.md` output don't resolve there.** Library pages link `./components/line.mdx`; the processed Markdown keeps it. Affects Agent UI and Charts alike.
 - **Every Agent UI page loads the guides' AI SDK code** (0.9.0): a shared chunk of about 166 KB gzipped, used only by the two guide previews. Split it so only the guide pages load it.
+- **Agent UI 0.9.0 dropped its `reasoning-and-steps` and `web-components-chat` guides** with no redirect, so their old URLs 404. 0.10.0's dropped `tool-approvals` guide 301s to `ai-sdk-chat` (`public/_redirects`); these two need a target picked.
 
 ## Resolved
 

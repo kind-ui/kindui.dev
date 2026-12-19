@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `58c9e34621218fa8b1698a7bbe2d3d9fb5bc5db7` (Agent UI 0.9.0; footer clouds at `78948cb6836089e00541d27060d77b4cb990d30c`)
+Last reviewed: `71ac18c1cf432b5ed386ad778224d304a78f09ce` (Agent UI 0.10.0; footer clouds at `78948cb6836089e00541d27060d77b4cb990d30c`)
 
 ## Settled
 
@@ -16,6 +16,7 @@ Last reviewed: `58c9e34621218fa8b1698a7bbe2d3d9fb5bc5db7` (Agent UI 0.9.0; foote
 - **Each wall example is written for the homepage, set in a real context with brand icons, people and data, not taken from the docs showcases** (user's request). One component per tile; no whole-app showcases. Brand marks come from `simple-icons` (`components/home/brand-icon.tsx`).
 - **Counts, names and descriptions come from the libraries' docs pages** (`lib/catalog.ts`), so Charts counts 13 (its docs pages), not its 14 registry items (Activity Rings shares the Radial Chart page).
 - **The FAQ is native `<details>`**, so every answer is in the server HTML.
+- **The model pickers show Agent UI's model-family marks** (`MODEL_MARKS`, from 0.10.0) in place of company logos, as Agent UI's docs do; the Grok and Gemini marks differ from the old logos on purpose. Picker row height comes from Agent UI's CSS.
 
 ## Known and open (don't report again, check whether fixed)
 

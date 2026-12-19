@@ -6,7 +6,7 @@ Read [`../README.md`](../README.md) first; it says how every expert works. Spec 
 
 - The build is `next build --webpack` with `output: "export"` and `trailingSlash: true`, so every page is `<path>/index.html`.
 - Wrangler serves `./out` as static assets only (no Worker script) with `html_handling: "auto-trailing-slash"` and `not_found_handling: "404-page"`. The free plan doesn't bill static asset requests.
-- CI runs on non-draft pull requests into main and by hand: install, lint, audit-ci (high and critical), typecheck, build (`.github/CI.md`). Typecheck and build skip while a pinned release lacks its site asset. Deploys are manual (wrangler, or `deploy.yml` by hand in the `production` environment, one at a time). Dependabot opens grouped weekly updates.
+- CI runs on non-draft pull requests into main and by hand: install, lint, audit-ci (high and critical), typecheck, build (`.github/CI.md`). Typecheck and build fetch each pinned release's site asset and fail without it. Deploys are manual (wrangler, or `deploy.yml` by hand in the `production` environment, one at a time). Dependabot opens grouped weekly updates.
 - Actions are pinned by commit SHA, workflows default to `contents: read`, and checkout uses `persist-credentials: false`.
 - Dependencies that pin versions (Next, Fumadocs) stay exact.
 

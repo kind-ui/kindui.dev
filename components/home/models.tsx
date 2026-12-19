@@ -1,23 +1,10 @@
-import { MODEL_MARKS, type SvgIcon, svgIconBody } from "@kind-ui/agent-ui/core";
-import { useId } from "react";
+import { MODEL_MARKS } from "@kind-ui/agent-ui/core";
+import { kindIcon } from "@/components/ui/internal/menu";
 
-/** A model family's mark, with its ids prefixed so copies don't share Gemini's gradients and masks. */
-function Mark({ icon }: { icon: SvgIcon }) {
-  const prefix = useId().replace(/[^\w-]/g, "");
-  return (
-    <svg
-      viewBox={`0 0 ${icon.width} ${icon.height}`}
-      fill="currentColor"
-      aria-hidden="true"
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: the markup is Agent UI's own marks.
-      dangerouslySetInnerHTML={{ __html: svgIconBody(icon, prefix) }}
-    />
-  );
-}
-
-const claude = <Mark icon={MODEL_MARKS.claude} />;
-const gpt = <Mark icon={MODEL_MARKS.gpt} />;
-const gemini = <Mark icon={MODEL_MARKS.gemini} />;
+// ModelSelector's icon is an element, so each mark is wrapped in one.
+const claude = <>{kindIcon(MODEL_MARKS.claude)}</>;
+const gpt = <>{kindIcon(MODEL_MARKS.gpt)}</>;
+const gemini = <>{kindIcon(MODEL_MARKS.gemini)}</>;
 
 /** The models the homepage's composers offer, with "More models" opening the rest. */
 export const models = [
@@ -25,9 +12,9 @@ export const models = [
   { id: "claude-sonnet-5.5", name: "Claude Sonnet 5.5", icon: claude },
   { id: "gpt-6.2-sol", name: "GPT-6.2 Sol", icon: gpt },
   { id: "gpt-6.1-terra", name: "GPT-6.1 Terra", icon: gpt },
-  { id: "mai-code-2", name: "MAI Code 2", icon: <Mark icon={MODEL_MARKS.mai} /> },
+  { id: "mai-code-2", name: "MAI Code 2", icon: <>{kindIcon(MODEL_MARKS.mai)}</> },
   { id: "gemini-4-argon", name: "Gemini 4 Argon", icon: gemini },
-  { id: "grok-4.7", name: "Grok 4.7", icon: <Mark icon={MODEL_MARKS.grok} /> },
+  { id: "grok-4.7", name: "Grok 4.7", icon: <>{kindIcon(MODEL_MARKS.grok)}</> },
 ];
 
 export const moreModels = [

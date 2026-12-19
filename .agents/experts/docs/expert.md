@@ -4,7 +4,7 @@ Read [`../README.md`](../README.md) first; it says how every expert works. Spec 
 
 ## What you know
 
-- Versions are pinned exactly to agent-ui's: `fumadocs-core` 16.19.3, `fumadocs-ui` as `npm:@fumadocs/base-ui@16.19.3`, `fumadocs-mdx` 15.6.2.
+- Versions are pinned exactly to agent-ui's: `fumadocs-core` 16.20.5, `fumadocs-ui` as `npm:@fumadocs/base-ui@16.20.5`, `fumadocs-mdx` 15.6.6.
 - The scaffold is `create-fumadocs-app` with `+next+fuma-docs-mdx+static`. Components and features come from `npx @fumadocs/cli`. Look each API up in the Fumadocs docs (MCP server or `llms.txt`) before judging it.
 - The site is a static export: search uses the static index from `createFromSource(...).staticGET`, `/llms.txt` is a static route, and there's no server or proxy.
 - The docs root layout is separate from the homepage's. Its CSS imports Tailwind and Fumadocs' preset only.

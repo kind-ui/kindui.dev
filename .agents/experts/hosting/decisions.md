@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `e0f5a4b3eff4a053ee64c86fcbb2493dea6c86c2` (safe CI and Dependabot)
+Last reviewed: `71ac18c1cf432b5ed386ad778224d304a78f09ce` (Agent UI 0.10.0; CI typecheck and build back on)
 
 ## Settled
 
@@ -16,6 +16,7 @@ Last reviewed: `e0f5a4b3eff4a053ee64c86fcbb2493dea6c86c2` (safe CI and Dependabo
 - **The registry hash comes from the same release as the archive,** and the docs are cloned by tag. That catches a corrupt download, not a replaced asset or a moved tag; immutable releases on agent-ui cover both (`v0.5.0` and `v0.6.0` are immutable). Charts' releases must be immutable too; `@kind-ui/charts@0.5.0` isn't. Pinning a hash and commit in `libraries.json` would mean bumping it by hand alongside Dependabot's `@kind-ui/*` bumps.
 - **Dependabot may write the lockfile with its own npm,** not 11.9.0, so its PRs could flip unrelated `dev` and bundled entries. Check the first one.
 - **The spec's Renovate section (library bumps) is replaced by Dependabot plus a hand bump of `libraries.json`;** the spec still describes Renovate and deploys on push.
+- **`@ai-sdk/workflow` (for the durable guide's `@ai-sdk/workflow/client`) brings its required `workflow` peer,** about 180 packages the site never loads, two with install scripts (`@swc/core`, `cbor-extract`). `legacy-peer-deps` would drop them but changes peer installs repo-wide (`react-is` for recharts); revisit if the guide stops importing it or the peer turns optional.
 - **`npx shadcn@4.23.0` pins shadcn but not its dependencies,** so the components check could drift if one of them changes.
 - **`serveSite` in `e2e/site.mjs` has no startup deadline.** It fails fast when Wrangler exits, but a Wrangler that stays up without serving would poll until CI's 30-minute timeout. A ~60 s deadline that kills the process group would fix it.
 
