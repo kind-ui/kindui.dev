@@ -126,6 +126,11 @@
 /charts/docs/robots.txt /robots.txt 301
 /charts/docs/sitemap.xml /sitemap.xml 301
 
+# Agent UI 0.10.0 folded its Tool Approvals guide into AI SDK Chat.
+/docs/agent-ui/guides/tool-approvals /docs/agent-ui/guides/ai-sdk-chat/ 301
+/docs/agent-ui/guides/tool-approvals/ /docs/agent-ui/guides/ai-sdk-chat/ 301
+/llms.mdx/docs/agent-ui/guides/tool-approvals.md /llms.mdx/docs/agent-ui/guides/ai-sdk-chat.md 301
+
 /r /r/registry.json 302
 /r/ /r/registry.json 302
 

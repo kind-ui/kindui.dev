@@ -27,26 +27,5 @@ jobs:
       - uses: ./.github/actions/setup
       - run: npm run lint
       - run: npx audit-ci --config audit-ci.jsonc
-      # Typecheck and build need each pinned library's site asset (scripts/fetch-libraries.mjs); skip them until every release has one.
-      - id: libraries
-        run: |
-          node --input-type=module -e '
-          import { appendFileSync, readFileSync } from "node:fs";
-          import { checkInstalled, tagFor } from "./scripts/fetch-libraries.mjs";
-          const { dependencies } = JSON.parse(readFileSync("package.json", "utf8"));
-          let released = true;
-          for (const [name, library] of Object.entries(JSON.parse(readFileSync("libraries.json", "utf8")))) {
-            checkInstalled(name, library.package, library.version, dependencies[library.package]);
-            const url = `https://github.com/${library.repo}/releases/download/${encodeURIComponent(tagFor(library))}/${name}-site-${library.version}.tar.gz`;
-            const { ok, status } = await fetch(url, { method: "HEAD" });
-            if (ok) continue;
-            if (status !== 404) throw new Error(`${url}: ${status}`);
-            console.log(`::warning::${name}@${library.version} has no site asset, so typecheck and build are skipped.`);
-            released = false;
-          }
-          appendFileSync(process.env.GITHUB_OUTPUT, `released=${released}\n`);
-          '
-      - if: steps.libraries.outputs.released == 'true'
-        run: npm run typecheck
-      - if: steps.libraries.outputs.released == 'true'
-        run: npm run build
+      - run: npm run typecheck
+      - run: npm run build

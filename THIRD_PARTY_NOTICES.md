@@ -15,18 +15,16 @@ This repository includes material adapted from the projects below. Each entry na
 - Used in: `.agents/skills/documentation-writer`, installed unchanged with `npx skills add` (`skills-lock.json`). Not served on the site.
 - Copyright GitHub, Inc. Licensed under the MIT License.
 
-## Lobe Icons
+## Model marks
 
-- Source: https://github.com/lobehub/lobe-icons, npm `@lobehub/icons-static-svg@1.103.0`, by way of kind-ui/agent-ui (`apps/docs/examples/model-selector/logos.tsx`).
-- Used in: `components/home/model-logos.tsx`, in the model pickers of the homepage's agent window and Composer tile.
-- Changes: only the OpenAI, Microsoft and xAI logos are used, with `width`, `height`, `style` and `<title>` dropped and `aria-hidden` added, as in Agent UI's docs. Claude's and Gemini's marks come from Simple Icons instead.
-- The logos are trademarks of their owners, used here only to name their models.
-- Copyright (c) 2023 LobeHub. Licensed under the MIT License.
+- Source: svg-logos (`@iconify-icons/logos` 2.0.8), by way of npm `@kind-ui/agent-ui` (`MODEL_MARKS`).
+- Used in: `components/home/models.tsx`, in the model pickers of the homepage's agent window and Composer tile.
+- The marks are released under CC0 1.0. They are trademarks of their owners, used here only to name their models.
 
 ## Simple Icons
 
 - Source: npm `simple-icons`.
-- Used in: the framework logos (`lib/framework.ts`), the footer's X mark, the brand marks in the homepage's live examples (`components/home/brand-icon.tsx`), and the Claude and Gemini model logos (`components/home/model-logos.tsx`).
+- Used in: the framework logos (`lib/framework.ts`), the footer's X mark and the brand marks in the homepage's live examples (`components/home/brand-icon.tsx`).
 - The icons are released under CC0 1.0. The brands are trademarks of their owners, used here only to name their products.
 
 ---
@@ -217,32 +215,6 @@ This repository includes material adapted from the projects below. Each entry na
 MIT License
 
 Copyright GitHub, Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
----
-
-## Lobe Icons license
-
-MIT License
-
-Copyright (c) 2023 LobeHub
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
