@@ -10,7 +10,7 @@
 4. `npm run typecheck`
 5. `npm run build`
 
-Typecheck and build fetch each pinned library's site asset from its release (`scripts/fetch-libraries.mjs`). Until every release in `libraries.json` has one, the job skips both with a warning; run them locally with `KINDUI_LIBRARY_<NAME>` (see the README). The job fails if `package.json` and `libraries.json` pin different library versions, so a Dependabot bump of `@kind-ui/*` needs `libraries.json` bumped on the same PR.
+Typecheck and build fetch each pinned library's site asset from its release and check its sha256 (`scripts/fetch-libraries.mjs`), so a library bump needs a release with its site asset. The job fails if `package.json` and `libraries.json` pin different library versions, so a Dependabot bump of `@kind-ui/*` needs `libraries.json` bumped on the same PR.
 
 The unit tests and the browser checks (`npm run test:e2e`) run locally, not in CI. Dependabot's `security` group opens fixes for advisories.
 
