@@ -13,10 +13,11 @@ export const libraryRoots: Record<Section, { description: string; icon: string }
 };
 
 // A library's docs mount under `/docs/<library>/` as a root folder with its description and icon.
+// The loader adds `baseDir` to each file's path, so the library's own `meta.json` is its root.
 export function mountLibrary(name: Section, collection: typeof AgentUi.docs) {
   return update(collection.toFumadocsSource({ baseDir: name }))
     .meta((file) =>
-      file.path === `${name}/meta.json`
+      file.path === "meta.json"
         ? { ...file, data: { ...file.data, ...libraryRoots[name], root: true } }
         : file,
     )
