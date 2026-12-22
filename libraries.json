@@ -4,7 +4,7 @@
     "title": "Agent UI",
     "hubTitle": "Agent UI: Agent interface components for React, Vue, Svelte, Solid and Web Components",
     "tag": "v{version}",
-    "version": "0.10.0",
+    "version": "0.11.0",
     "package": "@kind-ui/agent-ui",
     "docs": "apps/docs",
     "paths": [
