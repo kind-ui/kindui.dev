@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `71ac18c1cf432b5ed386ad778224d304a78f09ce` (Agent UI 0.10.0; CI typecheck and build back on)
+Last reviewed: `e867767449099f4c1a05ccd6798a2740914dceb0` (Agent UI 0.11.0 and its `mermaid` peer)
 
 ## Settled
 
@@ -17,6 +17,7 @@ Last reviewed: `71ac18c1cf432b5ed386ad778224d304a78f09ce` (Agent UI 0.10.0; CI t
 - **Dependabot may write the lockfile with its own npm,** not 11.9.0, so its PRs could flip unrelated `dev` and bundled entries. Check the first one.
 - **The spec's Renovate section (library bumps) is replaced by Dependabot plus a hand bump of `libraries.json`;** the spec still describes Renovate and deploys on push.
 - **`@ai-sdk/workflow` (for the durable guide's `@ai-sdk/workflow/client`) brings its required `workflow` peer,** about 180 packages the site never loads, two with install scripts (`@swc/core`, `cbor-extract`). `legacy-peer-deps` would drop them but changes peer installs repo-wide (`react-is` for recharts); revisit if the guide stops importing it or the peer turns optional.
+- **`mermaid` (Agent UI 0.11's optional peer, for the docs' Markdown example) ships `elkjs` (EPL-2.0 OR GPL-3.0-or-later) in on-demand docs chunks,** with no license header in the bundle. Whether that needs a notice is unchecked.
 - **`npx shadcn@4.23.0` pins shadcn but not its dependencies,** so the components check could drift if one of them changes.
 - **`serveSite` in `e2e/site.mjs` has no startup deadline.** It fails fast when Wrangler exits, but a Wrangler that stays up without serving would poll until CI's 30-minute timeout. A ~60 s deadline that kills the process group would fix it.
 

@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `71ac18c1cf432b5ed386ad778224d304a78f09ce` (Agent UI 0.10.0; footer clouds at `78948cb6836089e00541d27060d77b4cb990d30c`)
+Last reviewed: `e867767449099f4c1a05ccd6798a2740914dceb0` (Agent UI 0.11.0; footer clouds at `78948cb6836089e00541d27060d77b4cb990d30c`)
 
 ## Settled
 
@@ -24,7 +24,7 @@ Last reviewed: `71ac18c1cf432b5ed386ad778224d304a78f09ce` (Agent UI 0.10.0; foot
 - **Agent UI's stylesheet covers all 58 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows about 25. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
 - **The share images (`public/og/*.png`) are 300–480 KB.** WhatsApp reportedly drops `og:image` files over about 300 KB (undocumented). A 1× capture or `oxipng` would bring them under it.
 - **The webpack build may no longer be needed.** It was for `components/ui`'s `./name.js` imports, which Agent UI 0.7.2 dropped; a Turbopack build of 0.7.2 rendered the homepage and docs. Before switching (`--webpack` in `package.json`, the `next.config.mjs` webpack block, `AGENTS.md`, the spec), run the e2e suites on it and compare bundle sizes.
-- **The wall's live examples load up front** (about 720 KB gzip first-load JavaScript on `/`, up from 636 KB when the old grid loaded tiles with `next/dynamic`). The trade is live components in the server HTML, for search engines and agents reading the page. Loading each tile with `next/dynamic` near the viewport would win most of it back.
+- **The wall's live examples load up front** (about 840 KB gzip first-load JavaScript on `/` with Agent UI 0.11.0, up from 636 KB when the old grid loaded tiles with `next/dynamic`). The trade is live components in the server HTML, for search engines and agents reading the page. Loading each tile with `next/dynamic` near the viewport would win most of it back.
 - **Recharts (about 200 KB gzip) loads up front for the charts far down `/`.** Loading `components/home/chart-examples.tsx` with `next/dynamic` near the viewport would cut first-load JavaScript.
 - **No FAQPage JSON-LD.** It needs plain-text copies of the FAQ's JSX answers kept in sync; worth adding if AI answer engines matter more.
 - **The copy button's "Copied" only changes its `aria-label`**, with no live region, so screen readers may not announce it.
