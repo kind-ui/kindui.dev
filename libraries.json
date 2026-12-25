@@ -14,6 +14,7 @@
       "apps/docs/source.config.ts",
       "registry/layers",
       "packages/agent-ui/src",
+      "packages/agent-ui/package.json",
       "packages/agent-ui/CHANGELOG.md"
     ]
   },
