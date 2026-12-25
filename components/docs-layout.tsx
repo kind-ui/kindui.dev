@@ -48,7 +48,13 @@ export function RootDocsLayout({
   const rootTabs = tabs.map((tab) => ({ ...tab, urls: urls.has(tab.url) ? urls : new Set<string>() }));
 
   return (
-    <DocsLayout {...baseOptions()} tree={source.getPageTree()} tabs={rootTabs}>
+    // Level 2 opens every folder: Components and its groups.
+    <DocsLayout
+      {...baseOptions()}
+      tree={source.getPageTree()}
+      tabs={rootTabs}
+      sidebar={{ defaultOpenLevel: 2 }}
+    >
       {children}
     </DocsLayout>
   );
