@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `e867767449099f4c1a05ccd6798a2740914dceb0` (Agent UI 0.11.0 and its `mermaid` peer)
+Last reviewed: `da533f7ff745483fda8ca60c1e30b0bb53707e84` (Agent UI 0.11.0; `zod` direct dependency)
 
 ## Settled
 
@@ -13,6 +13,7 @@ Last reviewed: `e867767449099f4c1a05ccd6798a2740914dceb0` (Agent UI 0.11.0 and i
 
 ## Known and open (don't report again, check whether fixed)
 
+- **`zod` is pinned exactly (`4.6.7`) for `docs.collection.ts` and Dependabot groups it under `production`, not `framework` with Fumadocs.** A Fumadocs bump that needs a newer zod would install a second copy; `^4.6.7` or moving it to the `framework` group would keep one.
 - **The registry hash comes from the same release as the archive,** and the docs are cloned by tag. That catches a corrupt download, not a replaced asset or a moved tag; immutable releases on agent-ui cover both (`v0.5.0` and `v0.6.0` are immutable). Charts' releases must be immutable too; `@kind-ui/charts@0.5.0` isn't. Pinning a hash and commit in `libraries.json` would mean bumping it by hand alongside Dependabot's `@kind-ui/*` bumps.
 - **Dependabot may write the lockfile with its own npm,** not 11.9.0, so its PRs could flip unrelated `dev` and bundled entries. Check the first one.
 - **The spec's Renovate section (library bumps) is replaced by Dependabot plus a hand bump of `libraries.json`;** the spec still describes Renovate and deploys on push.

@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `e867767449099f4c1a05ccd6798a2740914dceb0` (Agent UI 0.11.0; footer clouds at `78948cb6836089e00541d27060d77b4cb990d30c`)
+Last reviewed: `da533f7ff745483fda8ca60c1e30b0bb53707e84` (Agent UI 0.11.0; grouped docs catalog)
 
 ## Settled
 
@@ -20,6 +20,7 @@ Last reviewed: `e867767449099f4c1a05ccd6798a2740914dceb0` (Agent UI 0.11.0; foot
 
 ## Known and open (don't report again, check whether fixed)
 
+- **A `(group)` folder with no `meta.json` or no `pages` breaks `catalog()`,** and so the homepage build. Fumadocs allows both and sorts such pages alphabetically.
 - **The ⌘K search in `components/search.tsx` is a hand-written list,** not the Fumadocs static index: it misses most docs pages and some Charts results 404. The error pages don't advertise it for that reason.
 - **Agent UI's stylesheet covers all 58 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows about 25. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
 - **The share images (`public/og/*.png`) are 300–480 KB.** WhatsApp reportedly drops `og:image` files over about 300 KB (undocumented). A 1× capture or `oxipng` would bring them under it.
