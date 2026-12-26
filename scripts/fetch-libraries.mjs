@@ -32,8 +32,10 @@ async function download(url) {
   return Buffer.from(await response.arrayBuffer());
 }
 
+const git = (args, cwd) =>
+  execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+
 function checkout(library, target) {
-  const git = (args, cwd) => execFileSync("git", args, { cwd, stdio: ["ignore", "ignore", "pipe"] });
   const url = `https://github.com/${library.repo}.git`;
   git(
     [
@@ -53,6 +55,34 @@ function checkout(library, target) {
     root,
   );
   git(["sparse-checkout", "set", "--no-cone", ...library.paths.map((entry) => `/${entry}`)], target);
+}
+
+function addedPages(library, target) {
+  const stableVersion = /^\d+\.\d+\.\d+$/;
+  if (!stableVersion.test(library.version)) return [];
+  const [prefix, suffix] = library.tag.split("{version}");
+  const pattern = `refs/tags/${prefix}*${suffix}`;
+  const refs = git(["ls-remote", "--tags", "--refs", "--sort=-version:refname", "origin", pattern], target);
+  const tags = Array.from(refs.matchAll(/\trefs\/tags\/(.+)/g), ([, tag]) => tag).filter((tag) =>
+    stableVersion.test(tag.slice(prefix.length, tag.length - suffix.length)),
+  );
+  const pinnedTag = tagFor(library);
+  const index = tags.indexOf(pinnedTag);
+  if (index === -1) throw new Error(`could not find stable release tag ${pinnedTag}`);
+  const previous = tags[index + 1];
+  if (!previous) return [];
+
+  const previousRef = `refs/tags/${previous}`;
+  git(["fetch", "--quiet", "--depth=1", "--no-tags", "--filter=blob:none", "origin", previousRef], target);
+  const collection = `${library.docs}/content/docs/`;
+  const markdown = [":(glob)**/*.md", ":(glob)**/*.mdx"];
+  return git(
+    ["diff", "--name-only", "-z", "--diff-filter=A", "-M", "FETCH_HEAD", "HEAD", "--", ...markdown],
+    target,
+  )
+    .split("\0")
+    .filter((file) => file.startsWith(collection))
+    .map((file) => file.slice(collection.length));
 }
 
 async function extractRegistry(name, library, target) {
@@ -77,10 +107,12 @@ function copyLocal(library, local, dir) {
 
 async function fetchLibrary(name, library) {
   const dir = path.join(librariesDir, name);
+  const pagesFile = path.join(dir, "added-pages.json");
   const local = overrideFor(name);
   if (local) {
     rmSync(dir, { recursive: true, force: true });
     copyLocal(library, path.resolve(local), dir);
+    writeFileSync(pagesFile, "[]\n");
     console.log(`${name}: copied ${local}`);
     return;
   }
@@ -90,10 +122,12 @@ async function fetchLibrary(name, library) {
   // The whole entry, so editing its paths or repo refetches too.
   const stamp = path.join(dir, ".stamp");
   const pinned = JSON.stringify(library);
-  if (existsSync(stamp) && readFileSync(stamp, "utf8") === pinned) return;
+  if (existsSync(pagesFile) && existsSync(stamp) && readFileSync(stamp, "utf8") === pinned) return;
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  checkout(library, path.join(dir, "source"));
+  const source = path.join(dir, "source");
+  checkout(library, source);
+  writeFileSync(pagesFile, `${JSON.stringify(addedPages(library, source))}\n`);
   await extractRegistry(name, library, dir);
   writeFileSync(stamp, pinned);
   console.log(`${name}: ${tagFor(library)}`);

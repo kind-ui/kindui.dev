@@ -2,6 +2,8 @@ import type * as AgentUi from "collections/agent-ui/server";
 import { update } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/plugins/lucide-icons";
 import { statusBadgesPlugin } from "fumadocs-core/source/plugins/status-badges";
+import agentUiAddedPages from "@/.libraries/agent-ui/added-pages.json";
+import chartsAddedPages from "@/.libraries/charts/added-pages.json";
 import libraries from "@/libraries.json";
 import type { Section } from "./sections";
 import { docsRoute } from "./shared";
@@ -29,21 +31,24 @@ export const libraryRoots: Record<Section, { description: string; icon: string }
 };
 
 const minor = (version: string) => version.split(".").slice(0, 2).join(".");
+const addedPages: Record<Section, string[]> = { "agent-ui": agentUiAddedPages, charts: chartsAddedPages };
 
 // A library's docs mount under `/docs/<library>/` as a root folder with its description and icon.
 // The loader adds `baseDir` to each file's path, so the library's own `meta.json` is its root.
-// A page `added` in the pinned minor version is marked New until the pin moves past it.
 export function mountLibrary(name: Section, collection: typeof AgentUi.docs) {
+  const pinnedMinor = minor(libraries[name].version);
   return update(collection.toFumadocsSource({ baseDir: name }))
     .meta((file) =>
       file.path === "meta.json"
         ? { ...file, data: { ...file.data, ...libraryRoots[name], root: true } }
         : file,
     )
-    .page((file) =>
-      file.data.added && minor(file.data.added) === minor(libraries[name].version)
-        ? { ...file, data: { ...file.data, status: "New" } }
-        : file,
-    )
+    .page((file) => {
+      const isNew =
+        file.data.added === undefined
+          ? addedPages[name].includes(file.path)
+          : minor(file.data.added) === pinnedMinor;
+      return isNew ? { ...file, data: { ...file.data, status: "New" } } : file;
+    })
     .build();
 }
