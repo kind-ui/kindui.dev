@@ -36,6 +36,7 @@ import {
 const parts = createParts(composerPrimitive, {
   root: "form",
   input: "div",
+  "length-alert": "div",
   "trigger-menu": "div",
   "trigger-heading": "div",
   "trigger-back": "span",
@@ -85,11 +86,14 @@ export type ComposerInputProps = ComponentProps<typeof TokenInputEditor> & { chi
 export function ComposerInput({ children, ...props }: ComposerInputProps) {
   return (
     <parts.Input>
-      {({ tokenInput }) => (
-        <TokenInput {...tokenInput} renderToken={renderToken}>
-          <TokenInputEditor {...props} />
-          {children}
-        </TokenInput>
+      {({ tokenInput, hasLengthLimit }) => (
+        <>
+          <TokenInput {...tokenInput} renderToken={renderToken}>
+            <TokenInputEditor {...props} />
+            {children}
+          </TokenInput>
+          {hasLengthLimit && <parts.LengthAlert />}
+        </>
       )}
     </parts.Input>
   );

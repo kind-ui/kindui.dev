@@ -1,10 +1,26 @@
 import type * as AgentUi from "collections/agent-ui/server";
 import { update } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/plugins/lucide-icons";
+import { statusBadgesPlugin } from "fumadocs-core/source/plugins/status-badges";
+import libraries from "@/libraries.json";
 import type { Section } from "./sections";
 import { docsRoute } from "./shared";
 
-export const sourceOptions = { baseUrl: docsRoute, plugins: [lucideIconsPlugin()] };
+export const sourceOptions = {
+  baseUrl: docsRoute,
+  plugins: [
+    lucideIconsPlugin(),
+    statusBadgesPlugin({
+      // Fumadocs adds the badge to the page's name everywhere it's shown; only the sidebars show it.
+      renderBadge: (status) => (
+        <span className="ms-auto hidden shrink-0 in-[#nd-sidebar]:inline in-[#nd-sidebar-mobile]:inline rounded-full bg-sky-100 px-1.5 text-[0.6875rem] leading-[1.125rem] font-medium text-sky-800 dark:bg-sky-400/15 dark:text-sky-300">
+          <span className="sr-only">, </span>
+          {status}
+        </span>
+      ),
+    }),
+  ],
+};
 
 /** This site's sidebar description and Lucide icon for each library. */
 export const libraryRoots: Record<Section, { description: string; icon: string }> = {
@@ -12,13 +28,21 @@ export const libraryRoots: Record<Section, { description: string; icon: string }
   charts: { description: "Interactive charts", icon: "ChartColumn" },
 };
 
+const minor = (version: string) => version.split(".").slice(0, 2).join(".");
+
 // A library's docs mount under `/docs/<library>/` as a root folder with its description and icon.
 // The loader adds `baseDir` to each file's path, so the library's own `meta.json` is its root.
+// A page `added` in the pinned minor version is marked New until the pin moves past it.
 export function mountLibrary(name: Section, collection: typeof AgentUi.docs) {
   return update(collection.toFumadocsSource({ baseDir: name }))
     .meta((file) =>
       file.path === "meta.json"
         ? { ...file, data: { ...file.data, ...libraryRoots[name], root: true } }
+        : file,
+    )
+    .page((file) =>
+      file.data.added && minor(file.data.added) === minor(libraries[name].version)
+        ? { ...file, data: { ...file.data, status: "New" } }
         : file,
     )
     .build();

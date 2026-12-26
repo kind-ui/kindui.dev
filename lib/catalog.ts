@@ -7,9 +7,15 @@ import { docsRoute } from "./shared";
 export type Library = keyof typeof libraries;
 export type CatalogEntry = { slug: string; title: string; description: string; href: string };
 
+const pagesIn = (folder: string): string[] =>
+  JSON.parse(readFileSync(path.join(folder, "meta.json"), "utf8")).pages;
+
+// A `(group)` folder is a Fumadocs folder group: it orders pages in the sidebar but adds nothing to their URLs.
+const isFolderGroup = (page: string) => page.startsWith("(") && page.endsWith(")");
+
 /** A library's components, in its docs' order, with the title and description of each docs page. */
 export function catalog(library: Library): CatalogEntry[] {
-  const folder = path.join(
+  const components = path.join(
     process.cwd(),
     ".libraries",
     library,
@@ -17,8 +23,12 @@ export function catalog(library: Library): CatalogEntry[] {
     libraries[library].docs,
     "content/docs/components",
   );
-  const { pages }: { pages: string[] } = JSON.parse(readFileSync(path.join(folder, "meta.json"), "utf8"));
-  return pages.map((slug) => {
+  const pages = pagesIn(components).flatMap((page) =>
+    isFolderGroup(page)
+      ? pagesIn(path.join(components, page)).map((slug) => ({ slug, folder: path.join(components, page) }))
+      : [{ slug: page, folder: components }],
+  );
+  return pages.map(({ slug, folder }) => {
     const { data } = frontmatter(readFileSync(path.join(folder, `${slug}.mdx`), "utf8"));
     const { title, description } = data as { title: string; description: string };
     return { slug, title, description, href: `${docsRoute}/${library}/components/${slug}/` };

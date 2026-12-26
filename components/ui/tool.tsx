@@ -3,7 +3,7 @@
 import { toolPrimitive } from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
-import { CodeBlock } from "./code-block";
+import { toolCodeBlock as ToolCodeBlock } from "./code-block";
 import { Confirmation, withCode } from "./confirmation";
 import { Markdown } from "./markdown";
 
@@ -15,6 +15,8 @@ const parts = createParts(toolPrimitive, {
   meta: "span",
   approval: "span",
   content: "div",
+  command: "pre",
+  "command-toggle": "button",
   input: "div",
   "input-copy": "button",
   output: "div",
@@ -38,6 +40,20 @@ export const ToolIcon = parts.Icon;
 export const ToolContent = parts.Content;
 export const ToolInputCopy = parts.InputCopy;
 export const ToolOutputCopy = parts.OutputCopy;
+
+export function ToolCommand({
+  children = ({ command }) => command,
+  ...props
+}: ComponentProps<typeof parts.Command>) {
+  return <parts.Command {...props}>{children}</parts.Command>;
+}
+
+export function ToolCommandToggle({
+  children = ({ label }) => label,
+  ...props
+}: ComponentProps<typeof parts.CommandToggle>) {
+  return <parts.CommandToggle {...props}>{children}</parts.CommandToggle>;
+}
 
 export type ToolTitleProps = ComponentProps<typeof parts.Title>;
 
@@ -66,7 +82,7 @@ export type ToolInputProps = ComponentProps<typeof parts.Input>;
  * block is named by the tool, like "search_docs input".
  */
 export function ToolInput({
-  children = ({ label, code, streaming, highlight }) => (
+  children = ({ label, code, streaming, highlight, hasCommand }) => (
     <>
       <div data-tool-heading="">
         Input
@@ -75,9 +91,14 @@ export function ToolInput({
         </span>
         <ToolInputCopy />
       </div>
-      <CodeBlock
+      {hasCommand && (
+        <>
+          <ToolCommand />
+          <ToolCommandToggle />
+        </>
+      )}
+      <ToolCodeBlock
         aria-label={label}
-        header={false}
         code={code}
         language="json"
         streaming={streaming}
@@ -109,9 +130,8 @@ export function ToolOutput({
       {kind === "markdown" ? (
         <Markdown source={text} streaming={preliminary} highlight={highlight} />
       ) : (
-        <CodeBlock
+        <ToolCodeBlock
           aria-label={label}
-          header={false}
           code={text}
           language="json"
           streaming={preliminary}

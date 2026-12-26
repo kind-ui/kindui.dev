@@ -44,7 +44,9 @@ export function createDocsRoute(source: DocsSource, section?: Section) {
       // The tab names the library, and the visible breadcrumb holds only the folders between it and the page.
       const breadcrumbs = [
         { name: libraryTitle(page.type) ?? appName, url: hubUrl },
-        ...getBreadcrumbItems(page.url, source.getPageTree(), { includePage: true }),
+        ...getBreadcrumbItems(page.url, source.getPageTree()),
+        // The tree's name for a page can carry its New badge, so its crumb takes the plain title.
+        { name: page.data.title, url: page.url },
       ].filter((item) => item.url);
       // The llms.txt that lists this page: its library's, or the overview section's.
       const llmsUrl = section ? `${hubUrl}/llms.txt` : `/llms.mdx${docsRoute}/llms.txt`;

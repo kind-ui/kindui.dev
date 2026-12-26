@@ -6,11 +6,11 @@
 
 1. `npm ci` with the npm in `packageManager` (`.github/actions/setup`)
 2. `npm run lint`
-3. `npx audit-ci --config audit-ci.jsonc`: fails on high and critical advisories
+3. `npx audit-ci --config audit-ci.jsonc`: fails on high and critical advisories, except those `audit-ci.jsonc` allows on a single dependency path, until each entry's expiry
 4. `npm run typecheck`
 5. `npm run build`
 
-Typecheck and build fetch each pinned library's site asset from its release and check its sha256 (`scripts/fetch-libraries.mjs`), so a library bump needs a release with its site asset. The job fails if `package.json` and `libraries.json` pin different library versions, so a Dependabot bump of `@kind-ui/*` needs `libraries.json` bumped on the same PR.
+Typecheck and build fetch each pinned library's site asset from its release and check its sha256 (`scripts/fetch-libraries.mjs`), so a library bump needs a release with its site asset. The job fails if `package.json` and `libraries.json` pin different library versions, so a Dependabot bump of `@kind-ui/*` needs `libraries.json` bumped on the same PR. `@a2ui/web_core` must stay at the exact version Agent UI declares as its peer, so Dependabot groups `@a2ui/*` with `@kind-ui/*`.
 
 The unit tests and the browser checks (`npm run test:e2e`) run locally, not in CI. Dependabot's `security` group opens fixes for advisories.
 

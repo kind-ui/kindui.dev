@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `e867767449099f4c1a05ccd6798a2740914dceb0` (Agent UI 0.11.0; footer clouds at `78948cb6836089e00541d27060d77b4cb990d30c`)
+Last reviewed: `073ff130eaabfd4843554d9956e407cd1af10d27` (Agent UI 0.12.0; chat wall and chip rows)
 
 ## Settled
 
@@ -12,7 +12,7 @@ Last reviewed: `e867767449099f4c1a05ccd6798a2740914dceb0` (Agent UI 0.11.0; foot
 - Everything in the spec's "Decisions" section.
 - **The header GitHub icon (homepage and docs nav) links to `kind-ui/agent-ui`; the footer's links to the org** (user's request). The footer lists the org on purpose.
 - **No framework switcher on the homepage** (user's request). The facts table names the five frameworks, the commands are React's, and the docs' code tabs carry the choice.
-- **The homepage was rebuilt in December 2026** (user's request, after several rounds): a plain one-sentence H1 with the frameworks named under it, a flipping install command, the scripted coding-agent stage (`components/home/stage/`), a wall of live Agent UI components in three columns that end square, a smaller Charts section, a coding-agent hand-off section that plays on scroll, and a FAQ. Copy says "agent interface components", never "AI" except in "AI SDK". No framework pills or stickers in the H1, no list of every component, no third-party component library.
+- **The homepage was rebuilt in December 2026** (user's request, after several rounds): a plain one-sentence H1 with the frameworks named under it, a flipping install command, the scripted coding-agent stage (`components/home/stage/`), a wall of live Agent UI components in three columns that end square, a smaller Charts section, a coding-agent hand-off section that plays on scroll, and a FAQ. Copy says "agent interface components", never "AI" except in "AI SDK". No framework pills or stickers in the H1, no third-party component library. Under the wall and the Charts row, one chip row names the components not shown, with how many more there are (user's request).
 - **Each wall example is written for the homepage, set in a real context with brand icons, people and data, not taken from the docs showcases** (user's request). One component per tile; no whole-app showcases. Brand marks come from `simple-icons` (`components/home/brand-icon.tsx`).
 - **Counts, names and descriptions come from the libraries' docs pages** (`lib/catalog.ts`), so Charts counts 13 (its docs pages), not its 14 registry items (Activity Rings shares the Radial Chart page).
 - **The FAQ is native `<details>`**, so every answer is in the server HTML.
@@ -20,6 +20,7 @@ Last reviewed: `e867767449099f4c1a05ccd6798a2740914dceb0` (Agent UI 0.11.0; foot
 
 ## Known and open (don't report again, check whether fixed)
 
+- **A `(group)` folder with no `meta.json` or no `pages` breaks `catalog()`,** and so the homepage build. Fumadocs allows both and sorts such pages alphabetically.
 - **The ⌘K search in `components/search.tsx` is a hand-written list,** not the Fumadocs static index: it misses most docs pages and some Charts results 404. The error pages don't advertise it for that reason.
 - **Agent UI's stylesheet covers all 58 components** (the homepage's CSS is about 50 KB gzip at 0.6.0, up from about 44 KB at 0.5.0) though the homepage shows about 25. `@kind-ui/agent-ui` exports one `styles.css`; per-component entries would have to come from agent-ui.
 - **The share images (`public/og/*.png`) are 300–480 KB.** WhatsApp reportedly drops `og:image` files over about 300 KB (undocumented). A 1× capture or `oxipng` would bring them under it.

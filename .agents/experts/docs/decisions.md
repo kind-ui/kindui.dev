@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `e867767449099f4c1a05ccd6798a2740914dceb0` (Agent UI 0.11.0)
+Last reviewed: `da533f7ff745483fda8ca60c1e30b0bb53707e84` (Agent UI 0.11.0; grouped docs, New badge, open sidebar)
 
 ## Settled
 
@@ -14,6 +14,7 @@ Last reviewed: `e867767449099f4c1a05ccd6798a2740914dceb0` (Agent UI 0.11.0)
 
 ## Known and open (don't report again, check whether fixed)
 
+- **`lib/catalog.ts` reads one level of `meta.json` by hand:** a top-level `(group)` works, but a `---Separator---`, `...rest`, nested group or plain subfolder in `pages` would be read as a slug and fail the build. Agent UI uses none today.
 - **Agent UI's frameworks and both package names are written out** in `hubTitle` (`libraries.json`) and `llmsIntro` (`lib/source.ts`); check both on a library bump.
 - **The overview's `/llms.mdx/docs/llms.txt` exists only because `(overview)/meta.json` lists `index`**, so the `section` check `folder.index?.url !== "/docs"` never matches; its comment says the opposite. The overview pages' `describedby` links to that file.
 - **Relative `.mdx` links in the `/llms.mdx/**.md` output don't resolve there.** Library pages link `./components/line.mdx`; the processed Markdown keeps it. Affects Agent UI and Charts alike.

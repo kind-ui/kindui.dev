@@ -19,17 +19,20 @@ updates:
     groups:
       framework:
         applies-to: version-updates
-        patterns: [next, react, react-dom, "@kind-ui/*", "fumadocs-*", "@ui-sdk/*", ai, "@ai-sdk/*"]
+        patterns:
+          [next, react, react-dom, "@kind-ui/*", "@a2ui/*", "fumadocs-*", "@ui-sdk/*", ai, "@ai-sdk/*"]
         update-types: [minor, patch]
       production:
         applies-to: version-updates
         dependency-type: production
-        exclude-patterns: [next, react, react-dom, "@kind-ui/*", "fumadocs-*", "@ui-sdk/*", ai, "@ai-sdk/*"]
+        exclude-patterns:
+          [next, react, react-dom, "@kind-ui/*", "@a2ui/*", "fumadocs-*", "@ui-sdk/*", ai, "@ai-sdk/*"]
         update-types: [minor, patch]
       development:
         applies-to: version-updates
         dependency-type: development
-        exclude-patterns: [next, react, react-dom, "@kind-ui/*", "fumadocs-*", "@ui-sdk/*", ai, "@ai-sdk/*"]
+        exclude-patterns:
+          [next, react, react-dom, "@kind-ui/*", "@a2ui/*", "fumadocs-*", "@ui-sdk/*", ai, "@ai-sdk/*"]
         update-types: [minor, patch]
       security:
         applies-to: security-updates
