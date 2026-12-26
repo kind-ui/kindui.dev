@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `da533f7ff745483fda8ca60c1e30b0bb53707e84` (Agent UI 0.11.0; grouped docs catalog)
+Last reviewed: `073ff130eaabfd4843554d9956e407cd1af10d27` (Agent UI 0.12.0; chat wall and chip rows)
 
 ## Settled
 
@@ -12,7 +12,7 @@ Last reviewed: `da533f7ff745483fda8ca60c1e30b0bb53707e84` (Agent UI 0.11.0; grou
 - Everything in the spec's "Decisions" section.
 - **The header GitHub icon (homepage and docs nav) links to `kind-ui/agent-ui`; the footer's links to the org** (user's request). The footer lists the org on purpose.
 - **No framework switcher on the homepage** (user's request). The facts table names the five frameworks, the commands are React's, and the docs' code tabs carry the choice.
-- **The homepage was rebuilt in December 2026** (user's request, after several rounds): a plain one-sentence H1 with the frameworks named under it, a flipping install command, the scripted coding-agent stage (`components/home/stage/`), a wall of live Agent UI components in three columns that end square, a smaller Charts section, a coding-agent hand-off section that plays on scroll, and a FAQ. Copy says "agent interface components", never "AI" except in "AI SDK". No framework pills or stickers in the H1, no list of every component, no third-party component library.
+- **The homepage was rebuilt in December 2026** (user's request, after several rounds): a plain one-sentence H1 with the frameworks named under it, a flipping install command, the scripted coding-agent stage (`components/home/stage/`), a wall of live Agent UI components in three columns that end square, a smaller Charts section, a coding-agent hand-off section that plays on scroll, and a FAQ. Copy says "agent interface components", never "AI" except in "AI SDK". No framework pills or stickers in the H1, no third-party component library. Under the wall and the Charts row, one chip row names the components not shown, with how many more there are (user's request).
 - **Each wall example is written for the homepage, set in a real context with brand icons, people and data, not taken from the docs showcases** (user's request). One component per tile; no whole-app showcases. Brand marks come from `simple-icons` (`components/home/brand-icon.tsx`).
 - **Counts, names and descriptions come from the libraries' docs pages** (`lib/catalog.ts`), so Charts counts 13 (its docs pages), not its 14 registry items (Activity Rings shares the Radial Chart page).
 - **The FAQ is native `<details>`**, so every answer is in the server HTML.

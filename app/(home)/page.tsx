@@ -1,25 +1,20 @@
 import {
-  ChurnFeedback,
+  ChurnChat,
+  FollowUpQueue,
   IssueComposer,
+  PricingSearch,
   RecentChats,
-  RefundConfirmation,
-  RenewalAttachments,
-  RenewalSuggestions,
-  RoundingDiff,
-  TripQuestion,
-  WebinarPlan,
+  ResearchAgents,
+  SendConfirmation,
+  SessionUsage,
+  WinBackPlan,
+  WinBackQuestion,
 } from "@/components/home/agent-examples";
 import { AgentHandoff } from "@/components/home/agent-handoff";
-import {
-  CheckoutTests,
-  DatabaseSources,
-  PolicyAnswer,
-  ResearchSubagent,
-  SessionUsage,
-} from "@/components/home/agent-static-examples";
 import { ActivityChart, RequestsChart, SpendingChart } from "@/components/home/chart-examples";
 import { Faq } from "@/components/home/faq";
 import { Hero } from "@/components/home/hero";
+import { MoreComponents } from "@/components/home/more-components";
 import { SectionHeading } from "@/components/home/section-heading";
 import { Stage } from "@/components/home/stage/stage";
 import { Tile } from "@/components/home/tile";
@@ -31,28 +26,18 @@ import { links } from "@/lib/links";
 import { homeDescription, origin } from "@/lib/shared";
 import libraries from "@/libraries.json";
 
-// The live Agent UI examples in three columns whose heights add up within a few pixels, so the wall ends square.
-const agentWall: { slug: string; example: React.ReactNode }[][] = [
-  [
-    { slug: "composer", example: <IssueComposer /> },
-    { slug: "sources", example: <DatabaseSources /> },
-    { slug: "plan", example: <WebinarPlan /> },
-    { slug: "subagent", example: <ResearchSubagent /> },
-    { slug: "attachments", example: <RenewalAttachments /> },
-  ],
-  [
-    { slug: "question", example: <TripQuestion /> },
-    { slug: "diff", example: <RoundingDiff /> },
-    { slug: "test-results", example: <CheckoutTests /> },
-    { slug: "feedback", example: <ChurnFeedback /> },
-  ],
-  [
-    { slug: "confirmation", example: <RefundConfirmation /> },
-    { slug: "context-meter", example: <SessionUsage /> },
-    { slug: "inline-citation", example: <PolicyAnswer /> },
-    { slug: "thread-list", example: <RecentChats /> },
-    { slug: "suggestion", example: <RenewalSuggestions /> },
-  ],
+// The live Agent UI examples, in reading order on a three-column grid. Every row is full, so the wall ends square.
+const agentWall: { slug: string; example: React.ReactNode; wide?: boolean }[] = [
+  { slug: "message", example: <ChurnChat />, wide: true },
+  { slug: "composer", example: <IssueComposer /> },
+  { slug: "context-meter", example: <SessionUsage /> },
+  { slug: "subagent", example: <ResearchAgents /> },
+  { slug: "confirmation", example: <SendConfirmation /> },
+  { slug: "thread-list", example: <RecentChats /> },
+  { slug: "conversation-search", example: <PricingSearch /> },
+  { slug: "plan", example: <WinBackPlan /> },
+  { slug: "question", example: <WinBackQuestion />, wide: true },
+  { slug: "queue", example: <FollowUpQueue /> },
 ];
 
 // The install command flips through these; each must still be an Agent UI docs page.
@@ -158,16 +143,17 @@ export default function Home() {
             controls directly, without screenshots. You choose which actions wait for a person to approve.
           </SectionHeading>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-3">
-            {agentWall.map((column) => (
-              <div key={column[0].slug} className="flex flex-col justify-between gap-3">
-                {column.map(({ slug, example }) => (
-                  <Tile key={slug} entry={bySlug(agent, slug)}>
-                    {example}
-                  </Tile>
-                ))}
-              </div>
+            {agentWall.map(({ slug, example, wide }) => (
+              <Tile key={slug} entry={bySlug(agent, slug)} wide={wide}>
+                {example}
+              </Tile>
             ))}
           </div>
+          <MoreComponents
+            entries={agent.filter((entry) => !agentWall.some(({ slug }) => slug === entry.slug))}
+            docs={links.agentUiDocs}
+            library={libraries["agent-ui"].title}
+          />
         </section>
         <section aria-labelledby="charts-title" className="mx-auto max-w-[1392px] px-3 pt-32 sm:px-6">
           <SectionHeading
@@ -185,6 +171,11 @@ export default function Home() {
               </Tile>
             ))}
           </div>
+          <MoreComponents
+            entries={charts.filter((entry) => !chartRow.some(({ slug }) => slug === entry.slug))}
+            docs={links.chartsDocs}
+            library={libraries.charts.title}
+          />
         </section>
         <AgentHandoff agentCount={agent.length} />
         <Faq agentCount={agent.length} chartCount={charts.length} />

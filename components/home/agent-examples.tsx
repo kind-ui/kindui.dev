@@ -1,23 +1,60 @@
 "use client";
-import type { Answers, Approval, DiffFile, Question as QuestionData, Thread } from "@kind-ui/agent-ui";
-import type { DiffTarget } from "@kind-ui/agent-ui/core";
-import { useState } from "react";
+import type { Answers, Approval, Question as QuestionData, Thread, ToolCall } from "@kind-ui/agent-ui";
+import {
+  createConversationController,
+  createSpeechSynthesis,
+  type SubagentPanelItem,
+} from "@kind-ui/agent-ui/core";
+import { memo, useState } from "react";
 import { siFigma, siLinear, siNotion } from "simple-icons";
-import { Attachments } from "@/components/ui/attachments";
 import { Composer, ComposerInput, ComposerSubmit } from "@/components/ui/composer";
 import { Confirmation } from "@/components/ui/confirmation";
 import { ContextBar } from "@/components/ui/context-bar";
-import { Diff } from "@/components/ui/diff";
+import {
+  ContextMeter,
+  ContextMeterBar,
+  ContextMeterDescription,
+  ContextMeterRows,
+  ContextMeterTitle,
+} from "@/components/ui/context-meter";
+import {
+  Conversation,
+  ConversationContent,
+  ConversationMarks,
+  ConversationRow,
+  ConversationViewport,
+} from "@/components/ui/conversation";
+import {
+  ConversationSearch,
+  ConversationSearchInput,
+  ConversationSearchNext,
+  ConversationSearchPrevious,
+} from "@/components/ui/conversation-search";
 import { Feedback } from "@/components/ui/feedback";
 import { KindToolbar, KindToolbarButton } from "@/components/ui/internal/toolbar";
-import { Message, MessageContent, MessageCopy, MessageToolbar } from "@/components/ui/message";
+import { Markdown } from "@/components/ui/markdown";
+import {
+  Message,
+  MessageContent,
+  MessageCopy,
+  MessageReadAloud,
+  MessageRegenerate,
+  MessageToolbar,
+} from "@/components/ui/message";
 import { ModelSelector } from "@/components/ui/model-selector";
 import { Plan } from "@/components/ui/plan";
 import { Question } from "@/components/ui/question";
+import { Queue } from "@/components/ui/queue";
+import { Reasoning } from "@/components/ui/reasoning";
+import { StreamingText } from "@/components/ui/streaming-text";
+import { SubagentPanel } from "@/components/ui/subagent";
 import { Suggestion } from "@/components/ui/suggestion";
 import { ThreadList } from "@/components/ui/thread-list";
+import { Toaster, toast } from "@/components/ui/toaster";
+import { Tool } from "@/components/ui/tool";
 import { BrandIcon } from "./brand-icon";
 import { models, moreModels, moreModelsAction } from "./models";
+import { usePlayback } from "./use-playback";
 
 const handoff = [
   { id: "issue", label: "ENG-412", kind: "issue", icon: <BrandIcon icon={siLinear} /> },
@@ -39,6 +76,8 @@ export function IssueComposer() {
             models={allModels ? [...models, ...moreModels] : models}
             value={model}
             onValueChange={setModel}
+            defaultFavorites={["claude-sonnet-5.5", "gpt-6.2-sol"]}
+            defaultRecents={["gemini-4-argon"]}
             actions={allModels ? undefined : moreModelsAction}
             onAction={allModels ? undefined : () => setAllModels(true)}
           />
@@ -49,9 +88,195 @@ export function IssueComposer() {
   );
 }
 
-const requested: Approval = { approvalId: "refund", generation: 1, state: "requested" };
+const contextWindow = 200_000;
+const contextSlices = [
+  { id: "messages", label: "Messages", value: 82_000 },
+  { id: "files", label: "Files", value: 52_000 },
+  { id: "tools", label: "Tools", value: 18_000 },
+  { id: "system", label: "System", value: 12_000 },
+];
 
-export function RefundConfirmation() {
+export function SessionUsage() {
+  const { ref, frame } = usePlayback(10, 350);
+  const share = (frame + 1) / 10;
+  return (
+    <div ref={ref} className="w-full">
+      <ContextMeter
+        layout="inline"
+        used={Math.round(contextWindow * 0.82 * share)}
+        total={contextWindow}
+        usage={{
+          input: Math.round(118_000 * share),
+          output: Math.round(28_000 * share),
+          reasoning: Math.round(18_000 * share),
+          cached: Math.round(64_000 * share),
+        }}
+        cost={Number((1.24 * share).toFixed(2))}
+        breakdown={contextSlices.map((slice) => ({ ...slice, value: Math.round(slice.value * share) }))}
+      >
+        {/* The tile isn't a page section, so its title is text, not the default h2. */}
+        <ContextMeterTitle render={<p />} />
+        <ContextMeterBar />
+        <ContextMeterDescription className="mt-2" />
+        <ContextMeterRows />
+      </ContextMeter>
+    </div>
+  );
+}
+
+const subagentTasks = [
+  {
+    id: "flaky",
+    title: "Find the flaky checkout test",
+    progress: "Rerunning it 20 times",
+    durationSeconds: 42,
+    result: "total.test.ts",
+  },
+  {
+    id: "rounding",
+    title: "Check the tax rounding rules",
+    progress: "Reading the EU VAT guide",
+    durationSeconds: 31,
+    result: "Round to the cent",
+  },
+  {
+    id: "changelog",
+    title: "Write the changelog entry",
+    progress: "Drafting",
+    durationSeconds: 12,
+    result: "Fixed totals off by a cent",
+  },
+];
+
+// In frame n, the tasks before n are done and task n is running.
+const subagentsAt = (frame: number): SubagentPanelItem[] =>
+  subagentTasks.map(({ progress, durationSeconds, result, ...task }, index) => {
+    if (index < frame) return { ...task, status: "complete", durationSeconds, result };
+    if (index === frame) return { ...task, status: "running", progress };
+    return { ...task, status: "pending" };
+  });
+
+export function ResearchAgents() {
+  const { ref, frame } = usePlayback(subagentTasks.length + 1, 1600);
+  return (
+    <div ref={ref} className="w-full">
+      <SubagentPanel className="w-full" label="Subagents" items={subagentsAt(frame)} />
+    </div>
+  );
+}
+
+const question = "Why did churn rise in October?";
+const answer =
+  "Churn rose to 4.1%, up from 2.9% in September. Most of it came from teams under 5 seats that never invited a teammate.";
+const words = answer.split(/(?<= )/);
+const followUps = [
+  { id: "segment", label: "Break it down by plan" },
+  { id: "email", label: "Draft a win-back email" },
+  { id: "chart", label: "Chart the last 6 months" },
+];
+const speech = createSpeechSynthesis();
+
+// Frames 0 to 13 think, 14 to 27 run the query, then the reply streams in a word a frame.
+const queryStart = 14;
+const replyStart = 28;
+
+function churnQuery(done: boolean): ToolCall {
+  return {
+    toolCallId: "churn",
+    name: "query_database",
+    title: done ? "Queried `subscriptions`" : "Querying `subscriptions`",
+    dynamic: false,
+    input: { state: "ready", value: { table: "subscriptions", month: "2026-10" } },
+    ...(done && { output: { state: "available", value: "412 cancellations, 318 on teams under 5 seats" } }),
+  };
+}
+
+// Every part stays mounted, hidden until its frame, so the tile keeps its final height while it plays.
+const shownFrom = (frame: number, from: number) => (frame >= from ? undefined : "invisible");
+
+export function ChurnChat() {
+  const { ref, frame, done, replay } = usePlayback(replyStart + words.length + 1, 100);
+  const [followUp, setFollowUp] = useState<string>();
+  const [commentSent, setCommentSent] = useState(false);
+  const queried = frame >= replyStart;
+  // Regenerate and a picked suggestion remove the focused control, so focus moves to the tile.
+  const keepFocus = () => ref.current?.focus();
+  return (
+    <div ref={ref} tabIndex={-1} className="flex w-full flex-col gap-4 outline-none">
+      <Message aria-label="User message" messageRole="user" text={question}>
+        <MessageContent>{question}</MessageContent>
+      </Message>
+      <div className="flex flex-col gap-1">
+        <Reasoning
+          status={frame < queryStart ? "running" : "complete"}
+          durationSeconds={2}
+          text="Compare October's cancellations with September's, then look for a segment that moved."
+        />
+        <div className={shownFrom(frame, queryStart)}>
+          <Tool call={churnQuery(queried)} status={queried ? "complete" : "running"} autoOpen="never" />
+        </div>
+      </div>
+      <div className={shownFrom(frame, replyStart)}>
+        <Message
+          aria-label="Assistant message"
+          messageRole="assistant"
+          text={answer}
+          speech={speech}
+          onRegenerate={() => {
+            keepFocus();
+            setFollowUp(undefined);
+            replay();
+          }}
+        >
+          <MessageContent>
+            <p className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1">
+                {answer}
+              </span>
+              <span className="col-start-1 row-start-1">
+                <StreamingText
+                  text={words.slice(0, Math.max(0, frame - replyStart)).join("")}
+                  caret={!done}
+                />
+              </span>
+            </p>
+          </MessageContent>
+          <MessageToolbar className={done ? undefined : "invisible"}>
+            <KindToolbar aria-label="Message actions">
+              <MessageCopy>
+                <KindToolbarButton aria-label="Copy" />
+              </MessageCopy>
+              <MessageReadAloud />
+              <MessageRegenerate>
+                <KindToolbarButton aria-label="Regenerate" />
+              </MessageRegenerate>
+            </KindToolbar>
+            <Feedback commentSent={commentSent} onComment={() => setCommentSent(true)} />
+          </MessageToolbar>
+        </Message>
+      </div>
+      <div className={done ? undefined : "invisible"}>
+        {followUp ? (
+          <Message aria-label="User message" messageRole="user" text={followUp}>
+            <MessageContent>{followUp}</MessageContent>
+          </Message>
+        ) : (
+          <Suggestion
+            suggestions={followUps}
+            onPick={(id) => {
+              keepFocus();
+              setFollowUp(followUps.find((each) => each.id === id)?.label);
+            }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+const requested: Approval = { approvalId: "send", generation: 1, state: "requested" };
+
+export function SendConfirmation() {
   const [approval, setApproval] = useState(requested);
   const decide = (approved: boolean, reason?: string) =>
     setApproval({ ...approval, state: "responded", decision: { approved, ...(reason && { reason }) } });
@@ -59,9 +284,9 @@ export function RefundConfirmation() {
     <div className="flex w-full flex-col items-start gap-3">
       <Confirmation
         className="w-full"
-        label="Refund €129.00 to Ana Ruiz?"
-        riskText="Order #48213 was delivered 41 days ago, past the 30-day window."
-        approveLabel="Refund"
+        label="Email 318 customers?"
+        riskText="It goes out now and can't be unsent."
+        approveLabel="Send"
         approval={approval}
         reason
         onApprove={() => decide(true)}
@@ -77,107 +302,6 @@ export function RefundConfirmation() {
         </button>
       )}
     </div>
-  );
-}
-
-const flights: QuestionData[] = [
-  {
-    id: "outbound",
-    prompt: "Two flights to Lisbon on May 14 fit your budget. Which one?",
-    kind: "single",
-    required: true,
-    options: [
-      { value: "early", label: "08:10 to 11:05, nonstop", description: "€182, carry-on included" },
-      { value: "late", label: "13:40 to 19:15, one stop in Madrid", description: "€139, carry-on included" },
-    ],
-  },
-  {
-    id: "seat",
-    prompt: "Where would you like to sit?",
-    kind: "single",
-    options: [
-      { value: "window", label: "Window" },
-      { value: "aisle", label: "Aisle" },
-    ],
-  },
-];
-
-export function TripQuestion() {
-  const [submitted, setSubmitted] = useState<Answers>();
-  return (
-    <Question
-      className="w-full"
-      label="Flight options"
-      questions={flights}
-      submitted={submitted}
-      onSubmit={setSubmitted}
-      onSkip={() => setSubmitted({})}
-    />
-  );
-}
-
-const roundingFix: DiffFile[] = [
-  {
-    path: "src/cart/total.ts",
-    before: `export function total(items: Item[]) {
-  const cents = sum(items);
-  return cents * (1 + TAX_RATE);
-}
-`,
-    after: `export function total(items: Item[]) {
-  const cents = sum(items);
-  return Math.round(cents * (1 + TAX_RATE));
-}
-`,
-  },
-];
-
-export function RoundingDiff() {
-  const [files, setFiles] = useState(roundingFix);
-  const decide =
-    (decision: "kept" | "undone") =>
-    ({ path, change }: DiffTarget) =>
-      setFiles((all) =>
-        all.map((file) => {
-          if ((path !== undefined && file.path !== path) || file.decision) return file;
-          if (change === undefined) return { ...file, decision };
-          const changes = [...(file.changes ?? [])];
-          changes[change] = { decision };
-          return { ...file, changes };
-        }),
-      );
-  return (
-    <Diff
-      className="w-full"
-      files={files}
-      defaultOpen={roundingFix.map((file) => file.path)}
-      onKeep={decide("kept")}
-      onUndo={decide("undone")}
-    />
-  );
-}
-
-export function WebinarPlan() {
-  const [accepted, setAccepted] = useState(false);
-  return (
-    <Plan
-      className="w-full"
-      label="Invite trial users to the spring webinar"
-      status={accepted ? "running" : "awaiting-input"}
-      items={[
-        {
-          id: "segment",
-          status: "complete",
-          title: "Find this month's trial users",
-          description: "1,284 people, 37 already registered.",
-        },
-        { id: "draft", status: accepted ? "running" : "pending", title: "Write the invite email" },
-        { id: "test", status: "pending", title: "Send a test to the marketing team" },
-        { id: "schedule", status: "pending", title: "Schedule it for Tuesday at 9:00" },
-      ]}
-      accepted={accepted}
-      onAccept={() => setAccepted(true)}
-    />
   );
 }
 
@@ -211,62 +335,182 @@ export function RecentChats() {
         }}
         onRename={(id, { title }) => update(id, { title })}
         onPinChange={(id, { pinned }) => update(id, { pinned })}
+        onArchive={(id) => {
+          update(id, { archived: true });
+          toast("Chat archived", {
+            action: { label: "Undo", onAction: () => update(id, { archived: false }) },
+          });
+        }}
         onDelete={(id) => setThreads((all) => all.filter((thread) => thread.id !== id))}
+      />
+      <Toaster />
+    </div>
+  );
+}
+
+const winBack: QuestionData[] = [
+  {
+    id: "offer",
+    prompt: "Which offer should the win-back email lead with?",
+    kind: "single",
+    required: true,
+    options: [
+      {
+        value: "discount",
+        label: "20% off for 3 months",
+        description: "Fastest to win back price-sensitive teams",
+      },
+      {
+        value: "onboarding",
+        label: "A free onboarding call",
+        description: "Helps teams that never invited anyone",
+      },
+    ],
+  },
+  {
+    id: "tone",
+    prompt: "How should it sound?",
+    kind: "single",
+    options: [
+      { value: "friendly", label: "Friendly" },
+      { value: "brief", label: "Brief" },
+    ],
+  },
+];
+
+export function WinBackQuestion() {
+  const [submitted, setSubmitted] = useState<Answers>();
+  return (
+    <Question
+      className="w-full"
+      label="Win-back email"
+      questions={winBack}
+      submitted={submitted}
+      onSubmit={setSubmitted}
+      onSkip={() => setSubmitted({})}
+    />
+  );
+}
+
+const campaignSteps = [
+  { id: "segment", title: "Find teams under 5 seats", description: "318 teams cancelled in October." },
+  { id: "draft", title: "Draft the win-back email" },
+  { id: "offer", title: "Add the onboarding offer" },
+  { id: "schedule", title: "Schedule it for Tuesday at 9:00" },
+];
+
+export function WinBackPlan() {
+  const { ref, frame, done } = usePlayback(campaignSteps.length + 1, 1400);
+  return (
+    <div ref={ref} className="w-full">
+      <Plan
+        className="w-full"
+        label="Win back October's churned teams"
+        status={done ? "complete" : "running"}
+        defaultOpen
+        autoOpen="never"
+        items={campaignSteps.map((step, index) => ({
+          ...step,
+          status: index < frame ? "complete" : index === frame ? "running" : "pending",
+        }))}
       />
     </div>
   );
 }
 
-const files = [
-  { id: "contract", name: "acme-renewal-2027.pdf", size: 1_240_000, mediaType: "application/pdf" },
-  { id: "usage", name: "seat-usage.csv", size: 38_000, mediaType: "text/csv" },
-  { id: "logo", name: "acme-logo.png", size: 210_000, mediaType: "image/png" },
+const pricingChat = [
+  { id: "m1", role: "user", text: "What did we decide on **pricing** for small teams?" },
+  {
+    id: "m2",
+    role: "assistant",
+    text: "Keep the free tier at 3 seats and move the **pricing** page's Team plan to $8.",
+  },
+  { id: "m3", role: "user", text: "And annual billing?" },
+  { id: "m4", role: "assistant", text: "Two months free, shown as a toggle on the **pricing** page." },
+  { id: "m5", role: "user", text: "Ship it on Monday." },
 ];
 
-export function RenewalAttachments() {
-  const [items, setItems] = useState(files);
+const SearchRow = memo(function SearchRow({
+  message,
+  index,
+}: {
+  message: (typeof pricingChat)[number];
+  index: number;
+}) {
   return (
-    <Attachments
-      aria-label="Attachments"
-      items={items}
-      onRemove={(id) => setItems((all) => all.filter((item) => item.id !== id))}
-    />
+    <ConversationRow value={message.id} index={index}>
+      <div
+        className={
+          message.role === "user"
+            ? "ms-auto w-fit max-w-[85%] rounded-2xl bg-[var(--kind-color-hover)] px-3.5 py-2"
+            : undefined
+        }
+      >
+        <Markdown source={message.text} />
+      </div>
+    </ConversationRow>
   );
-}
+});
 
-const nextSteps = [
-  { id: "email", label: "Draft the reply to Acme" },
-  { id: "discount", label: "Compare last year's discount" },
-  { id: "call", label: "Book a call with their CFO" },
-];
-
-export function RenewalSuggestions() {
-  const [picked, setPicked] = useState<string>();
+export function PricingSearch() {
+  const [controller] = useState(createConversationController);
+  const [marks, setMarks] = useState<readonly number[]>([]);
   return (
-    <div className="flex w-full flex-col gap-3">
-      <Suggestion suggestions={nextSteps} onPick={setPicked} />
-      <p className="text-sm text-muted-foreground" aria-live="polite">
-        {picked ? `Sent: ${nextSteps.find((step) => step.id === picked)?.label}` : "Pick one to send it."}
-      </p>
+    <div className="relative h-[340px] w-full">
+      <ConversationSearch
+        messages={pricingChat}
+        conversation={controller}
+        defaultOpen
+        defaultQuery="pricing"
+        onMarksChange={setMarks}
+      >
+        {/* No Close, which nothing on the page could reopen. */}
+        <ConversationSearchInput />
+        <ConversationSearchPrevious />
+        <ConversationSearchNext />
+      </ConversationSearch>
+      <Conversation
+        aria-label="Conversation"
+        messageCount={pricingChat.length}
+        controller={controller}
+        marks={marks}
+        className="h-full rounded-xl border border-[var(--kind-color-border)] bg-background"
+      >
+        <ConversationViewport>
+          <ConversationContent>
+            {pricingChat.map((message, index) => (
+              <SearchRow key={message.id} message={message} index={index} />
+            ))}
+          </ConversationContent>
+        </ConversationViewport>
+        <ConversationMarks />
+      </Conversation>
     </div>
   );
 }
 
-const reply = "Your Q3 churn rose to 4.1%, mostly from teams under 5 seats that never invited a teammate.";
+const followUpQueue = [
+  { id: "plans", status: "pending" as const, title: "Split it by plan too" },
+  { id: "chart", status: "pending" as const, title: "Chart the last 6 months" },
+  { id: "email", status: "pending" as const, title: "Then draft the win-back email" },
+];
 
-export function ChurnFeedback() {
-  const [commentSent, setCommentSent] = useState(false);
+export function FollowUpQueue() {
+  const [items, setItems] = useState(followUpQueue);
   return (
-    <Message aria-label="Assistant message" messageRole="assistant" text={reply} className="w-full">
-      <MessageContent>{reply}</MessageContent>
-      <MessageToolbar>
-        <KindToolbar aria-label="Message actions">
-          <MessageCopy>
-            <KindToolbarButton aria-label="Copy" />
-          </MessageCopy>
-        </KindToolbar>
-        <Feedback commentSent={commentSent} onComment={() => setCommentSent(true)} />
-      </MessageToolbar>
-    </Message>
+    <Queue
+      className="w-full"
+      label="Queued messages"
+      items={items}
+      onReorder={(id, { index }) =>
+        setItems((current) => {
+          const moved = current.find((item) => item.id === id);
+          if (!moved) return current;
+          const rest = current.filter((item) => item !== moved);
+          return [...rest.slice(0, index), moved, ...rest.slice(index)];
+        })
+      }
+      onRemove={(id) => setItems((current) => current.filter((item) => item.id !== id))}
+    />
   );
 }

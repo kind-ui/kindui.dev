@@ -1,10 +1,25 @@
 import type { CatalogEntry } from "@/lib/catalog";
 
-/** A live component on a soft panel, named by a chip that links to its docs. */
-export function Tile({ entry, children }: { entry: CatalogEntry; children: React.ReactNode }) {
+/**
+ * A live component on a soft panel, named by a chip that links to its docs. On the wall, a `wide` tile spans two
+ * columns.
+ */
+export function Tile({
+  entry,
+  wide,
+  children,
+}: {
+  entry: CatalogEntry;
+  wide?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <figure className="relative rounded-[28px] bg-tile px-4 pt-8 pb-16 sm:px-7 sm:pt-10">
-      <div className="mx-auto flex max-w-[440px] justify-center">{children}</div>
+    <figure
+      className={`relative flex flex-col justify-center rounded-[28px] bg-tile px-4 pt-8 pb-16 sm:px-7 sm:pt-10 ${wide ? "lg:col-span-2" : ""}`}
+    >
+      <div className={`mx-auto flex w-full justify-center ${wide ? "max-w-[720px]" : "max-w-[440px]"}`}>
+        {children}
+      </div>
       <figcaption className="absolute bottom-3 left-3">
         <a
           href={entry.href}

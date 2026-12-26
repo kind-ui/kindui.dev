@@ -11,7 +11,3 @@ export function BrandIcon({ icon, className = "size-4" }: { icon: SimpleIcon; cl
     </svg>
   );
 }
-
-/** A brand mark as an image URL, for components that take an image, like a source's favicon. */
-export const brandImage = (icon: SimpleIcon) =>
-  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#${icon.hex}"><path d="${icon.path}"/></svg>`)}`;
