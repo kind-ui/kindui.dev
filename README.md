@@ -22,7 +22,9 @@ npm run build      # static export to out/
 
 `libraries.json` pins each library's release. Before `dev`, `build` and `typecheck`, `npm run libraries` checks out the library's docs at that tag into `.libraries/`, downloads the release's registry, and assembles `public/r/`. `components/ui/` holds the pinned registry's React components, installed with `npm run components`; run it and commit the result after a library bump. Dependabot's `framework` group bumps the `@kind-ui/*` packages; on that PR, set the same versions in `libraries.json` and run `npm run components`.
 
-To preview a library's unreleased docs, build its registry in its checkout and point at it: `KINDUI_LIBRARY_AGENT_UI=../agent-ui npm run dev`.
+The library sidebar marks pages **New** when their `added` frontmatter matches the pinned major and minor version. Pages without `added` get a badge if Git finds them added, rather than renamed, since the previous stable tag.
+
+To preview a library's unreleased docs, build its registry in its checkout and point at it: `KINDUI_LIBRARY_AGENT_UI=../agent-ui npm run dev`. In that preview, badges come from `added` only.
 
 ## Deploy
 
