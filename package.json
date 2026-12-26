@@ -18,9 +18,10 @@
     "components": "node scripts/install-components.mjs"
   },
   "dependencies": {
+    "@a2ui/web_core": "0.18.0",
     "@ai-sdk/react": "4.0.201",
     "@ai-sdk/workflow": "2.0.127",
-    "@kind-ui/agent-ui": "0.11.0",
+    "@kind-ui/agent-ui": "0.12.0",
     "@kind-ui/charts": "0.5.2",
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/react": "0.1.0-beta.25",

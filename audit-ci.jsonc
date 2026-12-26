@@ -1,4 +1,17 @@
 {
   "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
-  "high": true
+  "high": true,
+  "allowlist": [
+    // zod exhausting memory on oversized constrained collections: https://github.com/advisories/GHSA-mrhx-c7xc-m3w5
+    // Allowed on this path only: Agent UI's experimental generative UI docs need `@a2ui/web_core` 0.18.0, which
+    // depends on zod 3, and zod 3 has no fix. The docs validate only their own example surfaces. Agent UI allows the
+    // same advisory until the next @a2ui release; remove this entry with it.
+    {
+      "GHSA-mrhx-c7xc-m3w5|@kind-ui/agent-ui>@a2ui/web_core>zod": {
+        "active": true,
+        "notes": "No zod 3 fix; web_core 0.19 (zod 4) breaks A2UI's examples. Docs-only example data. Revisit on the next @a2ui release.",
+        "expiry": "2027-02-21"
+      }
+    }
+  ]
 }
