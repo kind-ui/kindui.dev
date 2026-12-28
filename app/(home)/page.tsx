@@ -1,22 +1,18 @@
 import {
-  ChatPreview,
   DeployFrame,
   IssueApproval,
-  SessionUsage,
   SteerComposer,
+  ToolsComposer,
   WebhookChanges,
   WebhookTests,
 } from "@/components/home/agent-examples";
 import { AgentHandoff } from "@/components/home/agent-handoff";
-import { BringYourAgent } from "@/components/home/bring-your-agent";
+import { Chapter, Float } from "@/components/home/chapter";
 import { Faq } from "@/components/home/faq";
 import { FrameworkCode } from "@/components/home/framework-code";
 import { Hero } from "@/components/home/hero";
 import { MoreComponents } from "@/components/home/more-components";
-import { Showcase } from "@/components/home/showcase";
 import { Stage } from "@/components/home/stage/stage";
-import { Tile } from "@/components/home/tile";
-import { UiSdkLogo } from "@/components/home/ui-sdk-logo";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 import { type CatalogEntry, catalog, guideItem } from "@/lib/catalog";
@@ -24,22 +20,6 @@ import { JsonLd } from "@/lib/json-ld";
 import { links } from "@/lib/links";
 import { homeDescription, origin } from "@/lib/shared";
 import libraries from "@/libraries.json";
-
-type Example = { slugs: string[]; example: React.ReactNode };
-
-const seeTheWork: Example[] = [
-  { slugs: ["change-review"], example: <WebhookChanges /> },
-  { slugs: ["terminal"], example: <WebhookTests /> },
-  { slugs: ["context-meter"], example: <SessionUsage /> },
-];
-const stayInCharge: Example[] = [
-  { slugs: ["confirmation"], example: <IssueApproval /> },
-  { slugs: ["queue", "composer", "context-bar"], example: <SteerComposer /> },
-];
-const plugIn: Example[] = [
-  { slugs: ["tool-frame"], example: <DeployFrame /> },
-  { slugs: ["connectors", "model-control", "ai-sdk-chat"], example: <ChatPreview /> },
-];
 
 // A library release can rename or drop a docs page; fail the build rather than render an empty example.
 function bySlug(entries: CatalogEntry[], slug: string) {
@@ -50,13 +30,44 @@ function bySlug(entries: CatalogEntry[], slug: string) {
 
 export default function Home() {
   const components = [guideItem("agent-ui", "ai-sdk-chat"), ...catalog("agent-ui")];
-  const tiles = (examples: Example[]) =>
-    examples.map(({ slugs, example }) => (
-      <Tile key={slugs[0]} entries={slugs.map((slug) => bySlug(components, slug))}>
+  const shown = new Set<string>();
+  const float = (slugs: string[], example: React.ReactNode) => {
+    for (const slug of slugs) shown.add(slug);
+    return (
+      <Float key={slugs[0]} entries={slugs.map((slug) => bySlug(components, slug))}>
         {example}
-      </Tile>
-    ));
-  const shown = new Set([...seeTheWork, ...stayInCharge, ...plugIn].flatMap(({ slugs }) => slugs));
+      </Float>
+    );
+  };
+  const chapters = [
+    {
+      id: "see-the-work",
+      title: "See the work.",
+      line: "Every file it changed and every command it ran, as it happens.",
+      docs: { label: "Show a coding agent's work", href: links.agentUiCodingAgents },
+      crop: "left",
+      floats: [float(["change-review"], <WebhookChanges />), float(["terminal"], <WebhookTests />)],
+    },
+    {
+      id: "stay-in-charge",
+      title: "Stay in charge.",
+      line: "It asks before it acts, and you can steer it mid-turn.",
+      docs: { label: "Ask before a tool runs", href: `${links.agentUiChatGuide}#ask-before-a-tool-runs` },
+      crop: "center",
+      floats: [float(["confirmation"], <IssueApproval />), float(["composer", "queue"], <SteerComposer />)],
+    },
+    {
+      id: "plug-in",
+      title: "Plug in what you use.",
+      line: "MCP servers and their views, and any model you run.",
+      docs: { label: "Read the Agent UI docs", href: links.agentUiDocs },
+      crop: "right",
+      floats: [
+        float(["tool-frame"], <DeployFrame />),
+        float(["connectors", "model-control"], <ToolsComposer />),
+      ],
+    },
+  ] as const;
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -107,105 +118,13 @@ export default function Home() {
         <div className="mx-auto max-w-[1240px] px-3 sm:px-6">
           <Stage />
         </div>
-        <BringYourAgent />
         <div id="components" className="scroll-mt-6">
-          <Showcase
-            id="see-the-work"
-            number="01"
-            kicker="See the work"
-            title="Every file it touched, every command it ran."
-            points={[
-              {
-                title: "Review before it ships",
-                body: "Change Review lists every file a turn changed beside its diff, with Keep and Undo for each.",
-              },
-              {
-                title: "Commands with their output",
-                body: "A Terminal per command, with its exit code and how long it took.",
-              },
-              {
-                title: "What it cost",
-                body: "Each answer can show its tokens and cost, and the Context Meter fills from real usage.",
-              },
-            ]}
-            docs={{ label: "Show a coding agent's work", href: links.agentUiCodingAgents }}
-          >
-            {tiles(seeTheWork)}
-          </Showcase>
-          <Showcase
-            id="stay-in-charge"
-            number="02"
-            kicker="Stay in charge"
-            title="It asks first. You can step in."
-            points={[
-              {
-                title: "Approve once, or always",
-                body: (
-                  <>
-                    Approvals come from the AI SDK's{" "}
-                    <code className="font-mono text-[0.9em]">toolApproval</code>, with Always allow for one
-                    chat or the whole session.
-                  </>
-                ),
-              },
-              {
-                title: "Steer it mid-turn",
-                body: "Type while it works: steer the running turn, or queue the next message.",
-              },
-              {
-                title: "Agents can use it too",
-                body: (
-                  <>
-                    Built on{" "}
-                    <a href={links.uiSdk} className="text-foreground transition-opacity hover:opacity-70">
-                      <UiSdkLogo className="align-[-0.06em]" />
-                    </a>
-                    , so an agent can work the same components, and you choose what waits for a person.
-                  </>
-                ),
-              },
-            ]}
-            docs={{
-              label: "Ask before a tool runs",
-              href: `${links.agentUiChatGuide}#ask-before-a-tool-runs`,
-            }}
-            reverse
-          >
-            {tiles(stayInCharge)}
-          </Showcase>
-          <Showcase
-            id="plug-in"
-            number="03"
-            kicker="Plug in what you use"
-            title="Your servers, your models, your chat."
-            points={[
-              {
-                title: "MCP Apps, sandboxed",
-                body: "Tool Frame shows a server's own view and asks before it calls a tool or opens a link.",
-              },
-              {
-                title: "Every MCP tool, one switch",
-                body: "Connectors lists your servers and turns each tool on or off.",
-              },
-              {
-                title: "Any model, any effort",
-                body: "Model Control picks the model and how hard it thinks, beside the prompt.",
-              },
-              {
-                title: "A whole chat in two components",
-                body: (
-                  <>
-                    Conversation and Composer, wired to Send, Stop and Retry. It works with the AI SDK's{" "}
-                    <code className="font-mono text-[0.9em]">useChat()</code>.
-                  </>
-                ),
-              },
-            ]}
-            docs={{ label: "Read the Agent UI docs", href: links.agentUiDocs }}
-          >
-            {tiles(plugIn)}
-          </Showcase>
-          <div className="mx-auto max-w-[1392px] px-3 pt-10 sm:px-6">
+          {chapters.map(({ floats, ...chapter }, index) => (
+            <Chapter key={chapter.id} number={`0${index + 1}`} {...chapter}>
+              {floats}
+            </Chapter>
+          ))}
+          <div className="mx-auto max-w-[1392px] px-3 sm:px-6">
             <MoreComponents
               entries={components.filter((entry) => !shown.has(entry.slug))}
               docs={links.agentUiDocs}

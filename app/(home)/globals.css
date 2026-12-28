@@ -164,18 +164,6 @@ body {
   animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* The showcases' panels: the tile color under a purple glow from the top right and a blue one from the bottom left. */
-.showcase-glow {
-  background:
-    radial-gradient(90% 60% at 100% 0%, #9a63f633, transparent 70%),
-    radial-gradient(80% 60% at 0% 100%, #1686ff26, transparent 70%), var(--tile);
-}
-[data-theme="dark"] .showcase-glow {
-  background:
-    radial-gradient(90% 60% at 100% 0%, #9a63f640, transparent 70%),
-    radial-gradient(80% 60% at 0% 100%, #1686ff2e, transparent 70%), var(--tile);
-}
-
 /* The framework snippets, highlighted at build time with both themes' colors. */
 .shiki span {
   color: var(--shiki-light);

@@ -116,10 +116,7 @@ export async function FrameworkCode() {
         title="Your framework."
         docs={{ label: "Build a chat with the AI SDK", href: links.agentUiChatGuide }}
       >
-        The same chat in each one: <code className="font-mono text-[0.9em]">useChat()</code> in React and Vue,{" "}
-        <code className="font-mono text-[0.9em]">new Chat()</code> in Svelte, and{" "}
-        <code className="font-mono text-[0.9em]">createChat()</code> in Solid and Web Components. Each layer
-        renders the same primitive, so the options, keys and screen reader announcements match.
+        The same chat, the same props, in each one.
       </SectionHeading>
       <FrameworkTabs tabs={tabs} />
     </section>

@@ -1,11 +1,13 @@
 import { Fragment } from "react";
 import { homepageFrameworks } from "@/lib/framework";
 import { links } from "@/lib/links";
+import { AgentTicker } from "./agent-ticker";
 import { CopyCommand } from "./copy-command";
 
 export function Hero({ agentCount }: { agentCount: number }) {
   return (
     <section aria-labelledby="hero-title" className="px-5 pt-12 pb-14 text-center sm:pt-20 sm:pb-16">
+      <AgentTicker />
       <h1
         id="hero-title"
         className="mx-auto max-w-[900px] text-[clamp(36px,6vw,76px)] leading-[1.04] text-balance font-medium tracking-[-0.055em]"

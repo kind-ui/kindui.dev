@@ -1,15 +1,13 @@
 "use client";
-import { useChat } from "@ai-sdk/react";
 import type { Approval, Connector, DiffFile, EffortLevel, ModelOption, QueueItem } from "@kind-ui/agent-ui";
 import type { DiffTarget } from "@kind-ui/agent-ui/core";
-import type { ChatTransport, UIMessage, UIMessageChunk } from "ai";
 import { useTheme } from "next-themes";
 import { type ReactElement, useState } from "react";
 import { siFigma, siGithub, siLinear, siNotion, siSentry } from "simple-icons";
-import { ChatComposer, ChatConversation } from "@/components/ui/ai-sdk-chat";
 import { ChangeReview } from "@/components/ui/change-review";
 import {
   Composer,
+  ComposerControls,
   ComposerInput,
   ComposerSendMenu,
   ComposerStop,
@@ -18,13 +16,6 @@ import {
 import { Confirmation } from "@/components/ui/confirmation";
 import { Connectors } from "@/components/ui/connectors";
 import { ContextBar } from "@/components/ui/context-bar";
-import {
-  ContextMeter,
-  ContextMeterBar,
-  ContextMeterDescription,
-  ContextMeterRows,
-  ContextMeterTitle,
-} from "@/components/ui/context-meter";
 import { ModelControl } from "@/components/ui/model-control";
 import { Queue } from "@/components/ui/queue";
 import { Terminal } from "@/components/ui/terminal";
@@ -135,42 +126,6 @@ export function WebhookChanges() {
   );
 }
 
-const contextWindow = 200_000;
-const contextSlices = [
-  { id: "messages", label: "Messages", value: 82_000 },
-  { id: "files", label: "Files", value: 52_000 },
-  { id: "tools", label: "Tools", value: 18_000 },
-  { id: "system", label: "System", value: 12_000 },
-];
-
-export function SessionUsage() {
-  const { ref, frame } = usePlayback(10, 350);
-  const share = (frame + 1) / 10;
-  return (
-    <div ref={ref} className="w-full">
-      <ContextMeter
-        layout="inline"
-        used={Math.round(contextWindow * 0.82 * share)}
-        total={contextWindow}
-        usage={{
-          input: Math.round(118_000 * share),
-          output: Math.round(28_000 * share),
-          reasoning: Math.round(18_000 * share),
-          cached: Math.round(64_000 * share),
-        }}
-        cost={Number((1.24 * share).toFixed(2))}
-        breakdown={contextSlices.map((slice) => ({ ...slice, value: Math.round(slice.value * share) }))}
-      >
-        {/* The tile isn't a page section, so its title is text, not the default h2. */}
-        <ContextMeterTitle render={<p />} />
-        <ContextMeterBar />
-        <ContextMeterDescription className="mt-2" />
-        <ContextMeterRows />
-      </ContextMeter>
-    </div>
-  );
-}
-
 const requested: Approval = { approvalId: "create-issue", generation: 1, state: "requested" };
 
 export function IssueApproval() {
@@ -252,55 +207,25 @@ export function SteerComposer() {
   );
 }
 
-const words = (text: string) => text.match(/\S+\s*/g) ?? [];
-
-function scriptedReply(prompt: string): UIMessageChunk[] {
-  const thought = "Look it up first, then answer from what comes back.";
-  const answer =
-    "This preview answers from a script in your browser. In your app, `useChat()` streams the answer from your route, and `ChatConversation` renders its reasoning, tool calls and **Markdown** as they arrive.";
-  return [
-    { type: "start" },
-    { type: "reasoning-start", id: "thought" },
-    ...words(thought).map((delta): UIMessageChunk => ({ type: "reasoning-delta", id: "thought", delta })),
-    { type: "reasoning-end", id: "thought" },
-    {
-      type: "tool-input-available",
-      toolCallId: "search",
-      toolName: "search_issues",
-      input: { query: prompt },
-    },
-    { type: "tool-output-available", toolCallId: "search", output: { issues: 3 } },
-    { type: "text-start", id: "answer" },
-    ...words(answer).map((delta): UIMessageChunk => ({ type: "text-delta", id: "answer", delta })),
-    { type: "text-end", id: "answer" },
-    { type: "finish" },
-  ];
+export function DeployFrame() {
+  const { resolvedTheme } = useTheme();
+  return (
+    <ToolFrame
+      label="Deploys"
+      resource={deployView}
+      call={deployCall}
+      onToolCall={redeploy}
+      theme={resolvedTheme === "dark" ? "dark" : "light"}
+      className="w-full"
+    />
+  );
 }
 
-// Stands in for `/api/chat`: streams the chunks a route's `toUIMessageStreamResponse()` would, until Stop aborts it.
-const scriptedTransport: ChatTransport<UIMessage> = {
-  sendMessages: async ({ messages, abortSignal }) => {
-    const prompt = messages
-      .at(-1)
-      ?.parts.map((part) => (part.type === "text" ? part.text : ""))
-      .join("");
-    const chunks = scriptedReply(prompt ?? "");
-    return new ReadableStream({
-      async pull(controller) {
-        await new Promise((resolve) => setTimeout(resolve, 40));
-        const chunk = chunks.shift();
-        if (!chunk || abortSignal?.aborted) controller.close();
-        else controller.enqueue(chunk);
-      },
-    });
-  },
-  reconnectToStream: async () => null,
-};
-
-const chatModels: ModelOption[] = [
+const models: ModelOption[] = [
   { id: "claude-sonnet-5.5", name: "Claude Sonnet 5.5" },
-  { id: "claude-opus-5.5", name: "Claude Opus 5.5" },
   { id: "gpt-6.2-sol", name: "GPT-6.2 Sol" },
+  { id: "gemini-4-argon", name: "Gemini 4 Argon" },
+  { id: "grok-4.7", name: "Grok 4.7", efforts: [] },
 ];
 
 const effortLevels: EffortLevel[] = [
@@ -341,81 +266,50 @@ const mcpServers: Connector<ReactElement>[] = [
   { id: "notion", name: "Notion", icon: <BrandIcon icon={siNotion} />, status: "needs-auth" },
 ];
 
-export function ChatPreview() {
-  const chat = useChat({ transport: scriptedTransport });
+export function ToolsComposer() {
   const [servers, setServers] = useState(mcpServers);
   return (
-    <div className="flex h-[440px] w-full flex-col gap-3">
-      <ChatConversation
-        chat={chat}
-        aria-label="Chat"
-        starters={["Why is checkout slow on mobile?", "Summarize ENG-412 from Linear"]}
-        search={false}
-        positionKey={false}
-        className="min-h-0 flex-1"
-      />
-      <ChatComposer
-        chat={chat}
-        aria-label="Message"
-        placeholder="Ask anything"
-        draftKey={false}
-        focusOnOpen={false}
-        focusOnPaste={false}
-        controls={
-          <>
-            <ModelControl
-              models={chatModels}
-              levels={effortLevels}
-              defaultModel="claude-sonnet-5.5"
-              defaultEffort="medium"
-            />
-            <Connectors
-              connectors={servers}
-              onToolsChange={({ connector, tools, enabled }) =>
-                setServers((current) =>
-                  current.map((server) =>
-                    server.id !== connector
-                      ? server
-                      : {
-                          ...server,
-                          tools: server.tools?.map((tool) =>
-                            tools.includes(tool.id) ? { ...tool, enabled } : tool,
-                          ),
-                        },
-                  ),
-                )
-              }
-              onSignIn={(connector) =>
-                setServers((current) =>
-                  current.map((server) =>
-                    server.id === connector
-                      ? {
-                          ...server,
-                          status: "connected",
-                          tools: [{ id: "list_issues", name: "List issues", enabled: true }],
-                        }
-                      : server,
-                  ),
-                )
-              }
-            />
-          </>
-        }
-      />
-    </div>
-  );
-}
-
-export function DeployFrame() {
-  const { resolvedTheme } = useTheme();
-  return (
-    <ToolFrame
-      label="Deploys"
-      resource={deployView}
-      call={deployCall}
-      onToolCall={redeploy}
-      theme={resolvedTheme === "dark" ? "dark" : "light"}
-      className="w-full"
-    />
+    <Composer aria-label="Message" onSubmit={() => undefined}>
+      <ComposerInput aria-label="Prompt" placeholder="Triage the new Sentry errors into Linear" />
+      <ComposerControls>
+        <ModelControl
+          models={models}
+          levels={effortLevels}
+          defaultModel="claude-sonnet-5.5"
+          defaultEffort="medium"
+        />
+        <Connectors
+          connectors={servers}
+          onToolsChange={({ connector, tools, enabled }) =>
+            setServers((current) =>
+              current.map((server) =>
+                server.id !== connector
+                  ? server
+                  : {
+                      ...server,
+                      tools: server.tools?.map((tool) =>
+                        tools.includes(tool.id) ? { ...tool, enabled } : tool,
+                      ),
+                    },
+              ),
+            )
+          }
+          onSignIn={(connector) =>
+            setServers((current) =>
+              current.map((server) =>
+                server.id === connector
+                  ? {
+                      ...server,
+                      status: "connected",
+                      tools: [{ id: "search_pages", name: "Search pages", enabled: true }],
+                    }
+                  : server,
+              ),
+            )
+          }
+        />
+      </ComposerControls>
+      <ComposerSubmit />
+    </Composer>
   );
 }

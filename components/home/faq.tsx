@@ -43,7 +43,7 @@ export function Faq({ agentCount }: { agentCount: number }) {
       question: "Does it work with Claude Code or Codex?",
       answer: (
         <>
-          Yes, through the AI SDK's harnesses for Claude Code, Codex, Cursor and OpenCode. Spread{" "}
+          Yes, through the AI SDK's harnesses for Claude Code, Codex, Grok Build and OpenCode. Spread{" "}
           <code className={code}>harnessTools()</code> onto <code className={code}>ChatConversation</code> and
           the agent's todo lists show as a Plan, its edits as a Diff and its commands as a Terminal.{" "}
           <code className={code}>HarnessAgent</code> is experimental in the AI SDK.{" "}
