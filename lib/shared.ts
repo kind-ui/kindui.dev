@@ -6,7 +6,7 @@ export const docsRoute = "/docs";
 
 export const homeTitle = "Kind UI: The interface for agents that do work";
 export const homeDescription =
-  "Open-source components for AI chat and agents, in React, Vue, Svelte, Solid and Web Components. Plans, commands, diffs, approvals and costs, as source in your repo with the shadcn CLI.";
+  "Open-source components for AI chat and agents, in React, Vue, Svelte, Solid and Web Components: plans, commands, diffs, approvals and costs, as source in your repo with the shadcn CLI.";
 
 export const gitConfig = {
   user: "kind-ui",

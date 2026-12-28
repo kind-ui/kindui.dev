@@ -1,13 +1,11 @@
-import { Fragment } from "react";
-import { homepageFrameworks } from "@/lib/framework";
 import { links } from "@/lib/links";
-import { AgentTicker } from "./agent-ticker";
-import { CopyCommand } from "./copy-command";
+import { FlipCommand } from "./flip-command";
+import { InlineMarks } from "./inline-marks";
+import { agentMarks } from "./marks";
 
-export function Hero({ agentCount }: { agentCount: number }) {
+export function Hero({ agentCount, flipNames }: { agentCount: number; flipNames: string[] }) {
   return (
     <section aria-labelledby="hero-title" className="px-5 pt-12 pb-14 text-center sm:pt-20 sm:pb-16">
-      <AgentTicker />
       <h1
         id="hero-title"
         className="mx-auto max-w-[900px] text-[clamp(36px,6vw,76px)] leading-[1.04] text-balance font-medium tracking-[-0.055em]"
@@ -15,28 +13,8 @@ export function Hero({ agentCount }: { agentCount: number }) {
         The interface for agents that do work.
       </h1>
       <p className="mx-auto mt-6 max-w-[640px] text-[17px] leading-relaxed text-balance text-muted-foreground">
-        {agentCount} open-source components for AI chat and agents, in{" "}
-        {homepageFrameworks.map(({ name, icon }, index) => (
-          <Fragment key={name}>
-            <span className="whitespace-nowrap text-foreground">
-              <svg
-                viewBox="0 0 24 24"
-                className="mr-1 inline size-[1em] align-[-0.15em]"
-                fill={`#${icon.hex}`}
-                aria-hidden
-              >
-                <path d={icon.path} />
-              </svg>
-              {name}
-            </span>
-            {index < homepageFrameworks.length - 2
-              ? ", "
-              : index === homepageFrameworks.length - 2
-                ? " and "
-                : ""}
-          </Fragment>
-        ))}
-        . Source in your repo with the shadcn CLI.
+        {agentCount} open-source components for AI chat and agents like <InlineMarks items={agentMarks} />.
+        Source in your repo with the shadcn CLI.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-[15px]">
         <a
@@ -52,10 +30,7 @@ export function Hero({ agentCount }: { agentCount: number }) {
           Read the docs
         </a>
       </div>
-      <CopyCommand
-        command="npx shadcn@latest add @kind-ui/conversation"
-        className="mx-auto mt-6 max-w-[440px] text-left"
-      />
+      <FlipCommand names={flipNames} className="mx-auto mt-6 max-w-[440px] text-left" />
     </section>
   );
 }

@@ -6,7 +6,7 @@ export function Faq({ agentCount }: { agentCount: number }) {
   const questions: { question: string; answer: React.ReactNode }[] = [
     {
       question: "What is Agent UI?",
-      answer: `${agentCount} open-source components for AI chat and agents: conversations, tool calls, plans, terminals, diffs, approvals, questions and costs, in React, Vue, Svelte, Solid and Web Components. The source goes in your repo with the shadcn CLI, and it works with the AI SDK. Built on UI SDK, MIT-licensed.`,
+      answer: `${agentCount} open-source components for AI chat and agents: conversations, tool calls, plans, terminals, diffs, approvals, questions and costs, in React, Vue, Svelte, Solid and Web Components. The source goes in your repo with the shadcn CLI. Built on UI SDK, MIT-licensed.`,
     },
     {
       question: "Is it free?",
@@ -15,17 +15,17 @@ export function Faq({ agentCount }: { agentCount: number }) {
     {
       question: "Which frameworks does it support?",
       answer:
-        "Every component ships for React 19, Vue 3.5 and later, Svelte 5.33 and later, Solid 2, and Web Components, with the same options and keys in each.",
+        "Every component ships for React 19, Vue 3.5 and later, Svelte 5.33 and later, Solid 2, and Web Components.",
     },
     {
-      question: "How do I install it?",
+      question: "How do I install a component?",
       answer: (
         <>
-          Run <code className={code}>npx shadcn@latest add @kind-ui/ai-sdk-chat</code> to copy the chat and
-          the components it uses into your project, where they're yours to edit. Add{" "}
-          <code className={code}>-vue</code>, <code className={code}>-svelte</code>,{" "}
-          <code className={code}>-solid</code> or <code className={code}>-web</code> to the name for the other
-          frameworks. Or install the npm package, <code className={code}>@kind-ui/agent-ui</code>.
+          Run <code className={code}>npx shadcn@latest add @kind-ui/conversation</code> to copy its source
+          into your project, where it's yours to edit. Add <code className={code}>-vue</code>,{" "}
+          <code className={code}>-svelte</code>, <code className={code}>-solid</code> or{" "}
+          <code className={code}>-web</code> to the name for the other frameworks. Or install the npm package,{" "}
+          <code className={code}>@kind-ui/agent-ui</code>.
         </>
       ),
     },
@@ -33,9 +33,9 @@ export function Faq({ agentCount }: { agentCount: number }) {
       question: "Does it work with the AI SDK?",
       answer: (
         <>
-          Yes. Pass the AI SDK's chat to <code className={code}>ChatConversation</code> and{" "}
-          <code className={code}>ChatComposer</code> and they render its messages, reasoning and tool calls,
-          and wire Send, Stop, Retry and approvals to it. Your route and model stay your own.
+          Yes. The adapter in <code className={code}>@kind-ui/agent-ui/adapters/ai-sdk</code> turns the AI
+          SDK's messages, tool calls and chat status into what the components take, and sends approval
+          decisions back. Your backend and model stay your own.
         </>
       ),
     },
@@ -60,7 +60,7 @@ export function Faq({ agentCount }: { agentCount: number }) {
         "Yes. Tool Frame shows an MCP Apps view in a sandboxed frame and asks a person before the view calls a tool, sends a message or opens a link. Question renders MCP elicitation requests as forms, and Connectors lists your MCP servers with a switch for each tool.",
     },
     {
-      question: "Can my coding agent build with it?",
+      question: "Can my coding agent use it?",
       answer: (
         <>
           Yes. Point it at the{" "}

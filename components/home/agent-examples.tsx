@@ -1,150 +1,296 @@
 "use client";
-import type { Approval, Connector, DiffFile, EffortLevel, ModelOption, QueueItem } from "@kind-ui/agent-ui";
-import type { DiffTarget } from "@kind-ui/agent-ui/core";
-import { useTheme } from "next-themes";
-import { type ReactElement, useState } from "react";
-import { siFigma, siGithub, siLinear, siNotion, siSentry } from "simple-icons";
-import { ChangeReview } from "@/components/ui/change-review";
+import type { Answers, Approval, Question as QuestionData, Thread, ToolCall } from "@kind-ui/agent-ui";
 import {
-  Composer,
-  ComposerControls,
-  ComposerInput,
-  ComposerSendMenu,
-  ComposerStop,
-  ComposerSubmit,
-} from "@/components/ui/composer";
+  createConversationController,
+  createSpeechSynthesis,
+  type SubagentPanelItem,
+} from "@kind-ui/agent-ui/core";
+import { memo, useState } from "react";
+import { siFigma, siLinear, siNotion } from "simple-icons";
+import { Composer, ComposerInput, ComposerSubmit } from "@/components/ui/composer";
 import { Confirmation } from "@/components/ui/confirmation";
-import { Connectors } from "@/components/ui/connectors";
 import { ContextBar } from "@/components/ui/context-bar";
-import { ModelControl } from "@/components/ui/model-control";
+import {
+  ContextMeter,
+  ContextMeterBar,
+  ContextMeterDescription,
+  ContextMeterRows,
+  ContextMeterTitle,
+} from "@/components/ui/context-meter";
+import {
+  Conversation,
+  ConversationContent,
+  ConversationMarks,
+  ConversationRow,
+  ConversationViewport,
+} from "@/components/ui/conversation";
+import {
+  ConversationSearch,
+  ConversationSearchInput,
+  ConversationSearchNext,
+  ConversationSearchPrevious,
+} from "@/components/ui/conversation-search";
+import { Feedback } from "@/components/ui/feedback";
+import { KindToolbar, KindToolbarButton } from "@/components/ui/internal/toolbar";
+import { Markdown } from "@/components/ui/markdown";
+import {
+  Message,
+  MessageContent,
+  MessageCopy,
+  MessageReadAloud,
+  MessageRegenerate,
+  MessageToolbar,
+} from "@/components/ui/message";
+import { ModelSelector } from "@/components/ui/model-selector";
+import { Plan } from "@/components/ui/plan";
+import { Question } from "@/components/ui/question";
 import { Queue } from "@/components/ui/queue";
-import { Terminal } from "@/components/ui/terminal";
-import { ToolFrame } from "@/components/ui/tool-frame";
+import { Reasoning } from "@/components/ui/reasoning";
+import { StreamingText } from "@/components/ui/streaming-text";
+import { SubagentPanel } from "@/components/ui/subagent";
+import { Suggestion } from "@/components/ui/suggestion";
+import { ThreadList } from "@/components/ui/thread-list";
+import { Toaster, toast } from "@/components/ui/toaster";
+import { Tool } from "@/components/ui/tool";
 import { BrandIcon } from "./brand-icon";
-import { deployCall, deployView, redeploy } from "./deploy-view";
+import { models, moreModels, moreModelsAction } from "./models";
 import { usePlayback } from "./use-playback";
 
-const ESC = "\x1b";
-const testLines = [
-  `${ESC}[1m> shop@2.4.0 test webhooks${ESC}[0m\n`,
-  `${ESC}[32m✓${ESC}[0m delivers a payment event ${ESC}[90m(31 ms)${ESC}[0m\n`,
-  `${ESC}[32m✓${ESC}[0m retries a failed delivery ${ESC}[90m(412 ms)${ESC}[0m\n`,
-  `${ESC}[32m✓${ESC}[0m gives up after 5 attempts ${ESC}[90m(1.2 s)${ESC}[0m\n`,
-  `\n${ESC}[1;32mTests: 9 passed${ESC}[0m, 9 total`,
+const handoff = [
+  { id: "issue", label: "ENG-412", kind: "issue", icon: <BrandIcon icon={siLinear} /> },
+  { id: "frame", label: "Checkout", kind: "design", icon: <BrandIcon icon={siFigma} /> },
+  { id: "spec", label: "Retry spec", kind: "doc", icon: <BrandIcon icon={siNotion} /> },
 ];
 
-export function WebhookTests() {
-  const { ref, frame, done } = usePlayback(testLines.length + 1, 600);
+export function IssueComposer() {
+  const [chips, setChips] = useState(handoff);
+  const [model, setModel] = useState<string | null>("claude-sonnet-5.5");
+  const [allModels, setAllModels] = useState(false);
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <ContextBar chips={chips} onRemove={(id) => setChips((all) => all.filter((chip) => chip.id !== id))} />
+      <Composer aria-label="Message" onSubmit={() => undefined}>
+        <ComposerInput aria-label="Prompt" placeholder="Fix the timeout and match the design" />
+        <div className="flex items-center gap-2" style={{ gridArea: "attach" }}>
+          <ModelSelector
+            models={allModels ? [...models, ...moreModels] : models}
+            value={model}
+            onValueChange={setModel}
+            defaultFavorites={["claude-sonnet-5.5", "gpt-6.2-sol"]}
+            defaultRecents={["gemini-4-argon"]}
+            actions={allModels ? undefined : moreModelsAction}
+            onAction={allModels ? undefined : () => setAllModels(true)}
+          />
+        </div>
+        <ComposerSubmit />
+      </Composer>
+    </div>
+  );
+}
+
+const contextWindow = 200_000;
+const contextSlices = [
+  { id: "messages", label: "Messages", value: 82_000 },
+  { id: "files", label: "Files", value: 52_000 },
+  { id: "tools", label: "Tools", value: 18_000 },
+  { id: "system", label: "System", value: 12_000 },
+];
+
+export function SessionUsage() {
+  const { ref, frame } = usePlayback(10, 350);
+  const share = (frame + 1) / 10;
   return (
     <div ref={ref} className="w-full">
-      <Terminal
-        command="npm test webhooks"
-        defaultOpen
-        autoOpen="never"
-        output={testLines.slice(0, frame).join("")}
-        {...(done && { exitCode: 0, durationSeconds: 3 })}
-      />
+      <ContextMeter
+        layout="inline"
+        used={Math.round(contextWindow * 0.82 * share)}
+        total={contextWindow}
+        usage={{
+          input: Math.round(118_000 * share),
+          output: Math.round(28_000 * share),
+          reasoning: Math.round(18_000 * share),
+          cached: Math.round(64_000 * share),
+        }}
+        cost={Number((1.24 * share).toFixed(2))}
+        breakdown={contextSlices.map((slice) => ({ ...slice, value: Math.round(slice.value * share) }))}
+      >
+        {/* The tile isn't a page section, so its title is text, not the default h2. */}
+        <ContextMeterTitle render={<p />} />
+        <ContextMeterBar />
+        <ContextMeterDescription className="mt-2" />
+        <ContextMeterRows />
+      </ContextMeter>
     </div>
   );
 }
 
-const webhookChanges: DiffFile[] = [
+const subagentTasks = [
   {
-    path: "send.ts",
-    before: `export async function deliver(event: PaymentEvent) {
-  await post(event.endpoint, event.payload);
-}
-`,
-    after: `export async function deliver(event: PaymentEvent) {
-  await withRetry(() => post(event.endpoint, event.payload), { attempts: 5 });
-}
-`,
+    id: "flaky",
+    title: "Find the flaky checkout test",
+    progress: "Rerunning it 20 times",
+    durationSeconds: 42,
+    result: "total.test.ts",
   },
   {
-    path: "retry.ts",
-    status: "added",
-    before: "",
-    after: `export async function withRetry<T>(run: () => Promise<T>, { attempts }: { attempts: number }) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await run();
-    } catch (error) {
-      if (attempt === attempts) throw error;
-      await sleep(2 ** attempt * 100);
-    }
-  }
-}
-`,
+    id: "rounding",
+    title: "Check the tax rounding rules",
+    progress: "Reading the EU VAT guide",
+    durationSeconds: 31,
+    result: "Round to the cent",
   },
   {
-    path: "send.test.ts",
-    before: `test("delivers a payment event", async () => {
-  await deliver(event);
-});
-`,
-    after: `test("delivers a payment event", async () => {
-  await deliver(event);
-});
-
-test("retries a failed delivery", async () => {
-  failNext(2);
-  await deliver(event);
-  expect(posts).toHaveLength(3);
-});
-`,
+    id: "changelog",
+    title: "Write the changelog entry",
+    progress: "Drafting",
+    durationSeconds: 12,
+    result: "Fixed totals off by a cent",
   },
 ];
 
-export function WebhookChanges() {
-  const [files, setFiles] = useState(webhookChanges);
-  // The edits are already applied: Keep leaves them, Undo reverts them.
-  const decide =
-    (decision: "kept" | "undone") =>
-    ({ path, change }: DiffTarget) =>
-      setFiles((all) =>
-        all.map((file) => {
-          if ((path !== undefined && file.path !== path) || file.decision) return file;
-          if (change === undefined) return { ...file, decision };
-          const decided = [...(file.changes ?? [])];
-          decided[change] = { decision };
-          return { ...file, changes: decided };
-        }),
-      );
+// In frame n, the tasks before n are done and task n is running.
+const subagentsAt = (frame: number): SubagentPanelItem[] =>
+  subagentTasks.map(({ progress, durationSeconds, result, ...task }, index) => {
+    if (index < frame) return { ...task, status: "complete", durationSeconds, result };
+    if (index === frame) return { ...task, status: "running", progress };
+    return { ...task, status: "pending" };
+  });
+
+export function ResearchAgents() {
+  const { ref, frame } = usePlayback(subagentTasks.length + 1, 1600);
   return (
-    <div className="flex w-full flex-col items-start gap-3">
-      <ChangeReview className="w-full" files={files} onKeep={decide("kept")} onUndo={decide("undone")} />
-      {files !== webhookChanges && (
-        <button
-          type="button"
-          onClick={() => setFiles(webhookChanges)}
-          className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-        >
-          Start again
-        </button>
-      )}
+    <div ref={ref} className="w-full">
+      <SubagentPanel className="w-full" label="Subagents" items={subagentsAt(frame)} />
     </div>
   );
 }
 
-const requested: Approval = { approvalId: "create-issue", generation: 1, state: "requested" };
+const question = "Why did churn rise in October?";
+const answer =
+  "Churn rose to 4.1%, up from 2.9% in September. Most of it came from teams under 5 seats that never invited a teammate.";
+const words = answer.split(/(?<= )/);
+const followUps = [
+  { id: "segment", label: "Break it down by plan" },
+  { id: "email", label: "Draft a win-back email" },
+  { id: "chart", label: "Chart the last 6 months" },
+];
+const speech = createSpeechSynthesis();
 
-export function IssueApproval() {
+// Frames 0 to 13 think, 14 to 27 run the query, then the reply streams in a word a frame.
+const queryStart = 14;
+const replyStart = 28;
+
+function churnQuery(done: boolean): ToolCall {
+  return {
+    toolCallId: "churn",
+    name: "query_database",
+    title: done ? "Queried `subscriptions`" : "Querying `subscriptions`",
+    dynamic: false,
+    input: { state: "ready", value: { table: "subscriptions", month: "2026-10" } },
+    ...(done && { output: { state: "available", value: "412 cancellations, 318 on teams under 5 seats" } }),
+  };
+}
+
+// Every part stays mounted, hidden until its frame, so the tile keeps its final height while it plays.
+const shownFrom = (frame: number, from: number) => (frame >= from ? undefined : "invisible");
+
+export function ChurnChat() {
+  const { ref, frame, done, replay } = usePlayback(replyStart + words.length + 1, 100);
+  const [followUp, setFollowUp] = useState<string>();
+  const [commentSent, setCommentSent] = useState(false);
+  const queried = frame >= replyStart;
+  // Regenerate and a picked suggestion remove the focused control, so focus moves to the tile.
+  const keepFocus = () => ref.current?.focus();
+  return (
+    <div ref={ref} tabIndex={-1} className="flex w-full flex-col gap-4 outline-none">
+      <Message aria-label="User message" messageRole="user" text={question}>
+        <MessageContent>{question}</MessageContent>
+      </Message>
+      <div className="flex flex-col gap-1">
+        <Reasoning
+          status={frame < queryStart ? "running" : "complete"}
+          durationSeconds={2}
+          text="Compare October's cancellations with September's, then look for a segment that moved."
+        />
+        <div className={shownFrom(frame, queryStart)}>
+          <Tool call={churnQuery(queried)} status={queried ? "complete" : "running"} autoOpen="never" />
+        </div>
+      </div>
+      <div className={shownFrom(frame, replyStart)}>
+        <Message
+          aria-label="Assistant message"
+          messageRole="assistant"
+          text={answer}
+          speech={speech}
+          onRegenerate={() => {
+            keepFocus();
+            setFollowUp(undefined);
+            replay();
+          }}
+        >
+          <MessageContent>
+            <p className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1">
+                {answer}
+              </span>
+              <span className="col-start-1 row-start-1">
+                <StreamingText
+                  text={words.slice(0, Math.max(0, frame - replyStart)).join("")}
+                  caret={!done}
+                />
+              </span>
+            </p>
+          </MessageContent>
+          <MessageToolbar className={done ? undefined : "invisible"}>
+            <KindToolbar aria-label="Message actions">
+              <MessageCopy>
+                <KindToolbarButton aria-label="Copy" />
+              </MessageCopy>
+              <MessageReadAloud />
+              <MessageRegenerate>
+                <KindToolbarButton aria-label="Regenerate" />
+              </MessageRegenerate>
+            </KindToolbar>
+            <Feedback commentSent={commentSent} onComment={() => setCommentSent(true)} />
+          </MessageToolbar>
+        </Message>
+      </div>
+      <div className={done ? undefined : "invisible"}>
+        {followUp ? (
+          <Message aria-label="User message" messageRole="user" text={followUp}>
+            <MessageContent>{followUp}</MessageContent>
+          </Message>
+        ) : (
+          <Suggestion
+            suggestions={followUps}
+            onPick={(id) => {
+              keepFocus();
+              setFollowUp(followUps.find((each) => each.id === id)?.label);
+            }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+const requested: Approval = { approvalId: "send", generation: 1, state: "requested" };
+
+export function SendConfirmation() {
   const [approval, setApproval] = useState(requested);
-  const record = (decision: Approval["decision"]) =>
-    setApproval({ ...approval, state: "responded", decision });
+  const decide = (approved: boolean, reason?: string) =>
+    setApproval({ ...approval, state: "responded", decision: { approved, ...(reason && { reason }) } });
   return (
     <div className="flex w-full flex-col items-start gap-3">
       <Confirmation
         className="w-full"
-        label="Allow Linear to `create_issue`?"
+        label="Email 318 customers?"
+        riskText="It goes out now and can't be unsent."
+        approveLabel="Send"
         approval={approval}
-        alwaysTarget="create_issue"
-        alwaysScope="in this chat"
-        alwaysDetail="Covers new Linear issues in this chat. Closing one still asks."
         reason
-        onDeny={({ reason }) => record({ approved: false, ...(reason && { reason }) })}
-        onAlwaysAllow={({ scope }) => record({ approved: true, always: true, ...(scope && { scope }) })}
-        onApprove={() => record({ approved: true })}
+        onApprove={() => decide(true)}
+        onDeny={({ reason }) => decide(false, reason)}
       />
       {approval.state === "responded" && (
         <button
@@ -159,157 +305,212 @@ export function IssueApproval() {
   );
 }
 
-let nextQueued = 1;
+const now = "2026-12-09T12:00:00Z";
+const recentChats: Thread[] = (
+  [
+    { id: "q3", title: "Q3 board deck numbers", updatedAt: "2026-11-30T09:00:00Z", pinned: true },
+    { id: "churn", title: "Why churn rose in October", updatedAt: "2026-12-09T10:30:00Z", status: "running" },
+    { id: "renewal", title: "Draft the Acme renewal email", updatedAt: "2026-12-09T08:00:00Z", unread: true },
+    { id: "pricing", title: "Compare pricing tiers", updatedAt: "2026-12-08T16:00:00Z" },
+    { id: "hiring", title: "Summarize the hiring pipeline", updatedAt: "2026-12-08T09:20:00Z" },
+    { id: "offsite", title: "Plan the team offsite", updatedAt: "2026-12-04T12:00:00Z" },
+  ] satisfies Thread[]
+).map((thread) => ({ ...thread, href: `#${thread.id}` }));
 
-const handoff = [
-  { id: "issue", label: "ENG-412", kind: "issue", icon: <BrandIcon icon={siLinear} /> },
-  { id: "frame", label: "Checkout", kind: "design", icon: <BrandIcon icon={siFigma} /> },
-  { id: "spec", label: "Retry spec", kind: "doc", icon: <BrandIcon icon={siNotion} /> },
-];
-
-export function SteerComposer() {
-  const [chips, setChips] = useState(handoff);
-  const [running, setRunning] = useState(true);
-  const [steered, setSteered] = useState<string>();
-  const [queued, setQueued] = useState<QueueItem[]>([
-    { id: "0", status: "pending", title: "Then match the Figma frame for the error state" },
-  ]);
-  const drop = (id: string) => setQueued((items) => items.filter((item) => item.id !== id));
+export function RecentChats() {
+  const [threads, setThreads] = useState<Thread[]>(recentChats);
+  const [current, setCurrent] = useState("churn");
+  const update = (id: string, change: Partial<Thread>) =>
+    setThreads((all) => all.map((thread) => (thread.id === id ? { ...thread, ...change } : thread)));
   return (
-    <div className="flex w-full flex-col gap-2">
-      <ContextBar chips={chips} onRemove={(id) => setChips((all) => all.filter((chip) => chip.id !== id))} />
-      <Composer
-        aria-label="Message"
-        running={running}
-        onSubmit={() => setRunning(true)}
-        onStop={() => setRunning(false)}
-        onSteer={(draft, { mode }) => {
-          if (mode === "steer") setSteered(draft.text);
-          if (mode === "queue")
-            setQueued((items) => [
-              ...items,
-              { id: String(nextQueued++), status: "pending", title: draft.text },
-            ]);
+    <div className="h-[330px] w-full max-w-[300px]">
+      <ThreadList
+        threads={threads}
+        value={current}
+        now={now}
+        onSelect={(id, details) => {
+          details.cancel();
+          setCurrent(id);
+          update(id, { unread: false });
         }}
-      >
-        <Queue label="Queued messages" items={queued} onSend={drop} onEdit={drop} onRemove={drop} />
-        <ComposerInput aria-label="Prompt" placeholder="Use the retry spec, not exponential backoff" />
-        <ComposerSubmit />
-        <ComposerStop />
-        <ComposerSendMenu />
-      </Composer>
-      {steered && (
-        <p className="px-1 text-sm text-muted-foreground">
-          Steered: the agent reads “{steered}” at its next step.
-        </p>
-      )}
+        onRename={(id, { title }) => update(id, { title })}
+        onPinChange={(id, { pinned }) => update(id, { pinned })}
+        onArchive={(id) => {
+          update(id, { archived: true });
+          toast("Chat archived", {
+            action: { label: "Undo", onAction: () => update(id, { archived: false }) },
+          });
+        }}
+        onDelete={(id) => setThreads((all) => all.filter((thread) => thread.id !== id))}
+      />
+      <Toaster />
     </div>
   );
 }
 
-export function DeployFrame() {
-  const { resolvedTheme } = useTheme();
+const winBack: QuestionData[] = [
+  {
+    id: "offer",
+    prompt: "Which offer should the win-back email lead with?",
+    kind: "single",
+    required: true,
+    options: [
+      {
+        value: "discount",
+        label: "20% off for 3 months",
+        description: "Fastest to win back price-sensitive teams",
+      },
+      {
+        value: "onboarding",
+        label: "A free onboarding call",
+        description: "Helps teams that never invited anyone",
+      },
+    ],
+  },
+  {
+    id: "tone",
+    prompt: "How should it sound?",
+    kind: "single",
+    options: [
+      { value: "friendly", label: "Friendly" },
+      { value: "brief", label: "Brief" },
+    ],
+  },
+];
+
+export function WinBackQuestion() {
+  const [submitted, setSubmitted] = useState<Answers>();
   return (
-    <ToolFrame
-      label="Deploys"
-      resource={deployView}
-      call={deployCall}
-      onToolCall={redeploy}
-      theme={resolvedTheme === "dark" ? "dark" : "light"}
+    <Question
       className="w-full"
+      label="Win-back email"
+      questions={winBack}
+      submitted={submitted}
+      onSubmit={setSubmitted}
+      onSkip={() => setSubmitted({})}
     />
   );
 }
 
-const models: ModelOption[] = [
-  { id: "claude-sonnet-5.5", name: "Claude Sonnet 5.5" },
-  { id: "gpt-6.2-sol", name: "GPT-6.2 Sol" },
-  { id: "gemini-4-argon", name: "Gemini 4 Argon" },
-  { id: "grok-4.7", name: "Grok 4.7", efforts: [] },
+const campaignSteps = [
+  { id: "segment", title: "Find teams under 5 seats", description: "318 teams cancelled in October." },
+  { id: "draft", title: "Draft the win-back email" },
+  { id: "offer", title: "Add the onboarding offer" },
+  { id: "schedule", title: "Schedule it for Tuesday at 9:00" },
 ];
 
-const effortLevels: EffortLevel[] = [
-  { value: "low", label: "Low" },
-  { value: "medium", label: "Medium" },
-  { value: "high", label: "High" },
-];
-
-const mcpServers: Connector<ReactElement>[] = [
-  {
-    id: "github",
-    name: "GitHub",
-    icon: <BrandIcon icon={siGithub} />,
-    status: "connected",
-    tools: [
-      { id: "search_issues", name: "Search issues", enabled: true },
-      { id: "create_pr", name: "Create pull request", enabled: true },
-      { id: "merge_pr", name: "Merge pull request", enabled: false },
-    ],
-  },
-  {
-    id: "sentry",
-    name: "Sentry",
-    icon: <BrandIcon icon={siSentry} />,
-    status: "connected",
-    tools: [{ id: "get_issue", name: "Get issue", enabled: true }],
-  },
-  {
-    id: "linear",
-    name: "Linear",
-    icon: <BrandIcon icon={siLinear} />,
-    status: "connected",
-    tools: [
-      { id: "create_issue", name: "Create issue", enabled: true },
-      { id: "close_issue", name: "Close issue", enabled: false },
-    ],
-  },
-  { id: "notion", name: "Notion", icon: <BrandIcon icon={siNotion} />, status: "needs-auth" },
-];
-
-export function ToolsComposer() {
-  const [servers, setServers] = useState(mcpServers);
+export function WinBackPlan() {
+  const { ref, frame, done } = usePlayback(campaignSteps.length + 1, 1400);
   return (
-    <Composer aria-label="Message" onSubmit={() => undefined}>
-      <ComposerInput aria-label="Prompt" placeholder="Triage the new Sentry errors into Linear" />
-      <ComposerControls>
-        <ModelControl
-          models={models}
-          levels={effortLevels}
-          defaultModel="claude-sonnet-5.5"
-          defaultEffort="medium"
-        />
-        <Connectors
-          connectors={servers}
-          onToolsChange={({ connector, tools, enabled }) =>
-            setServers((current) =>
-              current.map((server) =>
-                server.id !== connector
-                  ? server
-                  : {
-                      ...server,
-                      tools: server.tools?.map((tool) =>
-                        tools.includes(tool.id) ? { ...tool, enabled } : tool,
-                      ),
-                    },
-              ),
-            )
-          }
-          onSignIn={(connector) =>
-            setServers((current) =>
-              current.map((server) =>
-                server.id === connector
-                  ? {
-                      ...server,
-                      status: "connected",
-                      tools: [{ id: "search_pages", name: "Search pages", enabled: true }],
-                    }
-                  : server,
-              ),
-            )
-          }
-        />
-      </ComposerControls>
-      <ComposerSubmit />
-    </Composer>
+    <div ref={ref} className="w-full">
+      <Plan
+        className="w-full"
+        label="Win back October's churned teams"
+        status={done ? "complete" : "running"}
+        defaultOpen
+        autoOpen="never"
+        items={campaignSteps.map((step, index) => ({
+          ...step,
+          status: index < frame ? "complete" : index === frame ? "running" : "pending",
+        }))}
+      />
+    </div>
+  );
+}
+
+const pricingChat = [
+  { id: "m1", role: "user", text: "What did we decide on **pricing** for small teams?" },
+  {
+    id: "m2",
+    role: "assistant",
+    text: "Keep the free tier at 3 seats and move the **pricing** page's Team plan to $8.",
+  },
+  { id: "m3", role: "user", text: "And annual billing?" },
+  { id: "m4", role: "assistant", text: "Two months free, shown as a toggle on the **pricing** page." },
+  { id: "m5", role: "user", text: "Ship it on Monday." },
+];
+
+const SearchRow = memo(function SearchRow({
+  message,
+  index,
+}: {
+  message: (typeof pricingChat)[number];
+  index: number;
+}) {
+  return (
+    <ConversationRow value={message.id} index={index}>
+      <div
+        className={
+          message.role === "user"
+            ? "ms-auto w-fit max-w-[85%] rounded-2xl bg-[var(--kind-color-hover)] px-3.5 py-2"
+            : undefined
+        }
+      >
+        <Markdown source={message.text} />
+      </div>
+    </ConversationRow>
+  );
+});
+
+export function PricingSearch() {
+  const [controller] = useState(createConversationController);
+  const [marks, setMarks] = useState<readonly number[]>([]);
+  return (
+    <div className="relative h-[340px] w-full">
+      <ConversationSearch
+        messages={pricingChat}
+        conversation={controller}
+        defaultOpen
+        defaultQuery="pricing"
+        onMarksChange={setMarks}
+      >
+        {/* No Close, which nothing on the page could reopen. */}
+        <ConversationSearchInput />
+        <ConversationSearchPrevious />
+        <ConversationSearchNext />
+      </ConversationSearch>
+      <Conversation
+        aria-label="Conversation"
+        messageCount={pricingChat.length}
+        controller={controller}
+        marks={marks}
+        className="h-full rounded-xl border border-[var(--kind-color-border)] bg-background"
+      >
+        <ConversationViewport>
+          <ConversationContent>
+            {pricingChat.map((message, index) => (
+              <SearchRow key={message.id} message={message} index={index} />
+            ))}
+          </ConversationContent>
+        </ConversationViewport>
+        <ConversationMarks />
+      </Conversation>
+    </div>
+  );
+}
+
+const followUpQueue = [
+  { id: "plans", status: "pending" as const, title: "Split it by plan too" },
+  { id: "chart", status: "pending" as const, title: "Chart the last 6 months" },
+  { id: "email", status: "pending" as const, title: "Then draft the win-back email" },
+];
+
+export function FollowUpQueue() {
+  const [items, setItems] = useState(followUpQueue);
+  return (
+    <Queue
+      className="w-full"
+      label="Queued messages"
+      items={items}
+      onReorder={(id, { index }) =>
+        setItems((current) => {
+          const moved = current.find((item) => item.id === id);
+          if (!moved) return current;
+          const rest = current.filter((item) => item !== moved);
+          return [...rest.slice(0, index), moved, ...rest.slice(index)];
+        })
+      }
+      onRemove={(id) => setItems((current) => current.filter((item) => item.id !== id))}
+    />
   );
 }
