@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `073ff130eaabfd4843554d9956e407cd1af10d27` (Agent UI 0.12.0; chat wall and chip rows)
+Last reviewed: `e1bdd9b4fd3b9d887a1280069f026d1d9ab5fa2d` (Agent UI 0.12.0; the Agent UI story: harness section, three showcases, framework tabs)
 
 ## Settled
 
@@ -19,6 +19,9 @@ Last reviewed: `073ff130eaabfd4843554d9956e407cd1af10d27` (Agent UI 0.12.0; chat
 - **The model pickers show Agent UI's model-family marks** (`MODEL_MARKS`, from 0.10.0) in place of company logos, as Agent UI's docs do; the Grok and Gemini marks differ from the old logos on purpose. Picker row height comes from Agent UI's CSS.
 
 ## Known and open (don't report again, check whether fixed)
+
+- **The homepage's guide links aren't checked against the pinned docs.** `guideItem` throws when its guide is missing, but `links.agentUiChatGuide`, `links.agentUiCodingAgents` and the `#ask-before-a-tool-runs` anchor are written by hand; a library release that renames them would 404 without failing the build.
+- **The "Your framework" snippets are trimmed copies of agent-ui's `examples/guides/chat.*`** (`components/home/framework-code.tsx`). A library release that changes `ChatConversation`, `ChatComposer` or their import paths leaves them stale; reading the files at build time, or checking their imports, would catch it.
 
 - **A `(group)` folder with no `meta.json` or no `pages` breaks `catalog()`,** and so the homepage build. Fumadocs allows both and sorts such pages alphabetically.
 - **The ⌘K search in `components/search.tsx` is a hand-written list,** not the Fumadocs static index: it misses most docs pages and some Charts results 404. The error pages don't advertise it for that reason.

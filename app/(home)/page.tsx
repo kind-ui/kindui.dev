@@ -25,6 +25,22 @@ import { links } from "@/lib/links";
 import { homeDescription, origin } from "@/lib/shared";
 import libraries from "@/libraries.json";
 
+type Example = { slugs: string[]; example: React.ReactNode };
+
+const seeTheWork: Example[] = [
+  { slugs: ["change-review"], example: <WebhookChanges /> },
+  { slugs: ["terminal"], example: <WebhookTests /> },
+  { slugs: ["context-meter"], example: <SessionUsage /> },
+];
+const stayInCharge: Example[] = [
+  { slugs: ["confirmation"], example: <IssueApproval /> },
+  { slugs: ["queue", "composer", "context-bar"], example: <SteerComposer /> },
+];
+const plugIn: Example[] = [
+  { slugs: ["tool-frame"], example: <DeployFrame /> },
+  { slugs: ["connectors", "model-control", "ai-sdk-chat"], example: <ChatPreview /> },
+];
+
 // A library release can rename or drop a docs page; fail the build rather than render an empty example.
 function bySlug(entries: CatalogEntry[], slug: string) {
   const entry = entries.find((each) => each.slug === slug);
@@ -34,24 +50,13 @@ function bySlug(entries: CatalogEntry[], slug: string) {
 
 export default function Home() {
   const components = [guideItem("agent-ui", "ai-sdk-chat"), ...catalog("agent-ui")];
-  const tile = (slugs: string[], example: React.ReactNode) => (
-    <Tile key={slugs[0]} entries={slugs.map((slug) => bySlug(components, slug))}>
-      {example}
-    </Tile>
-  );
-  const shown = new Set([
-    "change-review",
-    "context-meter",
-    "terminal",
-    "confirmation",
-    "queue",
-    "composer",
-    "context-bar",
-    "ai-sdk-chat",
-    "model-control",
-    "connectors",
-    "tool-frame",
-  ]);
+  const tiles = (examples: Example[]) =>
+    examples.map(({ slugs, example }) => (
+      <Tile key={slugs[0]} entries={slugs.map((slug) => bySlug(components, slug))}>
+        {example}
+      </Tile>
+    ));
+  const shown = new Set([...seeTheWork, ...stayInCharge, ...plugIn].flatMap(({ slugs }) => slugs));
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -125,9 +130,7 @@ export default function Home() {
             ]}
             docs={{ label: "Show a coding agent's work", href: links.agentUiCodingAgents }}
           >
-            {tile(["change-review"], <WebhookChanges />)}
-            {tile(["terminal"], <WebhookTests />)}
-            {tile(["context-meter"], <SessionUsage />)}
+            {tiles(seeTheWork)}
           </Showcase>
           <Showcase
             id="stay-in-charge"
@@ -168,8 +171,7 @@ export default function Home() {
             }}
             reverse
           >
-            {tile(["confirmation"], <IssueApproval />)}
-            {tile(["queue", "composer", "context-bar"], <SteerComposer />)}
+            {tiles(stayInCharge)}
           </Showcase>
           <Showcase
             id="plug-in"
@@ -201,8 +203,7 @@ export default function Home() {
             ]}
             docs={{ label: "Read the Agent UI docs", href: links.agentUiDocs }}
           >
-            {tile(["tool-frame"], <DeployFrame />)}
-            {tile(["connectors", "model-control", "ai-sdk-chat"], <ChatPreview />)}
+            {tiles(plugIn)}
           </Showcase>
           <div className="mx-auto max-w-[1392px] px-3 pt-10 sm:px-6">
             <MoreComponents

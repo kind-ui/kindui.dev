@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { frontmatter } from "fumadocs-core/content/md/frontmatter";
 import libraries from "@/libraries.json";
@@ -13,16 +13,12 @@ const pagesIn = (folder: string): string[] =>
 // A `(group)` folder is a Fumadocs folder group: it orders pages in the sidebar but adds nothing to their URLs.
 const isFolderGroup = (page: string) => page.startsWith("(") && page.endsWith(")");
 
+const docsFolder = (library: Library) =>
+  path.join(process.cwd(), ".libraries", library, "source", libraries[library].docs);
+
 /** A library's components, in its docs' order, with the title and description of each docs page. */
 export function catalog(library: Library): CatalogEntry[] {
-  const components = path.join(
-    process.cwd(),
-    ".libraries",
-    library,
-    "source",
-    libraries[library].docs,
-    "content/docs/components",
-  );
+  const components = path.join(docsFolder(library), "content/docs/components");
   const pages = pagesIn(components).flatMap((page) =>
     isFolderGroup(page)
       ? pagesIn(path.join(components, page)).map((slug) => ({ slug, folder: path.join(components, page) }))
@@ -37,6 +33,8 @@ export function catalog(library: Library): CatalogEntry[] {
 
 /** A registry item documented by the guide of the same name rather than a component page, like `ai-sdk-chat`. */
 export function guideItem(library: Library, name: string): CatalogEntry {
+  const guide = path.join(docsFolder(library), "content/docs/guides", `${name}.mdx`);
+  if (!existsSync(guide)) throw new Error(`No guide for the registry item "${name}" at ${guide}`);
   const item = JSON.parse(
     readFileSync(path.join(process.cwd(), ".libraries", library, "r", `${name}.json`), "utf8"),
   );

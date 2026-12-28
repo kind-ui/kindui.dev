@@ -10,7 +10,10 @@ export function FrameworkTabs({
 }) {
   return (
     <Tabs defaultValue={tabs[0].name} className="rounded-[28px] bg-tile p-2 sm:p-3">
-      <TabsList aria-label="Framework" className="flex gap-1 overflow-x-auto p-1 [scrollbar-width:none]">
+      <TabsList
+        aria-label="Framework"
+        className="flex gap-1 overflow-x-auto p-1 [mask-image:linear-gradient(to_right,#000_85%,transparent)] [scrollbar-width:none] sm:[mask-image:none]"
+      >
         {tabs.map(({ name, icon }) => (
           <TabsTab
             key={name}

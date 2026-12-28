@@ -215,6 +215,7 @@ const handoff = [
 export function SteerComposer() {
   const [chips, setChips] = useState(handoff);
   const [running, setRunning] = useState(true);
+  const [steered, setSteered] = useState<string>();
   const [queued, setQueued] = useState<QueueItem[]>([
     { id: "0", status: "pending", title: "Then match the Figma frame for the error state" },
   ]);
@@ -228,6 +229,7 @@ export function SteerComposer() {
         onSubmit={() => setRunning(true)}
         onStop={() => setRunning(false)}
         onSteer={(draft, { mode }) => {
+          if (mode === "steer") setSteered(draft.text);
           if (mode === "queue")
             setQueued((items) => [
               ...items,
@@ -241,6 +243,11 @@ export function SteerComposer() {
         <ComposerStop />
         <ComposerSendMenu />
       </Composer>
+      {steered && (
+        <p className="px-1 text-sm text-muted-foreground">
+          Steered: the agent reads “{steered}” at its next step.
+        </p>
+      )}
     </div>
   );
 }
