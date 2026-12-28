@@ -1,21 +1,20 @@
 import { Fragment } from "react";
-import { frameworks } from "@/lib/framework";
+import { homepageFrameworks } from "@/lib/framework";
 import { links } from "@/lib/links";
-import { FlipCommand } from "./flip-command";
-import { UiSdkLogo } from "./ui-sdk-logo";
+import { CopyCommand } from "./copy-command";
 
-export function Hero({ agentCount, flipNames }: { agentCount: number; flipNames: string[] }) {
+export function Hero({ agentCount }: { agentCount: number }) {
   return (
     <section aria-labelledby="hero-title" className="px-5 pt-12 pb-14 text-center sm:pt-20 sm:pb-16">
       <h1
         id="hero-title"
         className="mx-auto max-w-[900px] text-[clamp(36px,6vw,76px)] leading-[1.04] text-balance font-medium tracking-[-0.055em]"
       >
-        Agent interface components for every framework.
+        The interface for agents that do work.
       </h1>
       <p className="mx-auto mt-6 max-w-[640px] text-[17px] leading-relaxed text-balance text-muted-foreground">
-        {agentCount} open-source components for chat, tool calls, approvals and plans, in{" "}
-        {frameworks.map(({ name, icon }, index) => (
+        {agentCount} open-source components for AI chat and agents, in{" "}
+        {homepageFrameworks.map(({ name, icon }, index) => (
           <Fragment key={name}>
             <span className="whitespace-nowrap text-foreground">
               <svg
@@ -28,14 +27,14 @@ export function Hero({ agentCount, flipNames }: { agentCount: number; flipNames:
               </svg>
               {name}
             </span>
-            {index < frameworks.length - 2 ? ", " : index === frameworks.length - 2 ? " and " : ""}
+            {index < homepageFrameworks.length - 2
+              ? ", "
+              : index === homepageFrameworks.length - 2
+                ? " and "
+                : ""}
           </Fragment>
         ))}
-        . Built on{" "}
-        <a href={links.uiSdk} className="text-foreground transition-opacity hover:opacity-70">
-          <UiSdkLogo className="align-[-0.06em]" />
-        </a>
-        .
+        . Source in your repo with the shadcn CLI.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-[15px]">
         <a
@@ -51,7 +50,10 @@ export function Hero({ agentCount, flipNames }: { agentCount: number; flipNames:
           Read the docs
         </a>
       </div>
-      <FlipCommand names={flipNames} className="mx-auto mt-6 max-w-[440px] text-left" />
+      <CopyCommand
+        command="npx shadcn@latest add @kind-ui/conversation"
+        className="mx-auto mt-6 max-w-[440px] text-left"
+      />
     </section>
   );
 }

@@ -80,7 +80,7 @@ export function SiteFooter() {
               <Wordmark />
             </a>
             <p className="mt-6 max-w-[260px] text-[15px] leading-[1.8] text-muted-foreground">
-              Open-source agent interface components, and charts.
+              Open-source components for AI chat and agents, in every framework.
             </p>
             <p className="mt-6 max-w-[260px] text-[15px] leading-[1.8] text-muted-foreground">
               Created by{" "}

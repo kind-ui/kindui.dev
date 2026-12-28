@@ -4,9 +4,9 @@ export const appName = "Kind UI";
 export const origin = "https://kindui.dev";
 export const docsRoute = "/docs";
 
-export const homeTitle = "Kind UI: Agent interface components for every framework";
+export const homeTitle = "Kind UI: The interface for agents that do work";
 export const homeDescription =
-  "Open-source agent interface components for chat, tool calls, approvals and plans, in React, Vue, Svelte, Solid and Web Components. Built on UI SDK, and works with the AI SDK. Plus React charts.";
+  "Open-source components for AI chat and agents, in React, Vue, Svelte, Solid and Web Components. Plans, commands, diffs, approvals and costs, as source in your repo with the shadcn CLI.";
 
 export const gitConfig = {
   user: "kind-ui",

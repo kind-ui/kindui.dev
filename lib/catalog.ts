@@ -34,3 +34,16 @@ export function catalog(library: Library): CatalogEntry[] {
     return { slug, title, description, href: `${docsRoute}/${library}/components/${slug}/` };
   });
 }
+
+/** A registry item documented by the guide of the same name rather than a component page, like `ai-sdk-chat`. */
+export function guideItem(library: Library, name: string): CatalogEntry {
+  const item = JSON.parse(
+    readFileSync(path.join(process.cwd(), ".libraries", library, "r", `${name}.json`), "utf8"),
+  );
+  return {
+    slug: name,
+    title: item.title,
+    description: item.description,
+    href: `${docsRoute}/${library}/guides/${name}/`,
+  };
+}

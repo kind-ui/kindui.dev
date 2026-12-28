@@ -5,6 +5,8 @@ export const links = {
   chartsDocs: "/docs/charts/",
   chartsRepo: "https://github.com/kind-ui/charts",
   agentUiDocs: "/docs/agent-ui/",
+  agentUiChatGuide: "/docs/agent-ui/guides/ai-sdk-chat/",
+  agentUiCodingAgents: "/docs/agent-ui/guides/coding-agents/",
   agentUiRepo: "https://github.com/kind-ui/agent-ui",
   creator: "https://x.com/BhaveshChow",
   org: "https://github.com/kind-ui",
