@@ -4,11 +4,12 @@ import { shareDialogPrimitive } from "@kind-ui/agent-ui/core";
 import { Input } from "@ui-sdk/react/input";
 import { createParts, renderElement } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
+import { withMessages } from "./internal-messages";
 import {
   KindSegmentedControl,
   KindSegmentedControlIndicator,
   KindSegmentedControlItem,
-} from "./internal/segmented-control";
+} from "./internal-segmented-control";
 
 const parts = createParts(shareDialogPrimitive, {
   root: "div",
@@ -39,23 +40,32 @@ export type ShareDialogCopyProps = ComponentProps<typeof parts.Copy>;
 export type ShareDialogRevokeProps = ComponentProps<typeof parts.Revoke>;
 export type ShareDialogErrorProps = ComponentProps<typeof parts.Error>;
 export type ShareDialogCloseProps = ComponentProps<typeof parts.Close>;
+const DEFAULT_SHARE_DIALOG_TRIGGER_CHILDREN: ShareDialogTriggerProps["children"] = ({ label }) => label;
 
 /** Opens the dialog. Its `label`, after a share glyph, unless you pass children. */
-export function ShareDialogTrigger({ children = ({ label }) => label, ...props }: ShareDialogTriggerProps) {
+export function ShareDialogTrigger({
+  children = DEFAULT_SHARE_DIALOG_TRIGGER_CHILDREN,
+  ...props
+}: ShareDialogTriggerProps) {
   return <parts.Trigger {...props}>{children}</parts.Trigger>;
 }
 
 /** Dims the page behind the dialog. */
 export const ShareDialogBackdrop = parts.Backdrop;
+const DEFAULT_SHARE_DIALOG_TITLE_CHILDREN: ShareDialogTitleProps["children"] = ({ label }) => label;
 
 /** The dialog's title, the `dialogLabel`, unless you pass children. */
-export function ShareDialogTitle({ children = ({ label }) => label, ...props }: ShareDialogTitleProps) {
+export function ShareDialogTitle({
+  children = DEFAULT_SHARE_DIALOG_TITLE_CHILDREN,
+  ...props
+}: ShareDialogTitleProps) {
   return <parts.Title {...props}>{children}</parts.Title>;
 }
+const DEFAULT_SHARE_DIALOG_DESCRIPTION_CHILDREN: ShareDialogDescriptionProps["children"] = ({ text }) => text;
 
 /** Who can open the chat, in words, unless you pass children. Describes the dialog. */
 export function ShareDialogDescription({
-  children = ({ text }) => text,
+  children = DEFAULT_SHARE_DIALOG_DESCRIPTION_CHILDREN,
   ...props
 }: ShareDialogDescriptionProps) {
   return <parts.Description {...props}>{children}</parts.Description>;
@@ -85,46 +95,51 @@ export function ShareDialogLink({ children = LINK, ...props }: ShareDialogLinkPr
   return <parts.Link {...props}>{children}</parts.Link>;
 }
 
-const pendingLabel =
-  (label: string, pending: string): ShareDialogCreateProps["children"] =>
-  (state) =>
-    state.pending ? (
-      <>
-        <span aria-hidden="true" data-status-mark="" data-status="running" data-motion={state.motion} />
-        {pending}
-      </>
-    ) : (
-      label
-    );
-
-const CREATE = pendingLabel("Create link", "Creating link");
-const REVOKE = pendingLabel("Stop sharing", "Stopping");
+const PENDING_LABEL: ShareDialogCreateProps["children"] = (state) =>
+  state.pending ? (
+    <>
+      <span aria-hidden="true" data-status-mark="" data-status="running" data-motion={state.motion} />
+      {state.label}
+    </>
+  ) : (
+    state.label
+  );
 
 /** Calls `onCreateLink`. "Create link", or "Creating link" with a running mark while pending, unless you pass children. */
-export function ShareDialogCreate({ children = CREATE, ...props }: ShareDialogCreateProps) {
+export function ShareDialogCreate({ children = PENDING_LABEL, ...props }: ShareDialogCreateProps) {
   return <parts.Create {...props}>{children}</parts.Create>;
 }
+const DEFAULT_SHARE_DIALOG_COPY_CHILDREN: ShareDialogCopyProps["children"] = ({ label }) => label;
 
 /** Copies the `link`. "Copy link", then "Copied" for 2 s, unless you pass children. */
 export function ShareDialogCopy({
-  children = ({ copied }) => (copied ? "Copied" : "Copy link"),
+  children = DEFAULT_SHARE_DIALOG_COPY_CHILDREN,
   ...props
 }: ShareDialogCopyProps) {
   return <parts.Copy {...props}>{children}</parts.Copy>;
 }
 
 /** Calls `onRevoke`. "Stop sharing", or "Stopping" with a running mark while pending, unless you pass children. */
-export function ShareDialogRevoke({ children = REVOKE, ...props }: ShareDialogRevokeProps) {
+export function ShareDialogRevoke({ children = PENDING_LABEL, ...props }: ShareDialogRevokeProps) {
   return <parts.Revoke {...props}>{children}</parts.Revoke>;
 }
+const DEFAULT_SHARE_DIALOG_ERROR_CHILDREN: ShareDialogErrorProps["children"] = ({ message }) => message;
 
 /** Why the last create or revoke failed, unless you pass children. */
-export function ShareDialogError({ children = ({ message }) => message, ...props }: ShareDialogErrorProps) {
+export function ShareDialogError({
+  children = DEFAULT_SHARE_DIALOG_ERROR_CHILDREN,
+  ...props
+}: ShareDialogErrorProps) {
   return <parts.Error {...props}>{children}</parts.Error>;
 }
 
+const DEFAULT_SHARE_DIALOG_CLOSE_CHILDREN: ShareDialogCloseProps["children"] = ({ label }) => label;
+
 /** Closes the dialog and returns focus to the trigger. "Done", unless you pass children. */
-export function ShareDialogClose({ children = "Done", ...props }: ShareDialogCloseProps) {
+export function ShareDialogClose({
+  children = DEFAULT_SHARE_DIALOG_CLOSE_CHILDREN,
+  ...props
+}: ShareDialogCloseProps) {
   return <parts.Close {...props}>{children}</parts.Close>;
 }
 
@@ -173,10 +188,12 @@ const DEFAULT_PARTS = (
   </>
 );
 
+const ShareDialogRoot = withMessages(parts.Root);
+
 /**
  * A Share button whose dialog chooses who can open the chat and shows the link the host makes, with Copy link and
  * Stop sharing. Any `children` replace the trigger and the dialog.
  */
 export function ShareDialog({ children = DEFAULT_PARTS, ...props }: ShareDialogProps) {
-  return <parts.Root {...props}>{children}</parts.Root>;
+  return <ShareDialogRoot {...props}>{children}</ShareDialogRoot>;
 }

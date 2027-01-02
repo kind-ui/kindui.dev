@@ -35,8 +35,10 @@ import {
   type ChatChangeDecisions,
   chatGroup,
   chatMarkdown,
+  chatTurnPreview,
   chatViewFor,
   composerSends,
+  createMinimapTurnStart,
   createNewSince,
   createSearchMessages,
   decide,
@@ -65,6 +67,7 @@ import {
 } from "@kind-ui/agent-ui/adapters/ai-sdk/threads";
 import {
   type AttachmentItem,
+  type CheckpointScope,
   type ConversationPosition,
   createConversationController,
   createSpeechSynthesis,
@@ -73,14 +76,17 @@ import {
   type FeedbackRating,
   type MarkdownExtension,
   type MessageActionsVisibility,
+  type ShortcutOption,
   type SpeechOutput,
   searchText,
 } from "@kind-ui/agent-ui/core";
 import { createSessionStorage } from "@ui-sdk/core";
 import {
   type ComponentProps,
+  createContext,
   memo,
   type ReactNode,
+  use,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -92,6 +98,7 @@ import {
 } from "react";
 import { Attachments } from "./attachments";
 import { ChangeReview } from "./change-review";
+import { Checkpoint } from "./checkpoint";
 import {
   Composer,
   ComposerAttach,
@@ -112,7 +119,7 @@ import {
   ConversationEmptyDescription,
   ConversationEmptyTitle,
   ConversationError,
-  ConversationJump,
+  conversationJumpPart as ConversationJump,
   ConversationLoading,
   ConversationMarks,
   ConversationNewSince,
@@ -123,7 +130,7 @@ import {
 import { ConversationSearch } from "./conversation-search";
 import { Diff } from "./diff";
 import { Feedback } from "./feedback";
-import { KindToolbar, KindToolbarButton } from "./internal/toolbar";
+import { KindToolbar, KindToolbarButton } from "./internal-toolbar";
 import { Markdown, type MarkdownComponents } from "./markdown";
 import {
   Message,
@@ -307,6 +314,7 @@ export function useChatView<UI extends UIMessage>(
 }
 
 const MARKS = <ConversationMarks />;
+const REWIND_SCOPES: CheckpointScope[] = ["conversation"];
 
 // One element for every render, so a chunk renders none of them.
 const EARLIER = <ConversationEarlier />;
@@ -331,6 +339,7 @@ export type ChatConversationProps<UI extends UIMessage = UIMessage> = Omit<
   | "positionKey"
   | "positions"
   | "turnStart"
+  | "minimapTurnStart"
   | "newSince"
   | "activity"
 > & {
@@ -393,9 +402,17 @@ export type ChatConversationProps<UI extends UIMessage = UIMessage> = Omit<
    * Folds each assistant turn's work, everything up to its last tool call, into one Step Group whose line names it
    * ("Read `auth.ts`, edited 2 files and ran `npm test`") and how long it took. It folds a second after the turn
    * finishes; the answer after the work stays out, as does thinking while it streams. Tools word themselves through
-   * their `summary`. On unless `false`; an object sets Step Group's `minItems` and `maxClauses`.
+   * their `summary`. On unless `false`; an object sets Step Group's `minItems`, `maxClauses`
+   * and `titleStyle` (`"time"` reads a finished turn as "Worked for 2 min", "14 steps").
    */
   group?: ChatGroup;
+  /**
+   * A checkpoint above each message the person sent: Restore asks first, stops a running turn, then takes the chat
+   * back to before that message, through `actions.rewind`, and gives its text back to the composer to edit and send
+   * again. With `branches`, what was rewound stays a branch once they do.
+   * @default false
+   */
+  rewind?: boolean;
   /**
    * Keeps every version edit and regenerate replace, with a "2 of 3" switcher, refused while the chat runs. On by
    * default; `harnessTools()` turns it off, since a coding agent keeps its own history, which switching can't rewind.
@@ -465,8 +482,11 @@ export type ChatConversationProps<UI extends UIMessage = UIMessage> = Omit<
 
 /** Conversation Search's keys and name in `ChatConversation`. */
 export type ChatSearch = {
-  /** @default "mod+f" */
-  shortcut?: string;
+  /**
+   * Keys that open the search, `false` for none, or a `ShortcutBinding` your app's keymap runs.
+   * @default "mod+f"
+   */
+  shortcut?: ShortcutOption;
   /** @default "Search in conversation" */
   label?: string;
 };
@@ -503,6 +523,8 @@ export function ChatConversation<UI extends UIMessage>({
   search = true,
   positionKey,
   anchorTurns = true,
+  turnPreview,
+  rewind = false,
   announceActivity = false,
   turnMarks,
   lastSeenAt,
@@ -511,7 +533,13 @@ export function ChatConversation<UI extends UIMessage>({
   ...props
 }: ChatConversationProps<UI>) {
   const versions = branchesOf(chat, branches ?? true);
-  const view = useChatView(chat, { tools, dynamic, approvals, branches: versions, connection });
+  const view = useChatView(chat, {
+    ...(tools !== undefined && { tools }),
+    ...(dynamic !== undefined && { dynamic }),
+    ...(approvals !== undefined && { approvals }),
+    branches: versions,
+    connection,
+  });
   const { messages, actions } = view;
   const shown = useRef(messages);
   shown.current = messages;
@@ -549,27 +577,35 @@ export function ChatConversation<UI extends UIMessage>({
   }, []);
   const estimateRow = useCallback((index: number) => rowEstimate(shown.current[index], grouped), [grouped]);
   const turnStart = useCallback((index: number) => shown.current[index]?.role === "user", []);
+  const [turnsOf] = useState(createMinimapTurnStart);
+  const minimapTurnStart = props.minimap ? turnsOf(messages) : undefined;
+  const defaultTurnPreview = useCallback((index: number) => chatTurnPreview(shown.current, index), []);
   const [newSinceOf] = useState(createNewSince);
   const newSince = newSinceOf(messages, { id: lastSeenId, at: lastSeenAt });
   const [ownController] = useState(createConversationController);
   const controller = hostController ?? ownController;
   const [searchMessages] = useState(createSearchMessages);
   const [marks, setMarks] = useState<readonly number[]>([]);
-  const shortcut =
-    search === false ? undefined : ((search === true ? undefined : search.shortcut) ?? "mod+f");
+  const option = typeof search === "object" ? (search.shortcut ?? "mod+f") : "mod+f";
+  const binding = typeof option === "object" ? option : undefined;
+  // A binding written inline is a new object each render; keep it while what it holds stands.
+  const shortcut = useMemo<ShortcutOption>(
+    () => binding ?? option,
+    [binding ? "binding" : option, binding?.keys, binding?.register],
+  );
   const label = typeof search === "object" ? search.label : undefined;
-  const found = shortcut ? searchMessages(messages) : undefined;
+  const found = search === false ? undefined : searchMessages(messages);
   // The same element while the search's messages stand, so a streamed chunk renders no part of it.
   const searchBar = useMemo(
     () =>
-      found && shortcut ? (
+      found ? (
         <ConversationSearch
           messages={found}
           conversation={controller}
           shortcut={shortcut}
-          label={label}
+          {...(label !== undefined && { label })}
           onMarksChange={setMarks}
-          extensions={extensions}
+          {...(extensions !== undefined && { extensions })}
         />
       ) : null,
     [found, controller, shortcut, label, extensions],
@@ -592,6 +628,7 @@ export function ChatConversation<UI extends UIMessage>({
       group={group}
       extras={extras}
       since={index === newSince}
+      rewindable={rewind && message.role === "user" && message.revisable === true}
     />
   );
   // One element while its inputs stand, so the content rendering again, as a new turn's room below shrinks with
@@ -620,15 +657,10 @@ export function ChatConversation<UI extends UIMessage>({
       rowKey={rowKey}
       estimateRow={estimateRow}
       {...(anchorTurns && { turnStart })}
-      turnMarks={turnMarks}
-      activity={
-        announceActivity
-          ? {
-              thread: chat.id,
-              status: view.activityStatus,
-            }
-          : undefined
-      }
+      {...(minimapTurnStart && { minimapTurnStart })}
+      turnPreview={turnPreview ?? defaultTurnPreview}
+      {...(turnMarks !== undefined && { turnMarks })}
+      {...(announceActivity && { activity: { thread: chat.id, status: view.activityStatus } })}
       {...(newSince !== undefined && { newSince })}
       controller={controller}
       {...(searchBar && { marks })}
@@ -639,29 +671,31 @@ export function ChatConversation<UI extends UIMessage>({
       {header !== undefined ? <div data-chat-header="">{header}</div> : null}
       {searchBar}
       <ConversationViewport>
-        <ConversationContent>
-          {virtualize ? (
-            ({ rows }) => (
+        <RewindCount value={messages.length}>
+          <ConversationContent>
+            {virtualize ? (
+              ({ rows }) => (
+                <>
+                  {EARLIER}
+                  {rows.map(({ index }) => {
+                    const message = messages[index];
+                    return message ? row(message, index, index) : null;
+                  })}
+                  {rest}
+                </>
+              )
+            ) : (
               <>
                 {EARLIER}
-                {rows.map(({ index }) => {
-                  const message = messages[index];
-                  return message ? row(message, index, index) : null;
-                })}
+                {messages.map((message, index) => row(message, index, message.branch?.key ?? message.id))}
                 {rest}
               </>
-            )
-          ) : (
-            <>
-              {EARLIER}
-              {messages.map((message, index) => row(message, index, message.branch?.key ?? message.id))}
-              {rest}
-            </>
-          )}
-        </ConversationContent>
+            )}
+          </ConversationContent>
+        </RewindCount>
       </ConversationViewport>
       <ConversationJump />
-      {searchBar || turnMarks?.length ? MARKS : null}
+      {searchBar || turnMarks?.length || props.minimap ? MARKS : null}
       {connection && view.connection ? (
         <ChatConnectionStatus {...view.connection} connection={connection} resume={chat.resumeStream} />
       ) : null}
@@ -719,7 +753,35 @@ const ChatConnectionStatus = /* @__PURE__ */ memo(function ChatConnectionStatus(
     <ConnectionStatus
       state={state}
       resuming={resuming}
-      onRetry={state === "offline" ? () => connection.reconnect({ resumeStream: resume }) : undefined}
+      {...(state === "offline" && {
+        onRetry: () => connection.reconnect(resume === undefined ? {} : { resumeStream: resume }),
+      })}
+    />
+  );
+});
+
+// The message count, read only by checkpoints, so a new message renders them and not every row.
+const RewindCount = createContext(0);
+
+const ChatRewind = /* @__PURE__ */ memo(function ChatRewind({
+  id,
+  index,
+  text,
+  actions,
+}: {
+  id: string;
+  index: number;
+  text: string | undefined;
+  actions: ChatActions;
+}) {
+  const count = use(RewindCount);
+  return (
+    <Checkpoint
+      data-chat-checkpoint=""
+      scopes={REWIND_SCOPES}
+      laterMessages={Math.max(0, count - 1 - index)}
+      {...(text !== undefined && { restoreText: text })}
+      onRestore={() => actions.rewind(id)}
     />
   );
 });
@@ -739,6 +801,7 @@ const ChatRow = /* @__PURE__ */ memo(function ChatRow({
   group,
   extras,
   since,
+  rewindable,
 }: {
   message: ChatViewMessage;
   index: number;
@@ -748,10 +811,16 @@ const ChatRow = /* @__PURE__ */ memo(function ChatRow({
   extras: RowExtras;
   /** Whether the message is the first new since the reader's last visit. */
   since: boolean;
+  /** With `rewind`, whether a checkpoint above the message takes the chat back to before it. */
+  rewindable: boolean;
 } & Renderers) {
   const user = message.role === "user";
   const files = user ? fileItems(message.parts as ChatViewPart[]) : [];
   const markdown = messageText(message);
+  const text = markdown === undefined || user ? markdown : searchText(markdown);
+  const error = message.error?.message;
+  const { delivery, branch } = message;
+  const { actionsVisibility, speech } = extras;
   const added = extras.messageActions?.(message);
   const feedback = !user && extras.onFeedback;
   // Actions show once the message settles, so a streamed chunk renders none of them. More always has Download chat.
@@ -760,24 +829,27 @@ const ChatRow = /* @__PURE__ */ memo(function ChatRow({
   return (
     <ConversationRow value={message.branch?.key ?? message.id} index={index}>
       {since ? <ConversationNewSince index={index} /> : null}
+      {rewindable ? <ChatRewind id={message.id} index={index} text={markdown} actions={actions} /> : null}
       <Message
         aria-label={user ? "Your message" : "Assistant message"}
         messageRole={message.role}
         status={message.status}
-        error={message.error?.message}
+        {...(error !== undefined && { error })}
         onRetry={() => actions.retry(message.id)}
-        delivery={message.delivery}
-        onResend={message.delivery === "not-sent" ? () => actions.resend(message.id) : undefined}
-        text={markdown === undefined || user ? markdown : searchText(markdown)}
-        markdown={markdown || undefined}
+        {...(delivery !== undefined && { delivery })}
+        {...(delivery === "not-sent" && { onResend: () => actions.resend(message.id) })}
+        {...(text !== undefined && { text })}
+        {...(markdown && { markdown })}
         onDownloadChat={extras.downloadChat}
-        actionsVisibility={extras.actionsVisibility}
-        speech={user ? undefined : extras.speech}
-        editNote={user && message.revisable ? () => extras.editNote(message.id) : undefined}
+        {...(actionsVisibility !== undefined && { actionsVisibility })}
+        {...(!user && speech !== undefined && { speech })}
+        {...(user && message.revisable && { editNote: () => extras.editNote(message.id) })}
         {...(message.revisable && {
-          branchIndex: message.branch?.index,
-          branchCount: message.branch?.count,
-          branchDisabled: message.branch?.disabled,
+          ...(branch && {
+            branchIndex: branch.index,
+            branchCount: branch.count,
+            branchDisabled: branch.disabled,
+          }),
           onBranchChange: (at: number) => void actions.switchBranch(message.id, at),
           ...(user
             ? { onEdit: (text: string) => void actions.edit(message.id, text).catch(() => {}) }
@@ -856,20 +928,20 @@ function ChatTurnChanges({
   const files = useMemo(() => withDecisions(turn, decided), [turn, decided]);
   if (files.length === 0) return null;
   // The row keeps a decision once your call resolves, so Diff shows Kept or Undone without new files from you.
-  const run = (handler: ChatChanges["onKeep"], decision: "kept" | "undone") =>
-    handler &&
-    (async (target: DiffTarget) => {
+  const run =
+    (handler: NonNullable<ChatChanges["onKeep"]>, decision: "kept" | "undone") =>
+    async (target: DiffTarget) => {
       await handler(target as ChatChangeTarget, message);
       setDecided((current) => decide(current, turn, target, decision));
-    });
-  const { onReview } = changes;
+    };
+  const { onKeep, onUndo, onReview } = changes;
   return (
     <ChangeReview
       data-chat-changes=""
       collapsible
       files={files}
-      onKeep={run(changes.onKeep, "kept")}
-      onUndo={run(changes.onUndo, "undone")}
+      {...(onKeep !== undefined && { onKeep: run(onKeep, "kept") })}
+      {...(onUndo !== undefined && { onUndo: run(onUndo, "undone") })}
       {...(onReview && {
         expanded: false,
         onExpandedChange: (expanded: boolean) => {
@@ -993,8 +1065,8 @@ function ChatParts({
         <StepGroup
           status={summary.status}
           items={summary.items}
-          kinds={summary.kinds}
-          durationSeconds={summary.durationSeconds}
+          {...(summary.kinds !== undefined && { kinds: summary.kinds })}
+          {...(summary.durationSeconds !== undefined && { durationSeconds: summary.durationSeconds })}
           {...chatGroup(group)}
         >
           {shown(work)}
@@ -1013,6 +1085,13 @@ function ChatParts({
   );
 }
 
+function markdownOptions({ extensions, markdownComponents: components }: Renderers) {
+  return {
+    ...(extensions !== undefined && { extensions }),
+    ...(components !== undefined && { components }),
+  };
+}
+
 function ChatPart({
   part,
   actions,
@@ -1028,8 +1107,7 @@ function ChatPart({
         data-message-text=""
         source={part.text}
         streaming={part.state === "streaming"}
-        extensions={renderers.extensions}
-        components={renderers.markdownComponents}
+        {...markdownOptions(renderers)}
       />
     );
   if (part.type === "reasoning") {
@@ -1037,8 +1115,7 @@ function ChatPart({
       <Reasoning
         status={part.state === "streaming" ? "running" : "complete"}
         text={part.text}
-        extensions={renderers.extensions}
-        components={renderers.markdownComponents}
+        {...markdownOptions(renderers)}
       />
     );
   }
@@ -1067,16 +1144,17 @@ function ChatTool({
   const renderer: ToolRenderer<UIMessage, string, ReactNode> | undefined = rendererFor(renderers, step.call);
   const { call, error, alwaysScope: scope } = step;
   const approval = call.approval;
+  const { risk, riskText } = renderer ?? {};
   const decide = {
     onApprove: (decision: { reason?: string }) => approval && actions.approve(approval, decision),
     onDeny: (decision: { reason?: string }) => approval && actions.deny(approval, decision),
-    onAlwaysAllow: scope
-      ? (decision: { reason?: string }) => approval && actions.alwaysAllow(approval, decision)
-      : undefined,
+    ...(scope && {
+      onAlwaysAllow: (decision: { reason?: string }) => approval && actions.alwaysAllow(approval, decision),
+    }),
     alwaysTarget: call.name,
-    alwaysScope: scope,
-    risk: renderer?.risk,
-    riskText: renderer?.riskText,
+    ...(scope !== undefined && { alwaysScope: scope }),
+    ...(risk !== undefined && { risk }),
+    ...(riskText !== undefined && { riskText }),
   };
   const retry = renderer?.retry;
   const onRetry = retry && (() => retry(toolRendererProps(step, actions)));
@@ -1084,23 +1162,44 @@ function ChatTool({
   switch (shown.kind) {
     case "render":
       return renderer?.render?.(toolRendererProps(step, actions));
-    case "terminal":
-      return <Terminal {...shown.terminal} approval={approval} {...decide} />;
-    case "plan":
-      return <Plan {...shown.plan} />;
-    case "subagent":
+    case "terminal": {
+      const { resizable, exitCode, outputHeight, onOutputHeightChange, ...terminal } = shown.terminal;
       return (
-        <Subagent {...shown.subagent}>
+        <Terminal
+          {...terminal}
+          {...(resizable !== undefined && { resizable })}
+          {...(exitCode !== undefined && { exitCode })}
+          {...(outputHeight !== undefined && { outputHeight })}
+          {...(onOutputHeightChange !== undefined && { onOutputHeightChange })}
+          {...(approval !== undefined && { approval })}
+          {...decide}
+        />
+      );
+    }
+    case "plan": {
+      const { items, label } = shown.plan;
+      return <Plan items={items} {...(label !== undefined && { label })} />;
+    }
+    case "subagent": {
+      const { label, agentName, status, result } = shown.subagent;
+      return (
+        <Subagent
+          status={status}
+          {...(label !== undefined && { label })}
+          {...(agentName !== undefined && { agentName })}
+          {...(result !== undefined && { result })}
+        >
           {shown.parts.length > 0 ? (
             <ChatParts parts={shown.parts} actions={actions} renderers={renderers} />
           ) : null}
         </Subagent>
       );
+    }
     case "question":
       return <Question {...shown.question} />;
     case "row":
       return (
-        <Tool call={call} error={error}>
+        <Tool call={call} {...(error !== undefined && { error })}>
           <ToolTrigger>
             <ToolIcon />
             <ToolTitle />
@@ -1108,21 +1207,22 @@ function ChatTool({
           </ToolTrigger>
           {shown.detail ? (
             <ToolContent>
-              <Markdown
-                source={shown.detail}
-                extensions={renderers.extensions}
-                components={renderers.markdownComponents}
-              />
+              <Markdown source={shown.detail} {...markdownOptions(renderers)} />
             </ToolContent>
           ) : null}
         </Tool>
       );
   }
+  const toolProps = {
+    ...(error !== undefined && { error }),
+    ...(onRetry !== undefined && { onRetry }),
+    ...decide,
+  };
   if (!shown.files && !shown.output) {
-    return <Tool call={shown.call ?? call} error={error} onRetry={onRetry} {...decide} />;
+    return <Tool call={shown.call ?? call} {...toolProps} />;
   }
   return (
-    <Tool call={call} error={error} onRetry={onRetry} {...decide}>
+    <Tool call={call} {...toolProps}>
       <ToolTrigger>
         <ToolIcon />
         <ToolTitle />
@@ -1219,14 +1319,14 @@ export function ChatComposer<UI extends UIMessage>({
       running={isRunning(chat.status)}
       waiting={view.waiting(chat)}
       queued={view.queued(chat)}
-      queue={queue}
+      {...(queue !== undefined && { queue })}
       steering={steer !== undefined}
       actions={actions}
       history={history === false ? undefined : (history ?? view.history(chat))}
       draftKey={draftKey === false ? undefined : (draftKey ?? chat.id)}
       draftStorage={drafts}
       usage={contextSize ? view.usage(chat) : undefined}
-      contextSize={contextSize}
+      {...(contextSize !== undefined && { contextSize })}
       pending={pending}
       {...props}
     />
@@ -1249,6 +1349,8 @@ const ChatComposerForm = /* @__PURE__ */ memo(function ChatComposerForm({
   contextSize,
   pending,
   children,
+  history,
+  draftKey,
   ...props
 }: Omit<ChatComposerProps, "chat" | "steer" | "history" | "draftKey" | "settings"> & {
   running: boolean;
@@ -1267,11 +1369,13 @@ const ChatComposerForm = /* @__PURE__ */ memo(function ChatComposerForm({
     <Composer
       running={running || waiting}
       onSubmit={actions.submit}
-      onStop={waiting ? undefined : actions.stop}
+      {...(!waiting && { onStop: actions.stop })}
       {...composerSends(actions, { queue, steer: steering, waiting })}
       focusOnOpen
       focusOnPaste
       data-kind-chat=""
+      {...(history !== undefined && { history })}
+      {...(draftKey !== undefined && { draftKey })}
       {...props}
     >
       {children ?? (
@@ -1287,7 +1391,7 @@ const ChatComposerForm = /* @__PURE__ */ memo(function ChatComposerForm({
           ) : null}
           {above}
           <ComposerAttachments />
-          <ComposerInput aria-label="Prompt" placeholder={placeholder} />
+          <ComposerInput aria-label="Prompt" {...(placeholder !== undefined && { placeholder })} />
           <div data-chat-composer-controls="">
             <ComposerAttach />
             {controls}
@@ -1296,7 +1400,7 @@ const ChatComposerForm = /* @__PURE__ */ memo(function ChatComposerForm({
                 used={(usage.context.input ?? 0) + (usage.context.output ?? 0)}
                 total={contextSize}
                 usage={usage.thread}
-                cost={usage.cost}
+                {...(usage.cost !== undefined && { cost: usage.cost })}
                 currency={usage.currency}
               />
             ) : null}
@@ -1377,8 +1481,8 @@ export const ChatThreads = /* @__PURE__ */ memo(function ChatThreads({
     () => ({
       onSelect: (id: string) => void open(id),
       onNew: () => create(),
-      onRename: rename && ((id: string, { title }: { title: string }) => rename(id, title)),
-      onDelete: remove && ((id: string) => remove(id)),
+      ...(rename && { onRename: (id: string, { title }: { title: string }) => rename(id, title) }),
+      ...(remove && { onDelete: (id: string) => remove(id) }),
       onLoadMore: ({ reason }: { reason: string }) => {
         if (reason === "retry-press") void refresh();
       },

@@ -1,8 +1,14 @@
 "use client";
 
-import { conversationPrimitive } from "@kind-ui/agent-ui/core";
+import {
+  conversationPrimitive,
+  type FollowController,
+  followJumpPrimitive,
+  followMinimapPrimitive,
+} from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { type ComponentProps, memo } from "react";
+import { withMessages } from "./internal-messages";
 
 const conversation = createParts(conversationPrimitive, {
   root: "div",
@@ -22,13 +28,14 @@ const conversation = createParts(conversationPrimitive, {
   marks: "div",
   mark: "span",
   "turn-rail": "div",
+  minimap: "div",
   "turn-mark": "button",
   earlier: "div",
   "new-since": "div",
 });
 
 /** Pass `controller={createConversationController()}` (from `@kind-ui/agent-ui/core`) to scroll it from outside. */
-export const Conversation = conversation.Root;
+export const Conversation = withMessages(conversation.Root);
 export const ConversationViewport = conversation.Viewport;
 /**
  * With `virtualize`, render rows from its state, keyed by index so each measurement stays with its row:
@@ -36,8 +43,23 @@ export const ConversationViewport = conversation.Viewport;
  */
 export const ConversationContent = conversation.Content;
 export const ConversationRow = conversation.Row;
-/** Its text is the new-message count, written by the primitive; render it without children. */
-export const ConversationJump = conversation.Jump;
+const FollowJump = createParts(followJumpPrimitive, { root: "button" }).Root;
+export const FollowMinimap = createParts(followMinimapPrimitive, { root: "div" }).Root;
+export const conversationJumpPart = conversation.Jump;
+
+/** Render without children. Pass a controller to use the button outside a Conversation. */
+export const ConversationJump = /* @__PURE__ */ memo(function ConversationJump({
+  controller,
+  ...props
+}: ComponentProps<typeof conversation.Jump> & { controller?: FollowController }) {
+  return controller ? (
+    <FollowJump {...props} followController={controller}>
+      {({ label }) => label}
+    </FollowJump>
+  ) : (
+    <conversation.Jump {...props} />
+  );
+});
 export const ConversationEmpty = conversation.Empty;
 export const ConversationEmptyTitle = conversation.EmptyTitle;
 export const ConversationEmptyDescription = conversation.EmptyDescription;
@@ -70,10 +92,11 @@ export function ConversationError({ children = ERROR_PARTS, ...props }: Conversa
 export const ConversationErrorIcon = conversation.ErrorIcon;
 
 export type ConversationErrorTextProps = ComponentProps<typeof conversation.ErrorText>;
+const DEFAULT_CONVERSATION_ERROR_TEXT_CHILDREN: ConversationErrorTextProps["children"] = ({ error }) => error;
 
 /** The `error` option's words, unless you pass children. */
 export function ConversationErrorText({
-  children = ({ error }) => error,
+  children = DEFAULT_CONVERSATION_ERROR_TEXT_CHILDREN,
   ...props
 }: ConversationErrorTextProps) {
   return <conversation.ErrorText {...props}>{children}</conversation.ErrorText>;
@@ -87,12 +110,16 @@ export function ConversationRetry({ children = "Retry", ...props }: Conversation
 }
 
 export type ConversationEarlierProps = ComponentProps<typeof conversation.Earlier>;
+const DEFAULT_CONVERSATION_EARLIER_CHILDREN: ConversationEarlierProps["children"] = ({ label }) => label;
 
 /**
  * At the top while `onLoadEarlier` is set: "Loading earlier messages" while it loads, "Beginning of conversation" once
  * `hasEarlier` is `false`, unless you pass children. Always its own height, so its words changing moves nothing.
  */
-export function ConversationEarlier({ children = ({ label }) => label, ...props }: ConversationEarlierProps) {
+export function ConversationEarlier({
+  children = DEFAULT_CONVERSATION_EARLIER_CHILDREN,
+  ...props
+}: ConversationEarlierProps) {
   return <conversation.Earlier {...props}>{children}</conversation.Earlier>;
 }
 
@@ -107,26 +134,33 @@ export function ConversationNewSince({
 }
 
 export type ConversationMarksProps = ComponentProps<typeof conversation.Marks>;
+const DEFAULT_CONVERSATION_MARKS_CHILDREN: ConversationMarksProps["children"] = ({
+  marks,
+  turns,
+  minimap,
+}) => (
+  <>
+    {minimap ? <ConversationMinimap /> : null}
+    {marks.map((step) => (
+      <ConversationMark key={step} value={String(step)} />
+    ))}
+    {turns.length > 0 ? (
+      <conversation.TurnRail>
+        {turns.map((index, i) => (
+          <conversation.TurnMark key={index} value={String(index)} ordinal={i + 1} />
+        ))}
+      </conversation.TurnRail>
+    ) : null}
+  </>
+);
 
 /**
  * The track beside the scrollbar that shows each message in `marks`, one `ConversationMark` per 4px step that holds
- * one, unless you pass children. Also renders the keyboard-operable shortcuts from `turnMarks`.
+ * one, unless you pass children. Also renders the keyboard-operable shortcuts from `turnMarks`, and with `minimap`
+ * the whole conversation to scale, `ConversationMinimap`.
  */
 export function ConversationMarks({
-  children = ({ marks, turns }) => (
-    <>
-      {marks.map((step) => (
-        <ConversationMark key={step} value={String(step)} />
-      ))}
-      {turns.length > 0 ? (
-        <conversation.TurnRail>
-          {turns.map((index, i) => (
-            <conversation.TurnMark key={index} value={String(index)} ordinal={i + 1} />
-          ))}
-        </conversation.TurnRail>
-      ) : null}
-    </>
-  ),
+  children = DEFAULT_CONVERSATION_MARKS_CHILDREN,
   ...props
 }: ConversationMarksProps) {
   return <conversation.Marks {...props}>{children}</conversation.Marks>;
@@ -137,6 +171,12 @@ export function ConversationMarks({
  * render that keeps the marks renders none of them.
  */
 export const ConversationMark = memo(conversation.Mark);
+
+/**
+ * The minimap `ConversationMarks` draws with `minimap`: the whole conversation to scale and a window where the view is.
+ * Memoized, so marks moving on each search keystroke don't render it.
+ */
+export const ConversationMinimap = memo(conversation.Minimap);
 
 const SKELETON_ROWS = (
   <>

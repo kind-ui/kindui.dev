@@ -9,7 +9,8 @@ import {
 import { MenuTrigger } from "@ui-sdk/react/menu";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
-import { KindMenu, KindMenuContent, KindMenuItemIcon, kindIcon } from "./internal/menu";
+import { KindMenu, KindMenuContent, KindMenuItemIcon, kindIcon } from "./internal-menu";
+import { Kbd } from "./kbd";
 import { SettingsMenuRows, type SettingsMenuSetting } from "./settings-menu";
 
 const parts = createParts(modelControlPrimitive, { root: "div", trigger: "span", content: "div" });
@@ -34,7 +35,7 @@ export type ModelControlProps = Omit<
 };
 
 /**
- * One button for the model and its effort, reading "GPT-5 · High", that opens one menu: your toggles, then Model,
+ * One button for the model and its effort that opens one menu: your toggles, then Model,
  * Effort and Context window, each a submenu showing its value, then your own choices. Any `children` replace the
  * trigger and the content, inside UI SDK Menu.
  */
@@ -42,24 +43,22 @@ export function ModelControl({ children = DEFAULT_PARTS, ...props }: ModelContro
   return <parts.Root {...props}>{(menu) => <KindMenu {...menu}>{children}</KindMenu>}</parts.Root>;
 }
 
-const triggerContent = ({ model, effort }: ModelControlTriggerState) => (
+const triggerContent = ({ model, effort, shortcut }: ModelControlTriggerState) => (
   <>
     {model.icon !== undefined ? <KindMenuItemIcon>{kindIcon(model.icon)}</KindMenuItemIcon> : null}
+    {model.harness ? (
+      <span data-kind-badge="" data-model-control-harness="">
+        {model.harness}
+      </span>
+    ) : null}
     <span data-model-control-model="">{model.label}</span>
     {effort ? (
       <>
-        {/* Spaces around the "·", so the accessible name reads "GPT-5 · High"; the trigger's gap spaces it on screen. */}{" "}
-        <span data-model-control-separator="">·</span>{" "}
-        {/* Every level's label shares one cell and only the chosen one shows, so the trigger keeps its width. */}
-        <span data-model-control-effort="">
-          {effort.options.map((option) => (
-            <span key={option.value} data-current={option.value === effort.value ? "" : undefined}>
-              {option.label}
-            </span>
-          ))}
-        </span>
+        {" "}
+        <span data-model-control-effort="">{effort.label}</span>
       </>
     ) : null}
+    {shortcut ? <Kbd keys={shortcut} aria-hidden="true" /> : null}
     <span data-menu-chevron="" />
   </>
 );
@@ -73,10 +72,12 @@ export type ModelControlTriggerProps = Omit<ComponentProps<typeof MenuTrigger>, 
 export function ModelControlTrigger({ children = triggerContent, ...props }: ModelControlTriggerProps) {
   return (
     <parts.Trigger>
-      {({ model, effort, ...trigger }) => (
+      {({ model, effort, attributes, shortcut, ...trigger }) => (
         // Hidden from agents, which use the Model Control's own actions.
-        <MenuTrigger {...trigger} data-agent-hidden="" {...props}>
-          {typeof children === "function" ? children({ model, effort, ...trigger }) : children}
+        <MenuTrigger {...attributes} {...trigger} data-agent-hidden="" {...props}>
+          {typeof children === "function"
+            ? children({ model, effort, attributes, shortcut, ...trigger })
+            : children}
         </MenuTrigger>
       )}
     </parts.Trigger>
@@ -93,7 +94,7 @@ export function ModelControlContent({ children = DEFAULT_ROWS, ...props }: Model
   return (
     <parts.Content>
       {(state) => (
-        <KindMenuContent align="start" sideOffset={6} {...props}>
+        <KindMenuContent align="start" sideOffset={6} aria-label={state.menuLabel} {...props}>
           {typeof children === "function" ? children(state) : children}
         </KindMenuContent>
       )}
@@ -101,7 +102,18 @@ export function ModelControlContent({ children = DEFAULT_ROWS, ...props }: Model
   );
 }
 
-const DEFAULT_ROWS = ({ rows }: SettingsMenuContentState) => <SettingsMenuRows rows={rows} />;
+const DEFAULT_ROWS = ({ rows, notes, openRow, onOpenRow, shortcuts, actions }: SettingsMenuContentState) => (
+  <SettingsMenuRows
+    rows={rows}
+    notes={notes}
+    options={{
+      ...(openRow !== undefined && { openRow }),
+      ...(onOpenRow && { onOpenRow }),
+      shortcuts,
+      ...(actions && { actions }),
+    }}
+  />
+);
 
 // Shared, so an update doesn't render the default parts' wrappers again.
 const DEFAULT_PARTS = (

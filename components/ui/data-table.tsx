@@ -9,7 +9,7 @@ import {
   KindScrollAreaScrollbar,
   KindScrollAreaThumb,
   KindScrollAreaViewport,
-} from "./internal/scroll-area";
+} from "./internal-scroll-area";
 
 const parts = createParts(dataTablePrimitive, {
   root: "div",
@@ -33,9 +33,15 @@ export function DataTable(props: DataTableProps) {
 }
 
 // Kept while its row is, so a streamed row renders only itself.
-const DataTableRow = /* @__PURE__ */ memo(function DataTableRow({ row }: { row: DataTableRowView }) {
+const DataTableRow = /* @__PURE__ */ memo(function DataTableRow({
+  row,
+  position,
+}: {
+  row: DataTableRowView;
+  position?: number | undefined;
+}) {
   return (
-    <tr>
+    <tr aria-rowindex={position}>
       {row.cells.map((cell, index) => {
         const Cell = index === 0 ? "th" : "td";
         return (
@@ -84,7 +90,15 @@ const PARTS = (
                   </tr>
                 </thead>
                 <parts.Body>
-                  {({ rows }) => rows.map((row) => <DataTableRow key={row.key} row={row} />)}
+                  {({ rows, start }) =>
+                    rows.map((row, index) => (
+                      <DataTableRow
+                        key={row.key}
+                        row={row}
+                        position={start === null ? undefined : start + index + 2}
+                      />
+                    ))
+                  }
                 </parts.Body>
               </>
             )}
