@@ -2,20 +2,20 @@ import { links } from "@/lib/links";
 
 const code = "rounded bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground";
 
-export function Faq({ agentCount, chartCount }: { agentCount: number; chartCount: number }) {
+export function Faq({ agentCount }: { agentCount: number }) {
   const questions: { question: string; answer: React.ReactNode }[] = [
     {
-      question: "What is Kind UI?",
-      answer: `Two open-source component libraries. Agent UI has ${agentCount} agent interface components, like conversations, tool calls, approvals, plans and diffs, built on UI SDK. Charts has ${chartCount} React charts, built on Recharts and Motion.`,
+      question: "What is Agent UI?",
+      answer: `${agentCount} open-source components for AI chat and agents: conversations, tool calls, plans, terminals, diffs, approvals, questions and costs, in React, Vue, Svelte, Solid and Web Components. The source goes in your repo with the shadcn CLI. Built on UI SDK, MIT-licensed.`,
     },
     {
       question: "Is it free?",
-      answer: "Yes. Both libraries are MIT-licensed, for personal and commercial work.",
+      answer: "Yes. Agent UI is MIT-licensed, for personal and commercial work.",
     },
     {
       question: "Which frameworks does it support?",
       answer:
-        "Every Agent UI component ships for React 19, Vue 3.5 and later, Svelte 5.33 and later, Solid 2, and Web Components. Charts is for React.",
+        "Every component ships for React 19, Vue 3.5 and later, Svelte 5.33 and later, Solid 2, and Web Components.",
     },
     {
       question: "How do I install a component?",
@@ -25,7 +25,7 @@ export function Faq({ agentCount, chartCount }: { agentCount: number; chartCount
           into your project, where it's yours to edit. Add <code className={code}>-vue</code>,{" "}
           <code className={code}>-svelte</code>, <code className={code}>-solid</code> or{" "}
           <code className={code}>-web</code> to the name for the other frameworks. Or install the npm package,{" "}
-          <code className={code}>@kind-ui/agent-ui</code> or <code className={code}>@kind-ui/charts</code>.
+          <code className={code}>@kind-ui/agent-ui</code>.
         </>
       ),
     },
@@ -40,16 +40,32 @@ export function Faq({ agentCount, chartCount }: { agentCount: number; chartCount
       ),
     },
     {
+      question: "Does it work with Claude Code or Codex?",
+      answer: (
+        <>
+          Yes, through the AI SDK's harnesses for Claude Code, Codex, Grok Build and OpenCode. Spread{" "}
+          <code className={code}>harnessTools()</code> onto <code className={code}>ChatConversation</code> and
+          the agent's todo lists show as a Plan, its edits as a Diff and its commands as a Terminal.{" "}
+          <code className={code}>HarnessAgent</code> is experimental in the AI SDK.{" "}
+          <a href={links.agentUiCodingAgents} className="text-foreground underline underline-offset-4">
+            Show a coding agent's work
+          </a>
+          .
+        </>
+      ),
+    },
+    {
+      question: "Does it support MCP?",
+      answer:
+        "Yes. Tool Frame shows an MCP Apps view in a sandboxed frame and asks a person before the view calls a tool, sends a message or opens a link. Question renders MCP elicitation requests as forms, and Connectors lists your MCP servers with a switch for each tool.",
+    },
+    {
       question: "Can my coding agent use it?",
       answer: (
         <>
           Yes. Point it at the{" "}
           <a href={links.agentUiLlms} className="text-foreground underline underline-offset-4">
             Agent UI llms.txt
-          </a>{" "}
-          or the{" "}
-          <a href={links.llms} className="text-foreground underline underline-offset-4">
-            Charts llms.txt
           </a>
           , or add the Agent UI skill with{" "}
           <code className={code}>npx skills add kind-ui/agent-ui --skill agent-ui</code>.

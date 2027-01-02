@@ -4,11 +4,11 @@
     {
       "id": "home",
       "path": "/",
-      "title": "Agent interface\ncomponents for\nevery framework.",
+      "title": "The interface\nfor agents\nthat do work.",
       "group": "Pages",
       "template": "home",
       "scene": "Beside it, an agent fixing a flaky test, running npm test and asking to open a pull request, with the agent's cursor on Approve.",
-      "version": "31067c9d7dec"
+      "version": "3e91c3621ba7"
     },
     {
       "id": "docs",

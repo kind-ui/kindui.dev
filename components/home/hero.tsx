@@ -1,8 +1,7 @@
-import { Fragment } from "react";
-import { frameworks } from "@/lib/framework";
 import { links } from "@/lib/links";
 import { FlipCommand } from "./flip-command";
-import { UiSdkLogo } from "./ui-sdk-logo";
+import { InlineMarks } from "./inline-marks";
+import { agentMarks } from "./marks";
 
 export function Hero({ agentCount, flipNames }: { agentCount: number; flipNames: string[] }) {
   return (
@@ -11,31 +10,11 @@ export function Hero({ agentCount, flipNames }: { agentCount: number; flipNames:
         id="hero-title"
         className="mx-auto max-w-[900px] text-[clamp(36px,6vw,76px)] leading-[1.04] text-balance font-medium tracking-[-0.055em]"
       >
-        Agent interface components for every framework.
+        The interface for agents that do work.
       </h1>
       <p className="mx-auto mt-6 max-w-[640px] text-[17px] leading-relaxed text-balance text-muted-foreground">
-        {agentCount} open-source components for chat, tool calls, approvals and plans, in{" "}
-        {frameworks.map(({ name, icon }, index) => (
-          <Fragment key={name}>
-            <span className="whitespace-nowrap text-foreground">
-              <svg
-                viewBox="0 0 24 24"
-                className="mr-1 inline size-[1em] align-[-0.15em]"
-                fill={`#${icon.hex}`}
-                aria-hidden
-              >
-                <path d={icon.path} />
-              </svg>
-              {name}
-            </span>
-            {index < frameworks.length - 2 ? ", " : index === frameworks.length - 2 ? " and " : ""}
-          </Fragment>
-        ))}
-        . Built on{" "}
-        <a href={links.uiSdk} className="text-foreground transition-opacity hover:opacity-70">
-          <UiSdkLogo className="align-[-0.06em]" />
-        </a>
-        .
+        {agentCount} open-source components for AI chat and agents like <InlineMarks items={agentMarks} />.
+        Source in your repo with the shadcn CLI.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-[15px]">
         <a

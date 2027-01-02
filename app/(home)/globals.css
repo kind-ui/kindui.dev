@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "@kind-ui/agent-ui/styles.css";
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-@source "../../node_modules/@kind-ui/charts/dist";
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -24,8 +23,6 @@
   --accent: #efefef;
   --tile: #f3f3f3;
   --ring: #898989;
-  --chart-grid: #eee;
-  --chart-axis: #939393;
   --blue: #1686ff;
   --blue-soft: #7ec5ff;
   --purple: #9a63f6;
@@ -44,9 +41,6 @@
     --border: #252525;
     --accent: #1c1c1c;
     --tile: #0e0e0e;
-    --chart-grid: #252525;
-    --chart-axis: #888;
-    --kind-ui-radial-track: #1f1f1f;
     color-scheme: dark;
   }
 }
@@ -183,31 +177,6 @@ body {
 /* The stage's pull request approval rises in once the answer is done. */
 .stage-approval {
   animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Chart frames sit inside our own cards. */
-.chart-root {
-  min-width: 0;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.chart-root [data-kind-ui="chart-legend"] {
-  justify-content: center;
-  gap: 6px;
-  margin-top: 6px;
-  flex-wrap: wrap;
-}
-.chart-root [data-kind-ui="chart-legend-button"] {
-  font-size: 11px;
-  min-height: 26px;
-  padding: 3px 7px;
-}
-.chart-root [data-kind-ui="chart-tooltip"] {
-  font-size: 12px;
-  backdrop-filter: blur(18px);
-  box-shadow: 0 8px 24px #0000000c;
 }
 
 .footer-pattern {

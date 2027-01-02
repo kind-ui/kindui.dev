@@ -11,16 +11,17 @@ import {
   WinBackQuestion,
 } from "@/components/home/agent-examples";
 import { AgentHandoff } from "@/components/home/agent-handoff";
-import { ActivityChart, RequestsChart, SpendingChart } from "@/components/home/chart-examples";
 import { Faq } from "@/components/home/faq";
 import { Hero } from "@/components/home/hero";
+import { InlineMarks } from "@/components/home/inline-marks";
+import { frameworkMarks } from "@/components/home/marks";
 import { MoreComponents } from "@/components/home/more-components";
 import { SectionHeading } from "@/components/home/section-heading";
 import { Stage } from "@/components/home/stage/stage";
 import { Tile } from "@/components/home/tile";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
-import { type CatalogEntry, catalog } from "@/lib/catalog";
+import { type CatalogEntry, catalog, guideItem } from "@/lib/catalog";
 import { JsonLd } from "@/lib/json-ld";
 import { links } from "@/lib/links";
 import { homeDescription, origin } from "@/lib/shared";
@@ -52,12 +53,6 @@ const flipNames = [
   "reasoning",
 ];
 
-const chartRow: { slug: string; example: React.ReactNode }[] = [
-  { slug: "area", example: <SpendingChart /> },
-  { slug: "radial", example: <ActivityChart /> },
-  { slug: "bar", example: <RequestsChart /> },
-];
-
 // A library release can rename or drop a docs page; fail the build rather than render an empty example.
 function bySlug(entries: CatalogEntry[], slug: string) {
   const entry = entries.find((each) => each.slug === slug);
@@ -65,26 +60,10 @@ function bySlug(entries: CatalogEntry[], slug: string) {
   return entry;
 }
 
-const libraryLinks = {
-  "agent-ui": { repo: links.agentUiRepo, docs: links.agentUiDocs },
-  charts: { repo: links.chartsRepo, docs: links.chartsDocs },
-};
-
-const sourceCode = (library: keyof typeof libraries, description: string) => ({
-  "@type": "SoftwareSourceCode",
-  name: `Kind UI ${libraries[library].title}`,
-  description,
-  codeRepository: libraryLinks[library].repo,
-  url: `${origin}${libraryLinks[library].docs}`,
-  programmingLanguage: "TypeScript",
-  license: links.mitLicense,
-  version: libraries[library].version,
-  publisher: { "@id": `${origin}/#organization` },
-});
-
 export default function Home() {
   const agent = catalog("agent-ui");
-  const charts = catalog("charts");
+  // The count includes the AI SDK Chat item, which a guide documents rather than a component page.
+  const componentCount = [guideItem("agent-ui", "ai-sdk-chat"), ...agent].length;
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -106,11 +85,17 @@ export default function Home() {
         url: `${origin}/`,
         publisher: { "@id": `${origin}/#organization` },
       },
-      sourceCode(
-        "agent-ui",
-        `${agent.length} agent interface components for React, Vue, Svelte, Solid and Web Components, built on UI SDK.`,
-      ),
-      sourceCode("charts", `${charts.length} React chart components, built on Recharts and Motion.`),
+      {
+        "@type": "SoftwareSourceCode",
+        name: `Kind UI ${libraries["agent-ui"].title}`,
+        description: `${componentCount} open-source components for AI chat and agents, in React, Vue, Svelte, Solid and Web Components, built on UI SDK.`,
+        codeRepository: links.agentUiRepo,
+        url: `${origin}${links.agentUiDocs}`,
+        programmingLanguage: "TypeScript",
+        license: links.mitLicense,
+        version: libraries["agent-ui"].version,
+        publisher: { "@id": `${origin}/#organization` },
+      },
     ],
   };
 
@@ -125,7 +110,7 @@ export default function Home() {
       </a>
       <SiteNav />
       <main id="main">
-        <Hero agentCount={agent.length} flipNames={flipNames.map((slug) => bySlug(agent, slug).slug)} />
+        <Hero agentCount={componentCount} flipNames={flipNames.map((slug) => bySlug(agent, slug).slug)} />
         <div className="mx-auto max-w-[1240px] px-3 sm:px-6">
           <Stage />
         </div>
@@ -141,6 +126,7 @@ export default function Home() {
           >
             Built from UI SDK's behaviors, so an agent can read every component on the page and work its
             controls directly, without screenshots. You choose which actions wait for a person to approve.
+            Every one ships for <InlineMarks items={frameworkMarks} />.
           </SectionHeading>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-3">
             {agentWall.map(({ slug, example, wide }) => (
@@ -155,30 +141,8 @@ export default function Home() {
             library={libraries["agent-ui"].title}
           />
         </section>
-        <section aria-labelledby="charts-title" className="mx-auto max-w-[1392px] px-3 pt-32 sm:px-6">
-          <SectionHeading
-            id="charts-title"
-            title="Charts, in the same look."
-            docs={{ label: "Read the Charts docs", href: links.chartsDocs }}
-          >
-            {charts.length} accessible React charts, from lines and bars to Sankey flows and activity rings.
-            Built on Recharts and Motion, with keyboard inspection and reduced motion built in.
-          </SectionHeading>
-          <div className="grid gap-3 md:grid-cols-3">
-            {chartRow.map(({ slug, example }) => (
-              <Tile key={slug} entry={bySlug(charts, slug)}>
-                {example}
-              </Tile>
-            ))}
-          </div>
-          <MoreComponents
-            entries={charts.filter((entry) => !chartRow.some(({ slug }) => slug === entry.slug))}
-            docs={links.chartsDocs}
-            library={libraries.charts.title}
-          />
-        </section>
         <AgentHandoff agentCount={agent.length} />
-        <Faq agentCount={agent.length} chartCount={charts.length} />
+        <Faq agentCount={componentCount} />
       </main>
       <SiteFooter />
     </>
