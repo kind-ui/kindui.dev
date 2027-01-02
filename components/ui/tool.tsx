@@ -1,8 +1,15 @@
 "use client";
 
-import { toolPrimitive } from "@kind-ui/agent-ui/core";
+import {
+  TOOL_FILE_CHANGE,
+  type ToolInputView,
+  type ToolResult,
+  type ToolResultEntry,
+  toolFileChanges,
+  toolPrimitive,
+} from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
-import type { ComponentProps } from "react";
+import { type ComponentProps, createContext, type ReactNode, useContext, useMemo } from "react";
 import { toolCodeBlock as ToolCodeBlock } from "./code-block";
 import { Confirmation, withCode } from "./confirmation";
 import { Markdown } from "./markdown";
@@ -12,6 +19,8 @@ const parts = createParts(toolPrimitive, {
   trigger: "button",
   icon: "span",
   title: "span",
+  detail: "span",
+  "title-link": "a",
   meta: "span",
   approval: "span",
   content: "div",
@@ -32,7 +41,24 @@ export type ToolProps = ComponentProps<typeof parts.Root>;
  * replace the default parts.
  */
 export function Tool({ children, ...props }: ToolProps) {
-  return <parts.Root {...props}>{children !== undefined ? children : DEFAULT_PARTS}</parts.Root>;
+  const { inputs, results } = useContext(ToolResultContext);
+  const kind = props.resultKind ?? props.call?.name;
+  const inputHidden =
+    props.inputHidden ?? (kind !== undefined && Object.hasOwn(inputs, kind) && inputs[kind] === false);
+  const outputChrome = !(
+    kind !== undefined &&
+    Object.hasOwn(results, kind) &&
+    typeof results[kind] === "object"
+  );
+  return (
+    <parts.Root
+      {...props}
+      inputHidden={inputHidden}
+      outputChrome={outputChrome && props.outputChrome !== false}
+    >
+      {children !== undefined ? children : props.detail || props.titleHref ? HEADED_PARTS : DEFAULT_PARTS}
+    </parts.Root>
+  );
 }
 
 export const ToolTrigger = parts.Trigger;
@@ -40,86 +66,191 @@ export const ToolIcon = parts.Icon;
 export const ToolContent = parts.Content;
 export const ToolInputCopy = parts.InputCopy;
 export const ToolOutputCopy = parts.OutputCopy;
+const detailText = ({ text }: { text: string }) => text;
+export function ToolDetail({ children = detailText, ...props }: ComponentProps<typeof parts.Detail>) {
+  return <parts.Detail {...props}>{children}</parts.Detail>;
+}
+
+export function ToolTitleLink({ children = "Open", ...props }: ComponentProps<typeof parts.TitleLink>) {
+  return <parts.TitleLink {...props}>{children}</parts.TitleLink>;
+}
+const DEFAULT_TOOL_COMMAND_CHILDREN: ComponentProps<typeof parts.Command>["children"] = ({ command }) =>
+  command;
 
 export function ToolCommand({
-  children = ({ command }) => command,
+  children = DEFAULT_TOOL_COMMAND_CHILDREN,
   ...props
 }: ComponentProps<typeof parts.Command>) {
   return <parts.Command {...props}>{children}</parts.Command>;
 }
+const DEFAULT_TOOL_COMMAND_TOGGLE_CHILDREN: ComponentProps<typeof parts.CommandToggle>["children"] = ({
+  label,
+}) => label;
 
 export function ToolCommandToggle({
-  children = ({ label }) => label,
+  children = DEFAULT_TOOL_COMMAND_TOGGLE_CHILDREN,
   ...props
 }: ComponentProps<typeof parts.CommandToggle>) {
   return <parts.CommandToggle {...props}>{children}</parts.CommandToggle>;
 }
 
 export type ToolTitleProps = ComponentProps<typeof parts.Title>;
+const DEFAULT_TOOL_TITLE_CHILDREN: ToolTitleProps["children"] = ({ title }) => withCode(title);
 
 /** The `heading`, the `label`, the call's `title` or the tool's name as words, with code as `code`, unless you pass children. */
-export function ToolTitle({ children = ({ title }) => withCode(title), ...props }: ToolTitleProps) {
+export function ToolTitle({ children = DEFAULT_TOOL_TITLE_CHILDREN, ...props }: ToolTitleProps) {
   return <parts.Title {...props}>{children}</parts.Title>;
 }
 
 export type ToolApprovalProps = ComponentProps<typeof parts.Approval>;
+const DEFAULT_TOOL_APPROVAL_CHILDREN: ToolApprovalProps["children"] = (confirmation) => (
+  <Confirmation {...confirmation} />
+);
 
 /**
  * A Confirmation for the call's approval while it has one: Deny, Always allow and Approve while `onDeny`,
  * `onAlwaysAllow` and `onApprove` are set and the request is open, then what was decided. Pass children to render it yourself.
  */
-export function ToolApproval({
-  children = (confirmation) => <Confirmation {...confirmation} />,
-  ...props
-}: ToolApprovalProps) {
+export function ToolApproval({ children = DEFAULT_TOOL_APPROVAL_CHILDREN, ...props }: ToolApprovalProps) {
   return <parts.Approval {...props}>{children}</parts.Approval>;
 }
 
 export type ToolInputProps = ComponentProps<typeof parts.Input>;
+const DEFAULT_TOOL_INPUT_CHILDREN: ToolInputProps["children"] = ({
+  label,
+  code,
+  streaming,
+  highlight,
+  hasCommand,
+  view,
+}) => (
+  <ToolInputBody view={view}>
+    <div data-tool-heading="">
+      Input
+      <span data-tool-badge="" data-kind-badge="">
+        Partial
+      </span>
+      <ToolInputCopy />
+    </div>
+    {hasCommand && (
+      <>
+        <ToolCommand />
+        <ToolCommandToggle />
+      </>
+    )}
+    <ToolCodeBlock
+      aria-label={label}
+      code={code}
+      language="json"
+      streaming={streaming}
+      {...(highlight ? { highlight } : {})}
+    />
+  </ToolInputBody>
+);
 
 /**
- * The input as code, labeled "Partial" while it streams, with its copy button, unless you pass children. The code
- * block is named by the tool, like "search_docs input".
+ * The input as code, labeled "Partial" while it streams, with its copy button, unless you pass children or
+ * `ToolResults` gives its kind an input renderer. The code block is named by the tool, like "search_docs input".
  */
-export function ToolInput({
-  children = ({ label, code, streaming, highlight, hasCommand }) => (
-    <>
-      <div data-tool-heading="">
-        Input
-        <span data-tool-badge="" data-kind-badge="">
-          Partial
-        </span>
-        <ToolInputCopy />
-      </div>
-      {hasCommand && (
-        <>
-          <ToolCommand />
-          <ToolCommandToggle />
-        </>
-      )}
-      <ToolCodeBlock
-        aria-label={label}
-        code={code}
-        language="json"
-        streaming={streaming}
-        highlight={highlight}
-      />
-    </>
-  ),
-  ...props
-}: ToolInputProps) {
+export function ToolInput({ children = DEFAULT_TOOL_INPUT_CHILDREN, ...props }: ToolInputProps) {
   return <parts.Input {...props}>{children}</parts.Input>;
 }
 
-export type ToolOutputProps = ComponentProps<typeof parts.Output>;
+/**
+ * Renders a call's result in place of its output code, like a web search's results as Sources. It's called during
+ * render, so return elements rather than calling hooks.
+ */
+export type ToolResultRenderer = (result: ToolResult) => ReactNode;
+
+/** Renders a call's input in place of its input code, like a search's query in words. Called during render. */
+export type ToolInputRenderer = (input: ToolInputView) => ReactNode;
+
+type ToolRenderers = {
+  results: Readonly<Record<string, ToolResultEntry<ToolResultRenderer>>>;
+  inputs: Readonly<Record<string, ToolInputRenderer | false>>;
+};
+
+const ToolResultContext = createContext<ToolRenderers>({ results: {}, inputs: {} });
+
+export type ToolResultsProps = {
+  /** Renderers by result kind: a Tool's `resultKind`, else its call's name. */
+  renderers?: ToolRenderers["results"];
+  /** Input renderers by the same kind, or `false` to leave that kind's input out. */
+  inputs?: Readonly<Record<string, ToolInputRenderer | false>>;
+  children?: ReactNode;
+};
+
+/** Gives every Tool inside it a renderer for its result and input kind, beside any renderers around it. */
+export function ToolResults({ renderers, inputs, children }: ToolResultsProps) {
+  const outer = useContext(ToolResultContext);
+  const merged = useMemo(
+    () => ({ results: { ...outer.results, ...renderers }, inputs: { ...outer.inputs, ...inputs } }),
+    [outer, renderers, inputs],
+  );
+  return <ToolResultContext.Provider value={merged}>{children}</ToolResultContext.Provider>;
+}
+
+function ToolInputBody({ view, children }: { view: ToolInputView | undefined; children: ReactNode }) {
+  const { inputs } = useContext(ToolResultContext);
+  const render = view && Object.hasOwn(inputs, view.kind) ? inputs[view.kind] : undefined;
+  return render ? render(view as ToolInputView) : children;
+}
+
+export type ToolFileChangesProps = {
+  /** A `ToolFileChange` or a list of them. Anything else renders nothing. */
+  value: unknown;
+};
 
 /**
- * The output, once there is one: text as markdown, any other value as code. Labeled "Preliminary" until it's final,
- * with its copy button, unless you pass children. The code block is named by the tool, like "search_docs output".
+ * Each changed file's path and line counts, with its diff under it when there is one. Tool draws a `"file-change"`
+ * result this way unless `ToolResults` gives that kind a renderer.
  */
-export function ToolOutput({
-  children = ({ label, kind, text, preliminary, highlight }) => (
-    <>
+export function ToolFileChanges({ value }: ToolFileChangesProps) {
+  const rows = toolFileChanges(value);
+  if (!rows) return null;
+  return (
+    <ul data-tool-file-changes="">
+      {rows.map((row, index) => (
+        <li key={`${index}:${row.path}`} data-tool-file-change="">
+          <bdi data-tool-file-path="">{row.path}</bdi>
+          {(row.added || row.removed) && (
+            <span
+              data-tool-file-counts=""
+              data-added={row.added || undefined}
+              data-removed={row.removed || undefined}
+            />
+          )}
+          {row.summary && <span data-tool-file-summary="">{row.summary}</span>}
+          {row.diff && <ToolCodeBlock aria-label={row.diffLabel} code={row.diff} language="diff" />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ToolOutputBody({ result, fallback }: { result: ToolResult | undefined; fallback: ReactNode }) {
+  const { results } = useContext(ToolResultContext);
+  if (result && Object.hasOwn(results, result.kind)) {
+    const entry = results[result.kind];
+    return typeof entry === "function" ? entry.call(results, result) : entry?.render(result);
+  }
+  if (result?.kind === TOOL_FILE_CHANGE && toolFileChanges(result.value))
+    return <ToolFileChanges value={result.value} />;
+  return fallback;
+}
+
+export type ToolOutputProps = ComponentProps<typeof parts.Output>;
+const DEFAULT_TOOL_OUTPUT_CHILDREN: ToolOutputProps["children"] = ({
+  label,
+  kind,
+  text,
+  preliminary,
+  chrome,
+  highlight,
+  result,
+}) => (
+  <>
+    {chrome && (
       <div data-tool-heading="">
         Output
         <span data-tool-badge="" data-kind-badge="">
@@ -127,35 +258,49 @@ export function ToolOutput({
         </span>
         <ToolOutputCopy />
       </div>
-      {kind === "markdown" ? (
-        <Markdown source={text} streaming={preliminary} highlight={highlight} />
-      ) : (
-        <ToolCodeBlock
-          aria-label={label}
-          code={text}
-          language="json"
-          streaming={preliminary}
-          highlight={highlight}
-        />
-      )}
-    </>
-  ),
-  ...props
-}: ToolOutputProps) {
+    )}
+    <ToolOutputBody
+      result={result}
+      fallback={
+        kind === "markdown" ? (
+          <Markdown source={text} streaming={preliminary} {...(highlight ? { highlight } : {})} />
+        ) : (
+          <ToolCodeBlock
+            aria-label={label}
+            code={text}
+            language="json"
+            streaming={preliminary}
+            {...(highlight ? { highlight } : {})}
+          />
+        )
+      }
+    />
+  </>
+);
+
+/**
+ * The output, once there is one: through the result renderer `ToolResults` gives its kind, else file changes for the
+ * `"file-change"` kind, else text as markdown and
+ * any other value as code. Labeled "Preliminary" until it's final, with its copy button, unless you pass children. The
+ * code block is named by the tool, like "search_docs output".
+ */
+export function ToolOutput({ children = DEFAULT_TOOL_OUTPUT_CHILDREN, ...props }: ToolOutputProps) {
   return <parts.Output {...props}>{children}</parts.Output>;
 }
 
 export type ToolMetaProps = ComponentProps<typeof parts.Meta>;
+const DEFAULT_TOOL_META_CHILDREN: ToolMetaProps["children"] = ({ duration }) => duration;
 
 /** How long the call took, as "N s", unless you pass children. Rendered only with `durationSeconds`. */
-export function ToolMeta({ children = ({ duration }) => duration, ...props }: ToolMetaProps) {
+export function ToolMeta({ children = DEFAULT_TOOL_META_CHILDREN, ...props }: ToolMetaProps) {
   return <parts.Meta {...props}>{children}</parts.Meta>;
 }
 
 export type ToolErrorProps = ComponentProps<typeof parts.Error>;
+const DEFAULT_TOOL_ERROR_CHILDREN: ToolErrorProps["children"] = ({ message }) => message;
 
 /** The `error` message while the status is `error`, unless you pass children. */
-export function ToolError({ children = ({ message }) => message, ...props }: ToolErrorProps) {
+export function ToolError({ children = DEFAULT_TOOL_ERROR_CHILDREN, ...props }: ToolErrorProps) {
   return <parts.Error {...props}>{children}</parts.Error>;
 }
 
@@ -164,14 +309,18 @@ export function ToolRetry({ children = "Retry", ...props }: ComponentProps<typeo
   return <parts.Retry {...props}>{children}</parts.Retry>;
 }
 
-// Shared, so an update to the call doesn't render the default parts' wrappers again.
-const DEFAULT_PARTS = (
+// Shared so streaming a call doesn't rerender the wrappers.
+const defaultParts = (extended: boolean) => (
   <>
-    <ToolTrigger>
-      <ToolIcon />
-      <ToolTitle />
-      <ToolMeta />
-    </ToolTrigger>
+    <div data-tool-header="">
+      <ToolTrigger>
+        <ToolIcon />
+        <ToolTitle />
+        {extended && <ToolDetail />}
+        <ToolMeta />
+      </ToolTrigger>
+      {extended && <ToolTitleLink />}
+    </div>
     <ToolContent>
       <ToolInput />
       <ToolOutput />
@@ -181,3 +330,5 @@ const DEFAULT_PARTS = (
     <ToolApproval />
   </>
 );
+const DEFAULT_PARTS = defaultParts(false);
+const HEADED_PARTS = defaultParts(true);

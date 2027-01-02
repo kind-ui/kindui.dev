@@ -4,7 +4,16 @@ import { type AttachmentsRootState, attachmentsPrimitive } from "@kind-ui/agent-
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
 
-const parts = createParts(attachmentsPrimitive, { root: "ul", item: "li", remove: "span", retry: "span" });
+const parts = createParts(attachmentsPrimitive, {
+  root: "ul",
+  item: "li",
+  image: "img",
+  video: "video",
+  icon: "img",
+  open: "span",
+  remove: "span",
+  retry: "span",
+});
 
 export type AttachmentsProps = ComponentProps<typeof parts.Root>;
 
@@ -30,23 +39,15 @@ export function Attachment(props: Omit<ComponentProps<typeof parts.Item>, "child
     <parts.Item {...props}>
       {({ item, preview, video, detail }) => (
         <>
+          {item?.icon ? <parts.Icon src={item.icon} /> : <span data-icon="" />}
           {video ? (
-            // biome-ignore lint/a11y/noAriaHiddenOnFocusable: without `controls` the video takes no focus; the chip names the file.
-            <video
-              data-preview=""
-              src={`${video}#t=0.1`}
-              muted
-              playsInline
-              preload="metadata"
-              aria-hidden="true"
-            />
+            <parts.Video key={video} src={`${video}#t=0.1`} muted playsInline preload="metadata" />
           ) : preview ? (
-            <img data-preview="" src={preview} alt="" />
-          ) : (
-            <span data-icon="" />
-          )}
+            <parts.Image key={preview} src={preview} />
+          ) : null}
           <span data-name="">{item?.name}</span>
           <span data-detail="">{detail}</span>
+          <parts.Open value={props.value} />
           <parts.Retry value={props.value} />
           <parts.Remove value={props.value} />
         </>

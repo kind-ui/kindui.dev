@@ -1,6 +1,6 @@
 "use client";
 
-import { codeSpans, stepGroupPrimitive } from "@kind-ui/agent-ui/core";
+import { codeSpans, stepGroupHeaderPrimitive, stepGroupPrimitive } from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { type ComponentProps, Fragment, type ReactNode } from "react";
 
@@ -17,14 +17,58 @@ const parts = createParts(stepGroupPrimitive, {
   row: "div",
 });
 
+const header = createParts(stepGroupHeaderPrimitive, {
+  root: "div",
+  trigger: "button",
+  icon: "span",
+  title: "span",
+  meta: "span",
+});
+
+export type StepGroupHeaderProps = ComponentProps<typeof header.Root>;
+
+/**
+ * A disclosure for work rows rendered elsewhere by the host. Pass `children`, a `StepGroupHeaderTrigger` holding the
+ * parts, your own icon or a trailing time among them, to arrange it yourself.
+ */
+export function StepGroupHeader({ children, ...props }: StepGroupHeaderProps) {
+  return <header.Root {...props}>{children !== undefined ? children : HEADER_TRIGGER}</header.Root>;
+}
+
+export const StepGroupHeaderTrigger = header.Trigger;
+/** The header's status mark. Leave it out for an icon of your own. */
+export const StepGroupHeaderIcon = header.Icon;
+
+export type StepGroupHeaderTitleProps = ComponentProps<typeof header.Title>;
+const DEFAULT_HEADER_TITLE_CHILDREN: StepGroupHeaderTitleProps["children"] = ({ title }) => withCode(title);
+
+/** The work in words, with code as `code`, unless you pass children. */
+export function StepGroupHeaderTitle({
+  children = DEFAULT_HEADER_TITLE_CHILDREN,
+  ...props
+}: StepGroupHeaderTitleProps) {
+  return <header.Title {...props}>{children}</header.Title>;
+}
+
+export type StepGroupHeaderMetaProps = ComponentProps<typeof header.Meta>;
+const DEFAULT_HEADER_META_CHILDREN: StepGroupHeaderMetaProps["children"] = ({ meta }) => meta;
+
+/** "3 of 5", "1 waiting" or the duration, unless you pass children. */
+export function StepGroupHeaderMeta({
+  children = DEFAULT_HEADER_META_CHILDREN,
+  ...props
+}: StepGroupHeaderMetaProps) {
+  return <header.Meta {...props}>{children}</header.Meta>;
+}
+
 export type StepGroupProps = Omit<ComponentProps<typeof parts.Root>, "children"> & {
-  /** The steps, like a `StepList` of `Tool`s, `Terminal`s or `Subagent`s. */
+  /** The group's content: the steps, like a `StepList` of `Tool`s, `Terminal`s or `Subagent`s, or anything else. */
   children?: ReactNode;
 };
 
 /**
- * One line that names a turn's work and opens to the host's own steps. Its `children` are the steps; to arrange
- * the parts yourself, use `StepGroupRoot`.
+ * One line that names a turn's work and opens to its content. Its `children` are that content, the host's own steps
+ * or anything else; to arrange the parts yourself, use `StepGroupRoot`.
  */
 export function StepGroup({ children, ...props }: StepGroupProps) {
   return (
@@ -55,16 +99,21 @@ const withCode = (text: string) =>
   );
 
 export type StepGroupTitleProps = ComponentProps<typeof parts.Title>;
+const DEFAULT_STEP_GROUP_TITLE_CHILDREN: StepGroupTitleProps["children"] = ({ title }) => withCode(title);
 
 /** The work in words, with code as `code`, unless you pass children. */
-export function StepGroupTitle({ children = ({ title }) => withCode(title), ...props }: StepGroupTitleProps) {
+export function StepGroupTitle({
+  children = DEFAULT_STEP_GROUP_TITLE_CHILDREN,
+  ...props
+}: StepGroupTitleProps) {
   return <parts.Title {...props}>{children}</parts.Title>;
 }
 
 export type StepGroupMetaProps = ComponentProps<typeof parts.Meta>;
+const DEFAULT_STEP_GROUP_META_CHILDREN: StepGroupMetaProps["children"] = ({ meta }) => meta;
 
 /** "3 of 5", "1 waiting", "1 failed · 41 sec" or the duration, unless you pass children. */
-export function StepGroupMeta({ children = ({ meta }) => meta, ...props }: StepGroupMetaProps) {
+export function StepGroupMeta({ children = DEFAULT_STEP_GROUP_META_CHILDREN, ...props }: StepGroupMetaProps) {
   return <parts.Meta {...props}>{children}</parts.Meta>;
 }
 
@@ -75,4 +124,12 @@ const DEFAULT_TRIGGER = (
     <StepGroupTitle />
     <StepGroupMeta />
   </StepGroupTrigger>
+);
+
+const HEADER_TRIGGER = (
+  <StepGroupHeaderTrigger>
+    <StepGroupHeaderIcon />
+    <StepGroupHeaderTitle />
+    <StepGroupHeaderMeta />
+  </StepGroupHeaderTrigger>
 );

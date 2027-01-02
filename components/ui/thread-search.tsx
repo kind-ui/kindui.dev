@@ -3,6 +3,7 @@
 import { threadSearchPrimitive } from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps, ReactNode } from "react";
+import { withMessages } from "./internal-messages";
 import {
   type PickerContentProps,
   type PickerItemProps,
@@ -54,20 +55,25 @@ export type ThreadSearchListProps = PickerListProps;
 export type ThreadSearchSectionRowsProps = PickerSectionRowsProps;
 export type ThreadSearchRowItemProps = PickerRowItemProps;
 export type ThreadSearchItemProps = PickerItemProps;
+const DEFAULT_THREAD_SEARCH_SHORTCUT_CHILDREN: ThreadSearchShortcutProps["children"] = ({ text }) => text;
 
 /** The `shortcut`'s keys as this platform shows them, like `⌘K`, unless you pass children. Present only with one. */
-export function ThreadSearchShortcut({ children = ({ text }) => text, ...props }: ThreadSearchShortcutProps) {
+export function ThreadSearchShortcut({
+  children = DEFAULT_THREAD_SEARCH_SHORTCUT_CHILDREN,
+  ...props
+}: ThreadSearchShortcutProps) {
   return <parts.Shortcut {...props}>{children}</parts.Shortcut>;
 }
+const DEFAULT_THREAD_SEARCH_TRIGGER_CHILDREN: ThreadSearchTriggerProps["children"] = ({ text }) => (
+  <>
+    <span data-picker-text="">{text}</span>
+    <ThreadSearchShortcut />
+  </>
+);
 
 /** Opens the dialog. Shows a search icon, the `label` and the `shortcut`'s keys, unless you pass children. */
 export function ThreadSearchTrigger({
-  children = ({ text }) => (
-    <>
-      <span data-picker-text="">{text}</span>
-      <ThreadSearchShortcut />
-    </>
-  ),
+  children = DEFAULT_THREAD_SEARCH_TRIGGER_CHILDREN,
   ...props
 }: ThreadSearchTriggerProps) {
   return <picker.Trigger {...props}>{children}</picker.Trigger>;
@@ -85,16 +91,16 @@ export function ThreadSearchHints({ children = HINTS, ...props }: ThreadSearchHi
   return <parts.Hints {...props}>{children}</parts.Hints>;
 }
 
-const HINTS = (
+const HINTS: ThreadSearchHintsProps["children"] = ({ navigate, open, close }) => (
   <>
     <span>
-      <kbd>↑↓</kbd> Navigate
+      <kbd>↑↓</kbd> {navigate}
     </span>
     <span>
-      <kbd>↵</kbd> Open
+      <kbd>↵</kbd> {open}
     </span>
     <span>
-      <kbd>Esc</kbd> Close
+      <kbd>Esc</kbd> {close}
     </span>
   </>
 );
@@ -110,12 +116,14 @@ const DEFAULT = (
   </>
 );
 
+const ThreadSearchRoot = withMessages(parts.Root);
+
 /**
  * The "Search chats" dialog: a button that opens a search over the threads, grouped by date, with "New chat" after
  * them. Choosing a thread calls `onSelect` and closes it. Any `children` replace the trigger and the dialog.
  */
 export function ThreadSearch({ children = DEFAULT, ...props }: ThreadSearchProps) {
-  return <parts.Root {...props}>{children}</parts.Root>;
+  return <ThreadSearchRoot {...props}>{children}</ThreadSearchRoot>;
 }
 
 /** The dialog: the search field, the list and the key hints, unless you pass children. Focus moves to the search field. */

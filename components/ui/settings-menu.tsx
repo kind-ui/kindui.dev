@@ -24,7 +24,8 @@ import {
   KindMenuSub,
   KindMenuSubContent,
   KindMenuSubTrigger,
-} from "./internal/menu";
+} from "./internal-menu";
+import { Kbd } from "./kbd";
 
 const parts = createParts(settingsMenuPrimitive, { root: "div", trigger: "span", content: "div" });
 
@@ -46,13 +47,20 @@ type ChoiceRow = Extract<SettingsMenuRow, { type: "choice" }>;
 
 function Radio({ option }: { option: ChoiceRow["options"][number] }) {
   return (
-    <KindMenuRadioItem value={option.value} label={option.label} disabled={option.disabled ?? false}>
+    <KindMenuRadioItem
+      value={option.value}
+      label={option.label}
+      disabled={option.disabled ?? false}
+      data-settings-reason={option.disabled && option.disabledReason ? "" : undefined}
+    >
       <KindMenuItemIndicator keepMounted>
         <span data-menu-check="" aria-hidden="true" />
       </KindMenuItemIndicator>
       <KindMenuItemContent
         icon={option.icon}
+        badge={option.badge}
         label={option.label}
+        description={option.disabled ? option.disabledReason : undefined}
         meta={option.meta}
         metaLabel={option.metaLabel}
       />
@@ -96,37 +104,54 @@ function Choices({ row }: { row: ChoiceRow }) {
       ) : null}
       {row.actions.length ? <KindMenuSeparator /> : null}
       {row.actions.map((action) => (
-        <KindMenuItem key={action.value} value={action.value} label={action.label}>
+        <KindMenuItem
+          key={action.value}
+          value={action.value}
+          label={action.label}
+          disabled={!!row.lockedReason}
+        >
           <KindMenuItemContent icon={action.icon} label={action.label} />
         </KindMenuItem>
       ))}
-      {row.note ? (
-        <>
-          <KindMenuSeparator />
-          {/* Each row's name says its cost in words, so the note is for the eye. */}
-          <span data-menu-note="" aria-hidden="true">
-            {row.note}
-          </span>
-        </>
-      ) : null}
     </>
   );
 }
 
-function Row({ row }: { row: SettingsMenuRow }) {
+function Row({ row, options }: { row: SettingsMenuRow; options?: SettingsMenuRowsOptions | undefined }) {
+  const hint = options?.shortcuts?.get(row.id);
+  const shortcut = hint && <Kbd keys={hint.keys} aria-hidden="true" />;
   if (row.type === "toggle")
     return (
-      <KindMenuCheckboxItem value={row.id} label={row.label} checked={row.checked}>
-        <KindMenuItemContent icon={row.icon} label={row.label} description={row.description} />
+      <KindMenuCheckboxItem
+        value={row.id}
+        label={row.label}
+        checked={row.checked}
+        disabled={!!row.lockedReason}
+        aria-keyshortcuts={hint?.aria}
+        data-settings-reason={row.lockedReason ? "" : undefined}
+      >
+        <KindMenuItemContent
+          icon={row.icon}
+          label={row.label}
+          description={row.lockedReason ?? row.description}
+        />
+        {shortcut}
         <MenuItemIndicator keepMounted data-menu-switch="" aria-hidden="true">
           <span data-menu-switch-thumb="" />
         </MenuItemIndicator>
       </KindMenuCheckboxItem>
     );
   return (
-    <KindMenuSub>
-      <KindMenuSubTrigger>
-        <KindMenuItemContent icon={row.icon} label={row.label} />
+    <KindMenuSub
+      {...(options?.openRow !== undefined && { open: options.openRow === row.id })}
+      onOpenChange={(open, details) => options?.onOpenRow?.(row.id, open, details)}
+    >
+      <KindMenuSubTrigger
+        disabled={!!row.lockedReason}
+        aria-keyshortcuts={hint?.aria}
+        data-settings-reason={row.lockedReason ? "" : undefined}
+      >
+        <KindMenuItemContent icon={row.icon} label={row.label} description={row.lockedReason} />
         <span data-settings-menu-value="">
           {row.options.map((option) => (
             <span key={option.value} data-current={option.value === row.value ? "" : undefined}>
@@ -134,23 +159,50 @@ function Row({ row }: { row: SettingsMenuRow }) {
             </span>
           ))}
         </span>
+        {shortcut}
         <span data-menu-chevron="" />
       </KindMenuSubTrigger>
-      <KindMenuSubContent>
+      <KindMenuSubContent data-model-control-row={options?.onOpenRow ? row.id : undefined}>
         <Choices row={row} />
       </KindMenuSubContent>
     </KindMenuSub>
   );
 }
 
-export type SettingsMenuRowsProps = { rows: SettingsMenuRow[] };
+type SettingsMenuRowsOptions = Pick<
+  SettingsMenuContentState,
+  "actions" | "onOpenRow" | "openRow" | "shortcuts"
+>;
+export type SettingsMenuRowsProps = {
+  rows: SettingsMenuRow[];
+  notes?: string[];
+  options?: SettingsMenuRowsOptions | undefined;
+};
 
 /**
  * The rows: a switch for each toggle, and for each choice a submenu showing its value, holding its options under their
  * group labels and any actions after them. Model Control draws its rows with it too.
  */
-export function SettingsMenuRows({ rows }: SettingsMenuRowsProps) {
-  return rows.map((row) => <Row key={row.id} row={row} />);
+export function SettingsMenuRows({ rows, notes, options }: SettingsMenuRowsProps) {
+  return (
+    <>
+      {rows.map((row) => (
+        <Row key={row.id} row={row} options={options} />
+      ))}
+      {options?.actions?.length ? <KindMenuSeparator /> : null}
+      {options?.actions?.map(({ value, label, icon }) => (
+        <KindMenuItem key={value} value={value} label={label}>
+          <KindMenuItemContent icon={icon} label={label} />
+        </KindMenuItem>
+      ))}
+      {notes?.length ? <KindMenuSeparator /> : null}
+      {notes?.map((note, index) => (
+        <span key={index} data-menu-note="">
+          {note}
+        </span>
+      ))}
+    </>
+  );
 }
 
 /**
@@ -196,7 +248,9 @@ export function SettingsMenuContent({ children = DEFAULT_ROWS, ...props }: Setti
   );
 }
 
-const DEFAULT_ROWS = ({ rows }: SettingsMenuContentState) => <SettingsMenuRows rows={rows} />;
+const DEFAULT_ROWS = ({ rows, notes }: SettingsMenuContentState) => (
+  <SettingsMenuRows rows={rows} notes={notes} />
+);
 
 // Shared, so an update doesn't render the default parts' wrappers again.
 const ICON = <span data-menu-trigger-icon="" aria-hidden="true" />;

@@ -15,7 +15,7 @@ import {
   KindMenuSub,
   KindMenuSubContent,
   KindMenuSubTrigger,
-} from "./internal/menu";
+} from "./internal-menu";
 
 const parts = createParts(connectorsPrimitive, { root: "div", trigger: "span", content: "div" });
 

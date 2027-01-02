@@ -2,13 +2,13 @@
 
 import {
   type ModelSelectorOptions,
-  type ModelSelectorVirtualSection,
+  type ModelSelectorSelection,
   modelSelectorPrimitive,
 } from "@kind-ui/agent-ui/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
-import { type ComponentProps, Fragment, memo, type ReactElement, type ReactNode } from "react";
-import { KindCommandGroup, KindCommandSeparator } from "./internal/command";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
+import { withMessages } from "./internal-messages";
 import {
   type PickerContentProps,
   type PickerFooterAction,
@@ -24,6 +24,7 @@ import {
 const parts = createParts(modelSelectorPrimitive, {
   root: "div",
   trigger: "button",
+  backdrop: "div",
   content: "div",
   viewport: "div",
   command: "div",
@@ -33,12 +34,12 @@ const parts = createParts(modelSelectorPrimitive, {
   pin: "span",
   rows: "div",
 });
+const Root = withMessages(parts.Root);
 
 // Model Selector's state adds to Picker's, which its parts only read.
 const picker = pickerParts(parts as unknown as PickerParts, "ModelSelector", {
   trailing: (row) =>
     row.kind === "item" && !row.opens ? <ModelSelectorPin value={row.option.value} /> : null,
-  virtual: ModelSelectorVirtualRows,
 });
 
 /** A model, whose `icon` is an image URL or an element such as an inline `svg`. */
@@ -48,13 +49,14 @@ export type ModelSelectorModel = Omit<NonNullable<ModelSelectorOptions["models"]
 
 export type ModelSelectorProps = Omit<
   ComponentProps<typeof parts.Root>,
-  "children" | "models" | "actions"
-> & {
-  models?: ModelSelectorModel[];
-  /** Footer rows after the models, like "More models". */
-  actions?: PickerFooterAction[];
-  children?: ReactNode;
-};
+  "children" | "models" | "actions" | keyof ModelSelectorSelection
+> &
+  ModelSelectorSelection & {
+    models?: ModelSelectorModel[];
+    /** Footer rows after the models, like "More models". */
+    actions?: PickerFooterAction[];
+    children?: ReactNode;
+  };
 
 /**
  * A button that shows the chosen model and its icon, and opens a searchable list of models grouped by provider, with
@@ -62,7 +64,7 @@ export type ModelSelectorProps = Omit<
  * list by provider. Any `children` replace the trigger and the list.
  */
 export function ModelSelector({ children = DEFAULT, ...props }: ModelSelectorProps) {
-  return <parts.Root {...props}>{children}</parts.Root>;
+  return <Root {...props}>{children}</Root>;
 }
 
 export type ModelSelectorTriggerProps = PickerTriggerProps;
@@ -90,6 +92,7 @@ export const ModelSelectorSectionRows = picker.SectionRows;
 export const ModelSelectorRowItem = picker.RowItem;
 /** A row's content: the model's icon, its marked name, its description, its pin, and a check when chosen. */
 export const ModelSelectorItem = picker.Item;
+export const ModelSelectorNote = picker.Note;
 
 /** UI SDK Segmented Control over every model, the pinned ones and each provider. Rendered only with `providerRail`. */
 export function ModelSelectorRail(props: ModelSelectorRailProps) {
@@ -140,38 +143,6 @@ export function ModelSelectorPin(props: ModelSelectorPinProps) {
           </>
         ))}
     </parts.Pin>
-  );
-}
-
-// A row that stays in view keeps its place and row, so a scroll renders only the rows that come in.
-const VirtualRow = memo(({ row, start, position }: ModelSelectorVirtualSection["rows"][number]) => (
-  <picker.RowItem row={row} index={position} style={{ top: start }} />
-));
-
-// Only the rows near view render, each placed where it sits in the whole list, which the `rows` part is as tall as.
-function ModelSelectorVirtualRows() {
-  return (
-    <parts.Rows>
-      {({ sections }) =>
-        sections.map((section) => (
-          <Fragment key={section.key}>
-            {section.separatorStart !== undefined ? (
-              <KindCommandSeparator style={{ top: section.separatorStart }} />
-            ) : null}
-            <KindCommandGroup aria-label={section.label}>
-              {section.labelStart !== undefined ? (
-                <span data-picker-virtual-label="" aria-hidden="true" style={{ top: section.labelStart }}>
-                  {section.label}
-                </span>
-              ) : null}
-              {section.rows.map((line) => (
-                <VirtualRow key={line.row.option.value} {...line} />
-              ))}
-            </KindCommandGroup>
-          </Fragment>
-        ))
-      }
-    </parts.Rows>
   );
 }
 

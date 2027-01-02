@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type ComposerTokenKinds,
   type ComposerTriggerRow,
   type ComposerTriggerSection,
   composerPrimitive,
@@ -24,14 +25,14 @@ import {
 } from "@ui-sdk/react/trigger-menu";
 import { Children, type ComponentProps, Fragment, isValidElement, type ReactNode } from "react";
 import { Attachments, type AttachmentsProps } from "./attachments";
-import { KindMenu, KindMenuContent, KindMenuItem, KindMenuSeparator } from "./internal/menu";
+import { KindMenu, KindMenuContent, KindMenuItem, KindMenuSeparator } from "./internal-menu";
 import {
   KindTriggerMenu,
   KindTriggerMenuContent,
   KindTriggerMenuEmpty,
   KindTriggerMenuItem,
   KindTriggerMenuList,
-} from "./internal/trigger-menu";
+} from "./internal-trigger-menu";
 
 const parts = createParts(composerPrimitive, {
   root: "form",
@@ -50,6 +51,8 @@ const parts = createParts(composerPrimitive, {
   stop: "button",
   restored: "div",
   discard: "button",
+  stash: "button",
+  "restore-stash": "button",
 });
 
 export type ComposerProps = Omit<ComponentProps<typeof parts.Root>, "children"> & { children?: ReactNode };
@@ -70,20 +73,26 @@ export function Composer({ children, ...props }: ComposerProps) {
   );
 }
 
-const renderToken = (token: Token) => (
-  <TokenInputToken>
-    {token.label}
-    <TokenInputTokenRemove />
-  </TokenInputToken>
-);
-
-export type ComposerInputProps = ComponentProps<typeof TokenInputEditor> & { children?: ReactNode };
+export type ComposerInputProps = ComponentProps<typeof TokenInputEditor> & {
+  children?: ReactNode;
+  tokenKinds?: ComposerTokenKinds<ReactNode>;
+};
 
 /**
  * The prompt, a Token Input. Props go to its editor: name it with `aria-label`. Put `ComposerTriggerMenu` inside.
  * To cancel a key, like Enter, use `onKeyDownCapture`: the Token Input handles keys before `onKeyDown` runs.
  */
-export function ComposerInput({ children, ...props }: ComposerInputProps) {
+export function ComposerInput({ children, tokenKinds, ...props }: ComposerInputProps) {
+  const renderToken = (token: Token) => {
+    const kind = tokenKinds?.[token.type];
+    return (
+      <TokenInputToken>
+        {kind?.icon}
+        {kind?.render ? kind.render(token) : token.label}
+        <TokenInputTokenRemove />
+      </TokenInputToken>
+    );
+  };
   return (
     <parts.Input>
       {({ tokenInput, hasLengthLimit }) => (
@@ -99,11 +108,23 @@ export function ComposerInput({ children, ...props }: ComposerInputProps) {
   );
 }
 
-const triggerItem = (item: ComposerTriggerRow) => (
-  <KindTriggerMenuItem key={item.value} value={item.value} label={item.label}>
-    <span>{item.label}</span>
-    {item.description ? <span data-description="">{item.description}</span> : null}
-    {item.category ? <span data-composer-category="" aria-hidden="true" /> : null}
+const triggerItem = (item: ComposerTriggerRow, renderItem: ComposerTriggerMenuProps["renderItem"]) => (
+  <KindTriggerMenuItem
+    key={item.value}
+    value={item.value}
+    label={item.label}
+    aria-label={item.label}
+    title={item.description}
+  >
+    {renderItem ? (
+      renderItem(item)
+    ) : (
+      <>
+        <span data-composer-trigger-label="">{item.label}</span>
+        {item.description ? <span data-description="">{item.description}</span> : null}
+        {item.category ? <span data-composer-category="" aria-hidden="true" /> : null}
+      </>
+    )}
   </KindTriggerMenuItem>
 );
 
@@ -111,14 +132,19 @@ const triggerItem = (item: ComposerTriggerRow) => (
  * Suggests `mentions` after `@` and `commands` after `/` under their groups' headings; choosing one inserts a token.
  * A category lists its own items under its name, with Back.
  */
-export function ComposerTriggerMenu(props: ComponentProps<typeof KindTriggerMenuContent>) {
+export type ComposerTriggerMenuProps = ComponentProps<typeof KindTriggerMenuContent> & {
+  /** Replaces a suggestion's contents without replacing its selectable item. */
+  renderItem?: (item: ComposerTriggerRow) => ReactNode;
+};
+
+export function ComposerTriggerMenu({ renderItem, ...props }: ComposerTriggerMenuProps) {
   return (
     <parts.TriggerMenu>
       {(menu) => (
         <KindTriggerMenu {...menu}>
           <TriggerMenuHint data-composer-trigger-hint="" />
           <TriggerMenuStatus data-composer-trigger-status="" />
-          <KindTriggerMenuContent {...props}>
+          <KindTriggerMenuContent {...props} data-composer-trigger-popup="">
             <parts.TriggerHeading>
               {({ label }) => (
                 <>
@@ -135,10 +161,10 @@ export function ComposerTriggerMenu(props: ComponentProps<typeof KindTriggerMenu
                     // Group labels are unique: `group` names one section.
                     <TriggerMenuGroup key={`group:${entry.label}`}>
                       <TriggerMenuGroupLabel>{entry.label}</TriggerMenuGroupLabel>
-                      {entry.items.map(triggerItem)}
+                      {entry.items.map((item) => triggerItem(item, renderItem))}
                     </TriggerMenuGroup>
                   ) : (
-                    triggerItem(entry)
+                    triggerItem(entry, renderItem)
                   ),
                 )
               }
@@ -150,12 +176,15 @@ export function ComposerTriggerMenu(props: ComponentProps<typeof KindTriggerMenu
   );
 }
 
-/** The draft's attachments, hidden while there are none. */
-export function ComposerAttachments(
-  props: Omit<AttachmentsProps, "items" | "onRemove" | "onRetry" | "focusFallback" | "motion">,
-) {
+/** The draft's attachments or a list supplied by the host. */
+export function ComposerAttachments({
+  items,
+  onRemove,
+  onRetry,
+  ...props
+}: Omit<AttachmentsProps, "focusFallback" | "motion">) {
   return (
-    <parts.Attachments>
+    <parts.Attachments items={items} onRemove={onRemove} onRetry={onRetry}>
       {(attachments) => <Attachments aria-label="Attachments" {...props} {...attachments} />}
     </parts.Attachments>
   );
@@ -168,6 +197,8 @@ export function ComposerAttach(props: ComponentProps<typeof FileInputTrigger>) {
 
 /** Empties a restored draft and removes it from `draftStorage`. */
 export const ComposerDiscard = parts.Discard;
+export const ComposerStash = parts.Stash;
+export const ComposerRestoreStash = parts.RestoreStash;
 
 /** "Draft restored" with Discard, shown while a draft restored from `draftStorage` is still unedited. */
 export function ComposerRestored({ children, ...props }: ComponentProps<typeof parts.Restored>) {

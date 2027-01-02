@@ -18,14 +18,15 @@
     "components": "node scripts/install-components.mjs"
   },
   "dependencies": {
-    "@a2ui/web_core": "0.18.0",
-    "@ai-sdk/react": "4.0.201",
-    "@ai-sdk/workflow": "2.0.127",
-    "@kind-ui/agent-ui": "0.12.0",
+    "@a2ui/web_core": "0.19.1",
+    "@ai-sdk/react": "4.0.216",
+    "@ai-sdk/workflow": "2.0.142",
+    "@kind-ui/agent-ui": "0.13.1",
     "@kind-ui/charts": "0.5.2",
+    "@tanstack/react-virtual": "3.15.5",
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/react": "0.1.0-beta.25",
-    "ai": "7.1.5",
+    "ai": "7.1.20",
     "fumadocs-core": "16.20.5",
     "fumadocs-mdx": "15.6.6",
     "fumadocs-typescript": "5.6.5",
@@ -34,7 +35,7 @@
     "lucide-react": "^1.96.0",
     "mermaid": "12.4.1",
     "motion": "^13.5.1",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -53,5 +54,10 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "wrangler": "4.177.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.4"
+    }
   }
 }

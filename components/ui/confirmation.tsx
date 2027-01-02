@@ -1,19 +1,23 @@
 "use client";
 
 import { codeSpans, confirmationPrimitive, WORDS } from "@kind-ui/agent-ui/core";
+import { MenuTrigger } from "@ui-sdk/react/menu";
 import { createParts } from "@ui-sdk/react/primitive";
 import { type ComponentProps, Fragment } from "react";
-import { KindTextarea } from "./internal/textarea";
+import { KindMenu, KindMenuContent, KindMenuItem } from "./internal-menu";
+import { KindTextarea } from "./internal-textarea";
 
 const parts = createParts(confirmationPrimitive, {
   root: "div",
   title: "div",
+  body: "div",
   meta: "span",
   risk: "div",
   "risk-icon": "span",
   reason: "div",
   choices: "div",
   option: "button",
+  overflow: "div",
   approve: "button",
   always: "button",
   deny: "button",
@@ -22,6 +26,8 @@ const parts = createParts(confirmationPrimitive, {
   detail: "div",
   outcome: "div",
   "outcome-icon": "span",
+  byline: "span",
+  note: "div",
 });
 
 export type ConfirmationProps = ComponentProps<typeof parts.Root>;
@@ -35,64 +41,76 @@ export function Confirmation({ children, ...props }: ConfirmationProps) {
 }
 
 export const ConfirmationChoices = parts.Choices;
+export const ConfirmationBody = parts.Body;
 export const ConfirmationOutcomeIcon = parts.OutcomeIcon;
 export const ConfirmationRiskIcon = parts.RiskIcon;
 
 /** Text with its backticks as `code`. */
 export const withCode = (text: string) =>
   codeSpans(text).map((piece, index) =>
-    // biome-ignore lint/suspicious/noArrayIndexKey: the pieces never move.
     index % 2 ? <code key={index}>{piece}</code> : <Fragment key={index}>{piece}</Fragment>,
   );
 
 export type ConfirmationTitleProps = ComponentProps<typeof parts.Title>;
+const DEFAULT_CONFIRMATION_TITLE_CHILDREN: ConfirmationTitleProps["children"] = ({ label }) =>
+  withCode(label);
 
 /** The `label`, unless you pass children. Rendered only while `label` is set, and hidden inside a Tool. */
 export function ConfirmationTitle({
-  children = ({ label }) => withCode(label),
+  children = DEFAULT_CONFIRMATION_TITLE_CHILDREN,
   ...props
 }: ConfirmationTitleProps) {
   return <parts.Title {...props}>{children}</parts.Title>;
 }
 
 export type ConfirmationMetaProps = ComponentProps<typeof parts.Meta>;
+const DEFAULT_CONFIRMATION_META_CHILDREN: ConfirmationMetaProps["children"] = ({ text }) => text;
 
 /** "Sending decision", else the deadline ("Decide in 4 min", then "Expired"), unless you pass children. */
-export function ConfirmationMeta({ children = ({ text }) => text, ...props }: ConfirmationMetaProps) {
+export function ConfirmationMeta({
+  children = DEFAULT_CONFIRMATION_META_CHILDREN,
+  ...props
+}: ConfirmationMetaProps) {
   return <parts.Meta {...props}>{children}</parts.Meta>;
 }
 
 export type ConfirmationRiskProps = ComponentProps<typeof parts.Risk>;
+const DEFAULT_CONFIRMATION_RISK_CHILDREN: ConfirmationRiskProps["children"] = ({ text }) => (
+  <>
+    <ConfirmationRiskIcon />
+    <span>{withCode(text)}</span>
+  </>
+);
 
 /** The `riskText` after a warning mark, unless you pass children. Rendered only while `riskText` is set. */
 export function ConfirmationRisk({
-  children = ({ text }) => (
-    <>
-      <ConfirmationRiskIcon />
-      <span>{withCode(text)}</span>
-    </>
-  ),
+  children = DEFAULT_CONFIRMATION_RISK_CHILDREN,
   ...props
 }: ConfirmationRiskProps) {
   return <parts.Risk {...props}>{children}</parts.Risk>;
 }
 
 export type ConfirmationReasonProps = ComponentProps<typeof parts.Reason>;
+const DEFAULT_CONFIRMATION_REASON_CHILDREN: ConfirmationReasonProps["children"] = ({
+  controller,
+  readOnly,
+  label,
+}) => (
+  <KindTextarea
+    controller={controller}
+    readOnly={readOnly}
+    aria-label={label}
+    placeholder="Add a reason (optional)"
+    rows={2}
+  />
+);
 
 /**
- * A box for the reason Deny sends, unless you pass children. Rendered with the `reason` option, once a person's Deny
- * opens it.
+ * A box for the reason Deny sends, unless you pass children. Rendered with the `reason` option once a person's Deny
+ * opens it, or once a person presses a decision option that asks for feedback.
  */
 export function ConfirmationReason({
-  children = ({ controller, readOnly }) => (
-    <KindTextarea
-      controller={controller}
-      readOnly={readOnly}
-      aria-label="Reason for denying"
-      placeholder="Add a reason (optional)"
-      rows={2}
-    />
-  ),
+  children = DEFAULT_CONFIRMATION_REASON_CHILDREN,
   ...props
 }: ConfirmationReasonProps) {
   return <parts.Reason {...props}>{children}</parts.Reason>;
@@ -104,6 +122,38 @@ export type ConfirmationOptionProps = ComponentProps<typeof parts.Option>;
 
 export function ConfirmationOption({ children = withPendingMark, ...props }: ConfirmationOptionProps) {
   return <parts.Option {...props}>{children}</parts.Option>;
+}
+
+function overflowMenu({
+  menu,
+  options,
+  disabled,
+}: import("@kind-ui/agent-ui/core").ConfirmationOverflowState) {
+  return (
+    <KindMenu {...menu}>
+      <MenuTrigger data-kind-button="ghost" data-agent-hidden="" disabled={disabled} focusableWhenDisabled>
+        More options
+      </MenuTrigger>
+      <KindMenuContent>
+        {options.map(({ id, label, disabled, warning, variant }) => (
+          <KindMenuItem
+            key={id}
+            value={id}
+            label={label}
+            disabled={!!disabled}
+            title={warning}
+            destructive={variant === "danger"}
+          >
+            {withCode(label)}
+          </KindMenuItem>
+        ))}
+      </KindMenuContent>
+    </KindMenu>
+  );
+}
+
+export function ConfirmationOverflow(props: ComponentProps<typeof parts.Overflow>) {
+  return <parts.Overflow {...props}>{props.children ?? overflowMenu}</parts.Overflow>;
 }
 
 /** Calls `onApprove`. Reads the `approveLabel` unless you pass children. Rendered only while `onApprove` is set. */
@@ -146,26 +196,56 @@ export function ConfirmationError({ children = WORDS.notSentRetry, ...props }: C
 }
 
 export type ConfirmationDetailProps = ComponentProps<typeof parts.Detail>;
+const DEFAULT_CONFIRMATION_DETAIL_CHILDREN: ConfirmationDetailProps["children"] = ({ text }) =>
+  withCode(text);
 
 /** The `alwaysDetail`, unless you pass children. Rendered under the choices while Always allow shows. */
 export function ConfirmationDetail({
-  children = ({ text }) => withCode(text),
+  children = DEFAULT_CONFIRMATION_DETAIL_CHILDREN,
   ...props
 }: ConfirmationDetailProps) {
   return <parts.Detail {...props}>{children}</parts.Detail>;
 }
 
-export type ConfirmationOutcomeProps = ComponentProps<typeof parts.Outcome>;
+export type ConfirmationNoteProps = ComponentProps<typeof parts.Note>;
+const DEFAULT_CONFIRMATION_NOTE_CHILDREN: ConfirmationNoteProps["children"] = ({ text }) => text;
 
-/** Where the request stands, like "Approved", with the denial's reason, unless you pass children. */
+/** The `disabledReason`, unless you pass children. Rendered under the choices while `disabled`. */
+export function ConfirmationNote({
+  children = DEFAULT_CONFIRMATION_NOTE_CHILDREN,
+  ...props
+}: ConfirmationNoteProps) {
+  return <parts.Note {...props}>{children}</parts.Note>;
+}
+
+export type ConfirmationBylineProps = ComponentProps<typeof parts.Byline>;
+const DEFAULT_CONFIRMATION_BYLINE_CHILDREN: ConfirmationBylineProps["children"] = ({ text, at }) =>
+  at ? <time dateTime={at}>{text}</time> : text;
+
+/** Who decided and when, from the decision's `by` and `at`, unless you pass children. */
+export function ConfirmationByline({
+  children = DEFAULT_CONFIRMATION_BYLINE_CHILDREN,
+  ...props
+}: ConfirmationBylineProps) {
+  return <parts.Byline {...props}>{children}</parts.Byline>;
+}
+
+export type ConfirmationOutcomeProps = ComponentProps<typeof parts.Outcome>;
+const DEFAULT_CONFIRMATION_OUTCOME_CHILDREN: ConfirmationOutcomeProps["children"] = ({ label, reason }) => (
+  <>
+    <ConfirmationOutcomeIcon />
+    <span data-confirmation-label="">{withCode(label)}</span>{" "}
+    {reason ? <span data-confirmation-reason="">{reason}</span> : null}
+    <ConfirmationByline />
+  </>
+);
+
+/**
+ * Where the request stands, like "Approved", with the denial's reason and who decided and when, unless you pass
+ * children.
+ */
 export function ConfirmationOutcome({
-  children = ({ label, reason }) => (
-    <>
-      <ConfirmationOutcomeIcon />
-      <span data-confirmation-label="">{withCode(label)}</span>{" "}
-      {reason ? <span data-confirmation-reason="">{reason}</span> : null}
-    </>
-  ),
+  children = DEFAULT_CONFIRMATION_OUTCOME_CHILDREN,
   ...props
 }: ConfirmationOutcomeProps) {
   return <parts.Outcome {...props}>{children}</parts.Outcome>;
@@ -196,11 +276,13 @@ const DEFAULT_PARTS = (
           {decisionOptions.map(({ id }) => (
             <ConfirmationOption key={id} value={id} />
           ))}
+          <ConfirmationOverflow />
           <ConfirmationError />
         </>
       )}
     </ConfirmationChoices>
     <ConfirmationDetail />
+    <ConfirmationNote />
     <ConfirmationOutcome />
   </>
 );
